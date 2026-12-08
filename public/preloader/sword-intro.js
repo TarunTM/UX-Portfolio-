@@ -26,17 +26,17 @@
   S.started = true;
 
   // ── Tunables ────────────────────────────────────────────────────────────
-  const MIN_PULLS = 3; // swords pulled before the site may appear (~4.5s)
+  const MIN_PULLS = 2; // swords pulled before the site may appear (~2s)
   const MAX_WAIT = 20000; // never hold the site back longer than this (ms)
   const T = {
-    firstArrive: 380,
-    arrive: 100,
-    grab: 200,
-    strain: 430,
-    yank: 330,
-    vanish: 100,
-    gap: 40,
-    mashCut: 150, // each mash during the strain shortens it by this much
+    firstArrive: 240,
+    arrive: 80,
+    grab: 140,
+    strain: 280,
+    yank: 220,
+    vanish: 80,
+    gap: 30,
+    mashCut: 120, // each mash during the strain shortens it by this much
   };
 
   // Sprite geometry in source-art pixels (the 1024px frames).
@@ -104,7 +104,7 @@
     if (!appReady) return false;
     const since = now() - appReadyAt;
     // Below-the-fold videos can hold up window.load; don't wait on them forever.
-    return (winLoaded || since > 2500) && (fontsDone() || since > 1500);
+    return (winLoaded || since > 1200) && (fontsDone() || since > 900);
   }
 
   // ── Art ─────────────────────────────────────────────────────────────────
@@ -489,11 +489,11 @@
   // Someone tapping is playing: let them keep pulling swords.
   const playing = () => now() - lastMash < PLAY_GRACE;
   // Done after MIN_PULLS swords (or one, once the intro has already run its
-  // ~4.5s on a slow connection), unless the visitor is still tapping away.
+  // ~2s on a slow connection), unless the visitor is still tapping away.
   const timeUp = () => now() - tRun >= PLAY_LIMIT;
   const canFinish = () =>
     siteReady() &&
-    (skipRequested || timeUp() || (!playing() && (pulls >= minPulls || (pulls >= 1 && now() - tRun > 4500))));
+    (skipRequested || timeUp() || (!playing() && (pulls >= minPulls || (pulls >= 1 && now() - tRun > 2000))));
 
   function pickFirst() {
     const cx = (region.x0 + region.x1) / 2;
@@ -639,7 +639,7 @@
       .filter((sw) => sw !== first)
       .sort(() => Math.random() - 0.5)
       .forEach((sw, i) => dropSword(sw, 60 + i * 26));
-    setTimeout(() => hint.classList.add('is-on'), 900);
+    setTimeout(() => hint.classList.add('is-on'), 500);
 
     // Wait for the character art, but never past the moment the site is ready.
     let spriteSettled = false;

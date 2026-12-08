@@ -28,51 +28,51 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: "sanctum",
-    title: "Sanctum House of Wellness",
-    tagline: "Designing a premium fitness experience around brand clarity, local discovery, and conversion.",
-    category: "Web — Desktop + Mobile · Fitness & Wellness",
-    role: "UI/UX Designer @The Social Slate",
+    id: "quantel-ai",
+    title: "Quantel AI",
+    tagline: "AI-powered wealth management platform",
+    category: "Web App · Mobile App · FinTech",
+    role: "UI/UX Intern @The Social Slate",
     timeline: "3 Months (2025)",
-    tools: ["Figma", "FigJam", "Wix Studio", "Wix Bookings", "Asana", "Google Meet"],
-    objective: "Create a digital experience that clearly communicates what Sanctum stands for, helps users find the right class and location, and makes it seamless to enquire.",
-    problem: "Sanctum needed to communicate its two-pillar proposition without turning the homepage into a feature list, while overcoming Wix Bookings card constraints and bridging the gap between ad clicks and direct enquiries.",
-    solution: "Turned contact details into one-tap WhatsApp, Call, and Directions actions (generating ~3x enquiries), moved location discovery into the site structure, and balanced Training and Recovery through interactive scroll reveal.",
+    tools: ["Figma", "FigJam", "Jira", "Asana", "Google Meet"],
+    objective: "Quantel AI brings investing, financial advice and AI market insights into one experience. The goal was to design new production screens and adapt web experiences for mobile inside the existing system.",
+    problem: "Joined after the product direction and design system were already established. Every design decision had to work strictly inside the existing system while delivering a new Light Mode dashboard, mobile translations for Capital and Advise, and a status view that leads into Advise.",
+    solution: "Adapted the dashboard to Light Mode using 12 role-based variables without layout changes, brought Capital & Advise to mobile without altering user journeys, and turned external portfolio views into a path to Advise.",
     metrics: [
-      { value: "~3×", label: "Enquiries Surge within 3 Weeks" },
-      { value: "3", label: "Mumbai Clubs (Andheri, Khar, Juhu)" },
-      { value: "2", label: "Equal Pillars (Training + Recovery)" }
+      { value: "50%+", label: "Portfolio Returns (YT Source)" },
+      { value: "12", label: "Light Mode Variables" },
+      { value: "3", label: "Core Shipped Decisions" }
     ],
     process: [
       {
-        phase: "01 Context & Role",
+        phase: "01 Context & Scope",
         type: "Divergent",
-        summary: "Designing and building Sanctum's digital presence in Wix Studio.",
-        details: "Sanctum is a premium fitness and wellness brand with multiple locations across Mumbai. Designed the homepage, club pages, and GroupX experience in Figma, then built the final site in Wix Studio using Wix Bookings for scheduling."
+        summary: "Joining after product direction and design system were set.",
+        details: "Quantel AI brings investing, financial advice and AI market insights into one experience. Joined after the product direction and design system were set, so every decision worked inside the existing system. Focused on designing new production screens and adapting web experiences for mobile."
       },
       {
-        phase: "02 Decision 1: Contact Details into Actions",
+        phase: "02 Decision 1: Light Mode Adaptation",
         type: "Convergent",
-        summary: "Turning plain text into one-tap WhatsApp, Call, and Directions buttons.",
-        details: "Meta Ads sent traffic directly to club pages where visitors wanted to ask questions or visit. Replaced plain static phone and address text with direct action buttons, leading to roughly 3x WhatsApp and phone enquiries within 3 weeks."
+        summary: "Adapting the dashboard to light mode without redesigning it.",
+        details: "Kept components, layout, and hierarchy intact while switching color. Built 12 variables organized strictly by role (Surface, Text, Stroke, CTA/Link), achieving a 6.3:1 contrast ratio behind white button labels. The light-mode dashboard shipped."
       },
       {
-        phase: "03 Decision 2: Location into Site Structure",
+        phase: "03 Decision 2: Mobile Adaptation",
         type: "Divergent",
-        summary: "Overcoming Wix Bookings card limitations through architecture.",
-        details: "Wix Bookings preset cards had fixed layouts with no location fields. Solved this by moving location out of cards and into the site structure: a dedicated 'GroupX near you' location filter and embedded club-specific class widgets."
+        summary: "Bringing Capital and Advise to mobile without changing flows.",
+        details: "Translated web experiences into mobile screens — one question per screen with step counters in Capital, and stacked plan cards with Recommended badges in Advise. Both mobile flows shipped."
       },
       {
-        phase: "04 Decision 3: Equal Weight Pillars",
+        phase: "04 Decision 3: Path to Advise & Concept",
         type: "Convergent",
-        summary: "Balancing Training and Recovery without overloading the homepage.",
-        details: "Iterated through image cards and card grids to a clean interactive scroll reveal that presents Sanctum's two 4-service pillars with equal weight before users navigate to club pages."
+        summary: "Turning portfolio status into a path to Advise; Points & Rewards concept.",
+        details: "Designed an Assets status view with health ratings and a 'Schedule a free call' bar leading into Advise. Explored a Points & Rewards concept with placeholder values. Post-launch metrics showed 50%+ returns over 18 months across Quantel portfolios (source: Quantel's public YouTube video; reflects Quantel's platform and investment models as a whole, not designer screens alone)."
       }
     ],
     takeaways: [
-      "Design for outcomes, not just aesthetics — a practical, high-intent UX change can drive massive conversion improvements.",
-      "Design with implementation in mind — working within platform constraints (Wix Bookings) under strict deadlines requires smart structural solutions.",
-      "Direct action buttons (WhatsApp, Call, Directions) capture high-intent ad traffic immediately."
+      "Role-based tokens made the light mode possible — organizing color strictly by surface, text, stroke, and brand allowed the entire dashboard to switch themes without modifying layout code.",
+      "Check contrast while building — lighter text colors sit near the WCAG AA limit, so validating contrast early is crucial.",
+      "50%+ returns over 18 months across Quantel portfolios (source: Quantel's public YouTube video) reflect Quantel's investment models and platform as a whole, not my screens alone."
     ]
   },
   {
@@ -124,51 +124,51 @@ export const projects: Project[] = [
     ]
   },
   {
-    id: "quantel-ai",
-    title: "Quantel AI",
-    tagline: "AI-powered wealth management platform",
-    category: "Web App · Mobile App · FinTech",
-    role: "UI/UX Intern @The Social Slate",
+    id: "sanctum",
+    title: "Sanctum House of Wellness",
+    tagline: "Designing a premium fitness experience around brand clarity, local discovery, and conversion.",
+    category: "Web — Desktop + Mobile · Fitness & Wellness",
+    role: "UI/UX Designer @The Social Slate",
     timeline: "3 Months (2025)",
-    tools: ["Figma", "FigJam", "Jira", "Asana", "Google Meet"],
-    objective: "Quantel AI brings investing, financial advice and AI market insights into one experience. The goal was to design new production screens and adapt web experiences for mobile inside the existing system.",
-    problem: "Joined after the product direction and design system were already established. Every design decision had to work strictly inside the existing system while delivering a new Light Mode dashboard, mobile translations for Capital and Advise, and a status view that leads into Advise.",
-    solution: "Adapted the dashboard to Light Mode using 12 role-based variables without layout changes, brought Capital & Advise to mobile without altering user journeys, and turned external portfolio views into a path to Advise.",
+    tools: ["Figma", "FigJam", "Wix Studio", "Wix Bookings", "Asana", "Google Meet"],
+    objective: "Create a digital experience that clearly communicates what Sanctum stands for, helps users find the right class and location, and makes it seamless to enquire.",
+    problem: "Sanctum needed to communicate its two-pillar proposition without turning the homepage into a feature list, while overcoming Wix Bookings card constraints and bridging the gap between ad clicks and direct enquiries.",
+    solution: "Turned contact details into one-tap WhatsApp, Call, and Directions actions (generating ~3x enquiries), moved location discovery into the site structure, and balanced Training and Recovery through interactive scroll reveal.",
     metrics: [
-      { value: "50%+", label: "Portfolio Returns (YT Source)" },
-      { value: "12", label: "Light Mode Variables" },
-      { value: "3", label: "Core Shipped Decisions" }
+      { value: "~3×", label: "Enquiries Surge within 3 Weeks" },
+      { value: "3", label: "Mumbai Clubs (Andheri, Khar, Juhu)" },
+      { value: "2", label: "Equal Pillars (Training + Recovery)" }
     ],
     process: [
       {
-        phase: "01 Context & Scope",
+        phase: "01 Context & Role",
         type: "Divergent",
-        summary: "Joining after product direction and design system were set.",
-        details: "Quantel AI brings investing, financial advice and AI market insights into one experience. Joined after the product direction and design system were set, so every decision worked inside the existing system. Focused on designing new production screens and adapting web experiences for mobile."
+        summary: "Designing and building Sanctum's digital presence in Wix Studio.",
+        details: "Sanctum is a premium fitness and wellness brand with multiple locations across Mumbai. Designed the homepage, club pages, and GroupX experience in Figma, then built the final site in Wix Studio using Wix Bookings for scheduling."
       },
       {
-        phase: "02 Decision 1: Light Mode Adaptation",
+        phase: "02 Decision 1: Contact Details into Actions",
         type: "Convergent",
-        summary: "Adapting the dashboard to light mode without redesigning it.",
-        details: "Kept components, layout, and hierarchy intact while switching color. Built 12 variables organized strictly by role (Surface, Text, Stroke, CTA/Link), achieving a 6.3:1 contrast ratio behind white button labels. The light-mode dashboard shipped."
+        summary: "Turning plain text into one-tap WhatsApp, Call, and Directions buttons.",
+        details: "Meta Ads sent traffic directly to club pages where visitors wanted to ask questions or visit. Replaced plain static phone and address text with direct action buttons, leading to roughly 3x WhatsApp and phone enquiries within 3 weeks."
       },
       {
-        phase: "03 Decision 2: Mobile Adaptation",
+        phase: "03 Decision 2: Location into Site Structure",
         type: "Divergent",
-        summary: "Bringing Capital and Advise to mobile without changing flows.",
-        details: "Translated web experiences into mobile screens — one question per screen with step counters in Capital, and stacked plan cards with Recommended badges in Advise. Both mobile flows shipped."
+        summary: "Overcoming Wix Bookings card limitations through architecture.",
+        details: "Wix Bookings preset cards had fixed layouts with no location fields. Solved this by moving location out of cards and into the site structure: a dedicated 'GroupX near you' location filter and embedded club-specific class widgets."
       },
       {
-        phase: "04 Decision 3: Path to Advise & Concept",
+        phase: "04 Decision 3: Equal Weight Pillars",
         type: "Convergent",
-        summary: "Turning portfolio status into a path to Advise; Points & Rewards concept.",
-        details: "Designed an Assets status view with health ratings and a 'Schedule a free call' bar leading into Advise. Explored a Points & Rewards concept with placeholder values. Post-launch metrics showed 50%+ returns over 18 months across Quantel portfolios (source: Quantel's public YouTube video; reflects Quantel's platform and investment models as a whole, not designer screens alone)."
+        summary: "Balancing Training and Recovery without overloading the homepage.",
+        details: "Iterated through image cards and card grids to a clean interactive scroll reveal that presents Sanctum's two 4-service pillars with equal weight before users navigate to club pages."
       }
     ],
     takeaways: [
-      "Role-based tokens made the light mode possible — organizing color strictly by surface, text, stroke, and brand allowed the entire dashboard to switch themes without modifying layout code.",
-      "Check contrast while building — lighter text colors sit near the WCAG AA limit, so validating contrast early is crucial.",
-      "50%+ returns over 18 months across Quantel portfolios (source: Quantel's public YouTube video) reflect Quantel's investment models and platform as a whole, not my screens alone."
+      "Design for outcomes, not just aesthetics — a practical, high-intent UX change can drive massive conversion improvements.",
+      "Design with implementation in mind — working within platform constraints (Wix Bookings) under strict deadlines requires smart structural solutions.",
+      "Direct action buttons (WhatsApp, Call, Directions) capture high-intent ad traffic immediately."
     ]
   },
   {

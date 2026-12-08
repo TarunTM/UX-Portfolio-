@@ -19,8 +19,8 @@ export const SideQuestsCaseStudy: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  // Next project loops back to Rizen
-  const nextProject = projects.find((p) => p.id === 'rizen') || projects[0];
+  // Next project loops back to the first project (Quantel AI)
+  const nextProject = projects[0];
 
   return (
     <div

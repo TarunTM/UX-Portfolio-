@@ -196,7 +196,7 @@ export const Landing: React.FC = () => {
             {/* Left Column: Heading, Bio, CTAs */}
             <div className="lg:col-span-7 flex flex-col">
               {/* Small label */}
-              <div className="flex items-center gap-2 mb-6">
+              <div className="flex items-center gap-2 mb-4 sm:mb-5 lg:mb-6">
                 <span
                   className="w-1.5 h-1.5 rounded-full animate-pulse"
                   style={{ background: '#4ade80' }}
@@ -210,10 +210,10 @@ export const Landing: React.FC = () => {
               </div>
 
               {/* Hero display heading with inline avatar */}
-              <h1 className="mb-8 leading-none">
-                <span className="flex items-center gap-4 flex-wrap">
+              <h1 className="mb-5 sm:mb-6 lg:mb-7 leading-none">
+                <span className="flex items-center gap-3 sm:gap-4 flex-wrap">
                   <span
-                    className="text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-tight"
+                    className="text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-tight leading-none"
                     style={{ fontFamily: 'Hanken Grotesk, Satoshi, sans-serif', letterSpacing: '-0.03em' }}
                   >
                     Product
@@ -236,7 +236,7 @@ export const Landing: React.FC = () => {
                   </TiltCard>
                 </span>
                 <span
-                  className="block text-5xl sm:text-7xl lg:text-8xl tracking-tight mt-2"
+                  className="block text-5xl sm:text-7xl lg:text-8xl tracking-tight leading-[0.95] -mt-0.5 sm:-mt-1 lg:-mt-1.5"
                   style={{
                     fontFamily: 'Instrument Serif, Fraunces, Georgia, serif',
                     fontStyle: 'italic',
@@ -249,7 +249,7 @@ export const Landing: React.FC = () => {
               </h1>
 
               {/* Intro text section */}
-              <div className="mt-4 sm:mt-6">
+              <div>
                 <StreamingText
                   className="text-base sm:text-lg max-w-lg leading-relaxed"
                   style={{ color: 'var(--text-secondary)', fontWeight: 300 }}
@@ -322,12 +322,12 @@ export const Landing: React.FC = () => {
       </div>
 
       {/* ── SELECTED WORK ─────────────────────────────────────────── */}
-      <section id="selected-work" className="section-band-base py-24 sm:py-32 relative">
+      <section id="selected-work" className="section-band-base py-20 sm:py-24 lg:py-28 relative">
         <div className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16">
         {/* Soft Ambient Glow */}
         <div className="section-ambient-glow -top-10" />
         {/* Section header */}
-        <div className="flex items-end justify-between mb-12">
+        <div className="flex items-end justify-between mb-8 sm:mb-10">
           <div>
             <p
               className="text-[11px] font-medium uppercase tracking-[0.12em] mb-2"
@@ -359,26 +359,10 @@ export const Landing: React.FC = () => {
           </span> */}
         </div>
 
-        {/* 2x2 Grid Layout (Max 2 per row, No Dividers) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12 sm:gap-x-10 sm:gap-y-14 lg:gap-x-10 lg:gap-y-14">
+        {/* Single-Column Showcase Layout (One Project Per Row) */}
+        <div className="grid grid-cols-1 gap-y-10 sm:gap-y-12 lg:gap-y-14">
           
-          {/* ── CARD 1: Sanctum ── */}
-          <ProjectCard
-            to="/work/sanctum"
-            title="Sanctum"
-            description="Wellness club website that turned ad traffic into 3× more direct enquiries."
-            thumbBg="#080b11"
-          >
-            <LazyVideo
-              src={sanctumMockupVideo}
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-            />
-          </ProjectCard>
-
-          {/* ── CARD 2: Quantel AI ── */}
+          {/* ── CARD 1: Quantel AI ── */}
           <ProjectCard
             to="/work/quantel-ai"
             title="Quantel AI"
@@ -394,7 +378,7 @@ export const Landing: React.FC = () => {
             />
           </ProjectCard>
 
-          {/* ── CARD 3: RIZEN ── */}
+          {/* ── CARD 2: RIZEN ── */}
           <ProjectCard
             to="/work/rizen"
             title="RIZEN"
@@ -410,6 +394,22 @@ export const Landing: React.FC = () => {
             />
           </ProjectCard>
 
+          {/* ── CARD 3: Sanctum ── */}
+          <ProjectCard
+            to="/work/sanctum"
+            title="Sanctum"
+            description="Wellness club website that turned ad traffic into 3× more direct enquiries."
+            thumbBg="#080b11"
+          >
+            <LazyVideo
+              src={sanctumMockupVideo}
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+            />
+          </ProjectCard>
+
           {/* ── CARD 4: Side Quests ── */}
           <ProjectCard
             to="/work/side-quests"
@@ -418,11 +418,11 @@ export const Landing: React.FC = () => {
             thumbBg="radial-gradient(ellipse at 50% 65%, #182235 0%, #080b11 100%)"
           >
             {/* Ambient Backlight Glow */}
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[200px] bg-sky-500/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[65%] h-[55%] bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="w-full h-full relative flex items-center justify-center overflow-hidden select-none">
               {/* 1. Center: Flipkart MacBook (z-10) */}
-              <div className="absolute bottom-[5%] left-1/2 -translate-x-1/2 w-[68%] sm:w-[72%] max-w-[340px] z-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-[0_20px_35px_rgba(0,0,0,0.85)] group-hover:scale-[1.03] group-hover:-translate-y-1">
+              <div className="absolute bottom-[5%] left-1/2 -translate-x-1/2 w-[68%] sm:w-[66%] max-w-[600px] z-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-[0_20px_35px_rgba(0,0,0,0.85)] group-hover:scale-[1.03] group-hover:-translate-y-1">
                 <img
                   loading="lazy"
                   decoding="async"
@@ -434,7 +434,7 @@ export const Landing: React.FC = () => {
               </div>
 
               {/* 2. Left: Instagram Reels Phone (z-20, in front of laptop left) */}
-              <div className="absolute bottom-[3%] left-[8%] sm:left-[10%] w-[23%] sm:w-[24%] max-w-[112px] z-20 -rotate-6 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-[0_24px_38px_rgba(0,0,0,0.95)] group-hover:-translate-x-2.5 group-hover:-translate-y-1 group-hover:-rotate-10 group-hover:scale-105">
+              <div className="absolute bottom-[3%] left-[8%] sm:left-[10%] w-[22%] max-w-[200px] z-20 -rotate-6 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-[0_24px_38px_rgba(0,0,0,0.95)] group-hover:-translate-x-2.5 group-hover:-translate-y-1 group-hover:-rotate-10 group-hover:scale-105">
                 <img
                   loading="lazy"
                   decoding="async"
@@ -446,7 +446,7 @@ export const Landing: React.FC = () => {
               </div>
 
               {/* 3. Right: Nothing Calculator Phone (z-20, in front of laptop right) */}
-              <div className="absolute bottom-[3%] right-[8%] sm:right-[10%] w-[23%] sm:w-[24%] max-w-[112px] z-20 rotate-6 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-[0_24px_38px_rgba(0,0,0,0.95)] group-hover:translate-x-2.5 group-hover:-translate-y-1 group-hover:rotate-10 group-hover:scale-105">
+              <div className="absolute bottom-[3%] right-[8%] sm:right-[10%] w-[22%] max-w-[200px] z-20 rotate-6 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-[0_24px_38px_rgba(0,0,0,0.95)] group-hover:translate-x-2.5 group-hover:-translate-y-1 group-hover:rotate-10 group-hover:scale-105">
                 <img
                   loading="lazy"
                   decoding="async"

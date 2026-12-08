@@ -1,35 +1,72 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Home,
   Award,
-  Wrench,
-  Briefcase,
   Mail,
-  Gamepad2,
   Sun,
   Moon,
-  ArrowLeft,
-  ArrowRight,
-  Sparkles,
-  Dumbbell,
-  TrendingUp,
   Layers,
 } from 'lucide-react';
+import { prefetchCaseStudy } from '../lib/caseStudyLoaders';
 
-interface CaseStudyItem {
-  id: string;
-  path: string;
-  name: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
+const QuantelIcon = ({ className = 'w-4 h-4 sm:w-4.5 sm:h-4.5' }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="-64 -20 1064 1064"
+    fill="none"
+    aria-hidden="true"
+  >
+    <g fill="currentColor">
+      <polygon points="293,0 646,0 361,490 8,490" />
+      <polygon points="8,534 349,534 465,765 291,1020" />
+      <polygon points="581,534 921,534 638,1020 465,765" />
+    </g>
+    <polygon fill="#EAB308" points="808,801 680,1020 934,1020" />
+  </svg>
+);
 
-const CASE_STUDIES: CaseStudyItem[] = [
-  { id: 'sanctum', path: '/work/sanctum', name: 'Sanctum', label: 'Sanctum · Gym', icon: Sparkles },
-  { id: 'rizen', path: '/work/rizen', name: 'Rizen', label: 'Rizen · Fitness App', icon: Dumbbell },
-  { id: 'quantel-ai', path: '/work/quantel-ai', name: 'Quantel AI', label: 'Quantel · AI Wealth', icon: TrendingUp },
-  { id: 'side-quests', path: '/work/side-quests', name: 'Side Quests', label: 'Side Quests · Explorations', icon: Layers },
+const RizenIcon = ({ className = 'w-4 h-4 sm:w-4.5 sm:h-4.5' }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 100 100"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M 85 45 C 82 22 65 8 44 10 C 20 12 6 30 7 53 C 8 76 26 92 50 91 C 69 90 82 77 86 58 C 80 73 67 83 50 83 C 31 83 18 70 18 51 C 18 31 31 18 49 17 C 66 16 79 27 85 45 Z" />
+    <path d="M 15 56 C 14 34 28 16 50 15 C 64 14 75 20 82 30 C 74 22 63 18 50 19 C 31 20 20 35 21 54 C 22 71 34 83 52 84 C 65 85 75 79 81 70 C 74 78 63 82 51 81 C 30 80 16 70 15 56 Z" opacity="0.7" />
+    <path d="M 44 9 C 60 8 73 14 81 25 C 72 17 59 12 44 13 Z" />
+    <path d="M 11 66 C 17 82 31 92 50 93 C 33 90 19 80 11 66 Z" />
+  </svg>
+);
+
+const SanctumIcon = ({ className = 'w-4 h-4 sm:w-4.5 sm:h-4.5' }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 -34 142 142"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M 36 1 L 67 1 C 63 3 62 7 62 14 L 62 60 C 62 67 63 70 67 72 L 36 72 C 41 70 44 66 46 58 L 46 56 L 56 44 L 46 51 L 46 14 C 45 7 41 3 36 1 Z" />
+    <path d="M 25 1 C 11 1 1 16 1 37 C 1 58 12 72 28 72 C 36 72 42 67 46 58 L 46 56 C 41 62 35 66 29 66 C 19 66 16 53 16 37 C 16 20 19 7 28 7 C 34 7 40 11 46 21 L 46 15 C 39 6 33 1 25 1 Z" />
+    <path
+      transform="rotate(180 71 36.5)"
+      d="M 36 1 L 67 1 C 63 3 62 7 62 14 L 62 60 C 62 67 63 70 67 72 L 36 72 C 41 70 44 66 46 58 L 46 56 L 56 44 L 46 51 L 46 14 C 45 7 41 3 36 1 Z"
+    />
+    <path
+      transform="rotate(180 71 36.5)"
+      d="M 25 1 C 11 1 1 16 1 37 C 1 58 12 72 28 72 C 36 72 42 67 46 58 L 46 56 C 41 62 35 66 29 66 C 19 66 16 53 16 37 C 16 20 19 7 28 7 C 34 7 40 11 46 21 L 46 15 C 39 6 33 1 25 1 Z"
+    />
+    <path d="M 61 27 L 81 44 L 81 48 L 61 31 Z" />
+  </svg>
+);
+
+const CASE_STUDY_PROJECTS = [
+  { id: 'quantel-ai', path: '/work/quantel-ai', name: 'Quantel AI', icon: QuantelIcon },
+  { id: 'rizen', path: '/work/rizen', name: 'RIZEN', icon: RizenIcon },
+  { id: 'sanctum', path: '/work/sanctum', name: 'Sanctum', icon: SanctumIcon },
+  { id: 'side-quests', path: '/work/side-quests', name: 'Side Quests', icon: Layers },
 ];
 
 interface SubheadingItem {
@@ -97,25 +134,69 @@ export const Navbar: React.FC = () => {
   const isHome = location.pathname === '/';
   const isCaseStudy = location.pathname.startsWith('/work/');
 
-  // Default to dark theme
+  // Default to light theme
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('theme');
-    if (saved === 'light') {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
-      return 'light';
+    if (saved === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+      return 'dark';
     }
-    document.documentElement.classList.add('dark');
-    document.documentElement.classList.remove('light');
-    return 'dark';
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+    return 'light';
   });
 
   const [activeSection, setActiveSection] = useState<string>('home');
+  const [workMenuOpen, setWorkMenuOpen] = useState(false);
+  const [landingWorkCenter, setLandingWorkCenter] = useState<number | null>(null);
+  const workMenuCloseTimer = useRef<number | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  const openWorkMenu = () => {
+    if (workMenuCloseTimer.current) {
+      window.clearTimeout(workMenuCloseTimer.current);
+      workMenuCloseTimer.current = null;
+    }
+    const workBtn = landingNavRefs.current['work'];
+    if (workBtn) {
+      setLandingWorkCenter(workBtn.offsetLeft + workBtn.offsetWidth / 2);
+    }
+    setWorkMenuOpen(true);
+  };
+
+  const closeWorkMenuDelayed = () => {
+    if (workMenuCloseTimer.current) window.clearTimeout(workMenuCloseTimer.current);
+    workMenuCloseTimer.current = window.setTimeout(() => {
+      setWorkMenuOpen(false);
+    }, 140);
+  };
+
+  useEffect(() => {
+    setWorkMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    return () => {
+      if (workMenuCloseTimer.current) window.clearTimeout(workMenuCloseTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!workMenuOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setWorkMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [workMenuOpen]);
 
   useEffect(() => {
     const handleThemeChanged = () => {
       const saved = localStorage.getItem('theme');
-      setTheme(saved === 'light' ? 'light' : 'dark');
+      setTheme(saved === 'dark' ? 'dark' : 'light');
     };
     window.addEventListener('theme-changed', handleThemeChanged);
     window.addEventListener('storage', handleThemeChanged);
@@ -131,9 +212,11 @@ export const Navbar: React.FC = () => {
     const root = document.documentElement;
     if (nextTheme === 'light') {
       root.classList.remove('dark');
+      root.classList.add('light');
       localStorage.setItem('theme', 'light');
     } else {
       root.classList.add('dark');
+      root.classList.remove('light');
       localStorage.setItem('theme', 'dark');
     }
     window.dispatchEvent(new Event('theme-changed'));
@@ -145,14 +228,12 @@ export const Navbar: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         navigate('/');
+        setTimeout(() => window.scrollTo({ top: 0 }), 50);
       }
     } else {
       const sectionMap: Record<string, string> = {
-        skills: 'skills-section',
         work: 'selected-work',
-        timeline: 'timeline-section',
         contact: 'contact-section',
-        game: 'minigame-section',
       };
       const elementId = sectionMap[target];
       if (isHome) {
@@ -176,7 +257,7 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     if (!isHome) return;
 
-    const sections = ['home-section', 'selected-work', 'skills-section', 'timeline-section', 'contact-section', 'minigame-section'];
+    const sections = ['home-section', 'selected-work', 'contact-section'];
     const observerOptions = {
       root: null,
       rootMargin: '-20% 0px -50% 0px',
@@ -189,10 +270,7 @@ export const Navbar: React.FC = () => {
           const id = entry.target.id;
           if (id === 'home-section') setActiveSection('home');
           else if (id === 'selected-work') setActiveSection('work');
-          else if (id === 'skills-section') setActiveSection('skills');
-          else if (id === 'timeline-section') setActiveSection('timeline');
           else if (id === 'contact-section') setActiveSection('contact');
-          else if (id === 'minigame-section') setActiveSection('game');
         }
       });
     };
@@ -282,15 +360,6 @@ export const Navbar: React.FC = () => {
     };
   }, [isCaseStudy, location.pathname]);
 
-  const currentProjectIdx = CASE_STUDIES.findIndex(
-    (cs) => cs.path === location.pathname || location.pathname.startsWith(cs.path)
-  );
-
-  const nextProject =
-    currentProjectIdx !== -1
-      ? CASE_STUDIES[(currentProjectIdx + 1) % CASE_STUDIES.length]
-      : CASE_STUDIES[0];
-
   // ── Tabs Sliding Animation (transitions.dev) ──
   const landingNavPillRef = useRef<HTMLSpanElement>(null);
   const landingNavRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -333,339 +402,283 @@ export const Navbar: React.FC = () => {
     };
   }, [isHome, moveLandingPill]);
 
-  // Mobile Case Study Sliding Pill
-  const caseStudyPillRef = useRef<HTMLSpanElement>(null);
-  const caseStudyRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const activeCaseStudySlug = CASE_STUDIES.find(
-    (cs) => cs.path === location.pathname || location.pathname.startsWith(cs.path)
-  )?.id;
+  const renderProjectMenu = () => (
+    <div className="flex flex-col-reverse items-center gap-2">
+      {CASE_STUDY_PROJECTS.map((project, idx) => {
+        const IconComponent = project.icon;
+        const isCurrent = isCaseStudy && currentSlug === project.id;
+        return (
+          <div
+            key={project.id}
+            className="w-[46px] sm:w-[54px] flex justify-start overflow-visible"
+          >
+            <motion.button
+              role="menuitem"
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                duration: 0.25,
+                delay: idx * 0.04,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              onPointerEnter={() => prefetchCaseStudy(project.path)}
+              onClick={() => {
+                setWorkMenuOpen(false);
+                navigate(project.path);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-label={project.name}
+              className="group/pill t-pill-btn t-nav-glass shrink-0 p-1 sm:p-1.5 rounded-full flex items-center justify-start cursor-pointer active:scale-95"
+            >
+              <span
+                className={`t-pill-surface h-9 sm:h-10 min-w-9 sm:min-w-10 rounded-full flex items-center border ${
+                  isCurrent
+                    ? 'bg-[#FFFFFF] dark:bg-[#323232] border-[#D7E1E8]/70 dark:border-[#404040]/70 text-[#000000] dark:text-[#FFFFFF] shadow-[0_2px_8px_rgba(18,24,32,0.06)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)] font-semibold'
+                    : 'border-transparent text-[#000000]/80 dark:text-[#F0F0F0]/85 group-hover/pill:bg-[#FFFFFF]/70 dark:group-hover/pill:bg-[#3D3D3D]/60 group-hover/pill:text-[#000000] dark:group-hover/pill:text-white font-medium'
+                }`}
+              >
+                <span className="w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] flex items-center justify-center shrink-0">
+                  <IconComponent className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
+                </span>
+                <span className="t-pill-label text-xs">
+                  <span className="inline-block pr-3.5">{project.name}</span>
+                </span>
+              </span>
+            </motion.button>
+          </div>
+        );
+      })}
+    </div>
+  );
 
-  const moveCaseStudyPill = useCallback((animate: boolean) => {
-    const pill = caseStudyPillRef.current;
-    if (!activeCaseStudySlug) {
-      if (pill) pill.style.opacity = '0';
-      return;
-    }
-    const targetEl = caseStudyRefs.current[activeCaseStudySlug];
-    if (!pill || !targetEl) return;
-
-    if (!animate) {
-      const prev = pill.style.transition;
-      pill.style.transition = 'none';
-      pill.style.transform = `translate3d(${targetEl.offsetLeft}px, ${targetEl.offsetTop}px, 0)`;
-      pill.style.width = `${targetEl.offsetWidth}px`;
-      pill.style.height = `${targetEl.offsetHeight}px`;
-      pill.style.opacity = '1';
-      void pill.offsetWidth;
-      pill.style.transition = prev;
-    } else {
-      pill.style.transform = `translate3d(${targetEl.offsetLeft}px, ${targetEl.offsetTop}px, 0)`;
-      pill.style.width = `${targetEl.offsetWidth}px`;
-      pill.style.height = `${targetEl.offsetHeight}px`;
-      pill.style.opacity = '1';
-    }
-  }, [activeCaseStudySlug]);
-
-  useEffect(() => {
-    if (!isCaseStudy) return;
-    moveCaseStudyPill(true);
-  }, [isCaseStudy, location.pathname, moveCaseStudyPill]);
-
-  useEffect(() => {
-    if (!isCaseStudy) return;
-    const frame = requestAnimationFrame(() => moveCaseStudyPill(false));
-    const handleResize = () => moveCaseStudyPill(false);
-    window.addEventListener('resize', handleResize);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [isCaseStudy, moveCaseStudyPill]);
+  const contentHalfOffset = currentSlug === 'side-quests' ? 472 : 408;
+  const activeSubheadingIdx = Math.max(
+    0,
+    currentSubheadings.findIndex((item) => item.id === activeCaseStudySection)
+  );
 
   return (
-    <nav
-      className={
-        isCaseStudy
-          ? "fixed bottom-[70px] sm:bottom-8 left-1/2 -translate-x-1/2 xl:bottom-auto xl:top-1/2 xl:left-6 2xl:left-8 xl:-translate-y-1/2 xl:translate-x-0 z-[1000] select-none max-w-[calc(100vw-24px)] xl:max-w-none"
-          : "fixed bottom-[70px] sm:bottom-8 left-1/2 -translate-x-1/2 lg:bottom-auto lg:top-1/2 lg:left-6 xl:left-8 lg:-translate-y-1/2 lg:translate-x-0 z-[1000] select-none max-w-[calc(100vw-24px)] lg:max-w-none"
-      }
-    >
-      <div
-        className={
-          isCaseStudy
-            ? "flex flex-row xl:flex-col items-center xl:items-stretch gap-1 sm:gap-1.5 xl:gap-1 px-1.5 py-1.5 sm:px-2 sm:py-2 xl:p-0 max-xl:bg-[#DFEAF0] max-xl:dark:bg-[#262626] max-xl:backdrop-blur-xl max-xl:border max-xl:border-[#C8D7DF] max-xl:dark:border-[#383838] max-xl:rounded-full max-xl:shadow-[0_8px_28px_rgba(18,24,32,0.08)] max-xl:dark:shadow-[0_12px_45px_rgba(0,0,0,0.5)] bg-transparent dark:bg-transparent border-none dark:border-none shadow-none dark:shadow-none backdrop-blur-none transition-all duration-300 max-w-[calc(100vw-24px)] xl:max-w-none xl:min-w-[144px]"
-            : "relative flex flex-row lg:flex-col items-center gap-1 sm:gap-1.5 lg:gap-2 px-1.5 py-1.5 sm:px-2 sm:py-2 lg:px-2 lg:py-2.5 bg-[#DFEAF0] dark:bg-[#262626] backdrop-blur-xl border border-[#C8D7DF] dark:border-[#383838] rounded-full shadow-[0_8px_28px_rgba(18,24,32,0.08)] dark:shadow-[0_12px_45px_rgba(0,0,0,0.5)] transition-all duration-300"
-        }
+    <>
+      {isCaseStudy && (
+        <aside
+          aria-label="Case study sections"
+          className="hidden xl:flex fixed top-1/2 -translate-y-1/2 z-[999] select-none min-w-[164px]"
+          style={{
+            right: `min(calc(100vw - 200px), calc(50vw + ${contentHalfOffset}px + clamp(24px, 3vw, 64px)))`,
+          }}
+        >
+          <div className="t-side-nav t-side-nav-panel w-full max-h-[calc(100vh-140px)] overflow-y-auto p-1 flex flex-col items-stretch gap-0.5 bg-transparent">
+            {currentSubheadings.map((item, idx) => {
+              const isActive = activeCaseStudySection === item.id;
+              const isNested = Boolean(item.isNested);
+              const dist = Math.abs(idx - activeSubheadingIdx);
+              const itemBlur = dist === 0 ? 0 : Math.min(1.7, 0.25 + dist * 0.35);
+              const itemOpacity = dist === 0 ? 1 : Math.max(0.42, 1 - dist * 0.14);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  style={
+                    {
+                      '--item-blur': `${itemBlur.toFixed(2)}px`,
+                      '--item-opacity': itemOpacity.toFixed(2),
+                    } as React.CSSProperties
+                  }
+                  className={`t-side-nav-item relative whitespace-nowrap text-left shrink-0 rounded-xl cursor-pointer select-none active:scale-[0.98] group ${
+                    isNested
+                      ? 'pl-6 pr-3 py-1.5 text-[12px]'
+                      : 'px-3 py-1.5 text-[12.5px]'
+                  } ${
+                    isActive
+                      ? 'text-[#000000] dark:text-[#FFFFFF] font-semibold'
+                      : isNested
+                      ? 'text-[#000000]/65 dark:text-[#A1A1A7] hover:text-[#000000] dark:hover:text-[#FFFFFF] hover:bg-white/45 dark:hover:bg-white/[0.05] font-normal'
+                      : 'text-[#000000]/80 dark:text-[#C4C4CA] hover:text-[#000000] dark:hover:text-[#FFFFFF] hover:bg-white/45 dark:hover:bg-white/[0.05] font-medium'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="sideNavActivePill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                      className="absolute inset-0 rounded-xl bg-[#FFFFFF]/90 dark:bg-[#323232]/95 border border-[#D7E1E8]/70 dark:border-[#444444]/80 shadow-[0_2px_8px_rgba(18,24,32,0.06)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.35)] z-0"
+                    />
+                  )}
+                  {isNested && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-3 top-1/2 -translate-y-1/2 w-1 h-1 rounded-full z-10 transition-colors duration-200 ${
+                        isActive
+                          ? 'bg-[var(--accent)]'
+                          : 'bg-black/20 dark:bg-white/20 group-hover:bg-black/45 dark:group-hover:bg-white/45'
+                      }`}
+                    />
+                  )}
+                  <span className="relative z-10 block truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      )}
+
+      <nav
+        ref={navRef}
+        className="t-progressive-blur t-bottom-nav fixed bottom-[70px] sm:bottom-8 left-1/2 -translate-x-1/2 z-[1000] select-none max-w-[calc(100vw-24px)]"
       >
-        {isCaseStudy ? (
-          /* ── CASE STUDY MODE NAVBAR ── */
-          <>
-            {/* ── MOBILE & TABLET NAVIGATION (< 1280px: Home + 4 Case Studies + Next Project) ── */}
-            <div className="relative flex xl:hidden items-center gap-1 sm:gap-1.5">
-              {/* Sliding Pill for mobile case study dock */}
-              <span
-                ref={caseStudyPillRef}
-                className="t-nav-pill opacity-0"
-                aria-hidden="true"
-              />
-
-              {/* Back to Home / Work */}
+        <div className="t-nav-glass relative flex flex-row items-center gap-1 sm:gap-1.5 lg:gap-2 px-1.5 py-1.5 sm:px-2 sm:py-2 lg:px-2.5 lg:py-2 rounded-full transition-all duration-300">
+          {isCaseStudy ? (
+            /* ── CASE STUDY BOTTOM NAVBAR (All Viewports: Home + Work Switcher + Theme) ── */
+            <div className="relative flex items-center gap-1 sm:gap-1.5 lg:gap-2">
+              {/* Home Button */}
               <button
-                onClick={() => navigate('/')}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 relative z-10 group cursor-pointer text-[#000000] hover:bg-[#FFFFFF]/70 hover:text-[#000000] dark:text-[#F0F0F0] dark:hover:bg-[#3D3D3D]/60 dark:hover:text-white"
-                aria-label="Back to Home"
-              >
-                <ArrowLeft className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
-                <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                  Back to Home
-                </span>
-              </button>
-
-              {/* Divider */}
-              <div className="w-[1px] h-4 sm:h-5 bg-[#C8D7DF] dark:bg-[#383838] mx-0.5 sm:mx-1 my-0.5" />
-
-              {/* 4 Case Studies Quick Jump */}
-              {CASE_STUDIES.map((item) => {
-                const IconComponent = item.icon;
-                const isActive = location.pathname === item.path;
-
-                return (
-                  <button
-                    key={item.id}
-                    ref={(el) => { caseStudyRefs.current[item.id] = el; }}
-                    onClick={() => {
-                      if (!isActive) {
-                        navigate(item.path);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      } else {
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }
-                    }}
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-                    aria-label={item.name}
-                  >
-                    <IconComponent className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                      isActive
-                        ? 'text-[#000000] dark:text-[#FFFFFF]'
-                        : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-                    }`} />
-                    <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {/* Next Project Fast Forward */}
-              <button
-                onClick={() => {
-                  navigate(nextProject.path);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 relative z-10 group cursor-pointer text-[#000000] hover:bg-[#FFFFFF]/70 hover:text-[#000000] dark:text-[#F0F0F0] dark:hover:bg-[#3D3D3D]/60 dark:hover:text-white"
-                aria-label={`Next: ${nextProject.name}`}
-              >
-                <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
-                <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                  Next: {nextProject.name}
-                </span>
-              </button>
-            </div>
-
-            {/* ── DESKTOP NAVIGATION (>= 1280px: In-Page Subheadings with Indented Decisions) ── */}
-            <div className="hidden xl:flex flex-col items-stretch gap-1">
-              {/* Back to Home with Home icon only */}
-              <button
-                onClick={() => navigate('/')}
-                className="w-10 h-10 rounded-full flex items-center justify-center self-start ml-1 text-[#000000]/70 dark:text-[#F0F0F0]/70 hover:text-[#000000] dark:hover:text-[#FFFFFF] transition-all duration-200 active:scale-90 relative group cursor-pointer select-none bg-transparent"
+                onClick={() => handleNav('home')}
+                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 relative z-10 group cursor-pointer text-[#000000] opacity-75 hover:opacity-100 hover:bg-[#FFFFFF]/70 dark:text-[#F0F0F0] dark:opacity-80 dark:hover:opacity-100 dark:hover:bg-[#3D3D3D]/60 dark:hover:text-white"
                 aria-label="Home"
               >
-                <Home className="w-4.5 h-4.5 stroke-[2] transition-transform duration-200 group-hover:scale-110" />
-                <span className="absolute left-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
+                <Home className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
+                <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
                   Home
                 </span>
               </button>
 
-              {/* Divider */}
-              <div className="w-full h-[1px] bg-black/[0.08] dark:bg-white/[0.12] my-1.5 shrink-0" />
+              {/* Work Button with Hover Project Switcher */}
+              <div
+                className="relative z-20"
+                onMouseEnter={openWorkMenu}
+                onMouseLeave={closeWorkMenuDelayed}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'touch') openWorkMenu();
+                }}
+              >
+                {workMenuOpen && (
+                  <div
+                    className="absolute bottom-[calc(100%-6px)] left-1/2 -translate-x-1/2 pb-3.5 z-50"
+                    role="menu"
+                    aria-label="Switch project"
+                  >
+                    {renderProjectMenu()}
+                  </div>
+                )}
 
-              {/* Subheadings list: compact vertical spacing to comfortably fit all sections including Decision 1, 2, 3 */}
-              <div className="flex flex-col items-stretch gap-0.5 py-0.5">
-                {currentSubheadings.map((item) => {
-                  const isActive = activeCaseStudySection === item.id;
-                  const isNested = Boolean(item.isNested);
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => scrollToSection(item.id)}
-                      className={`relative whitespace-nowrap text-left shrink-0 transition-colors duration-200 cursor-pointer select-none active:scale-95 bg-transparent ${
-                        isNested
-                          ? 'pl-7 pr-3.5 py-1 text-[12.5px]'
-                          : 'px-3.5 py-1.25 text-[13px]'
-                      } ${
-                        isActive
-                          ? 'text-[#000000] dark:text-[#FFFFFF] font-semibold'
-                          : isNested
-                          ? 'text-[#000000]/45 dark:text-[#76767C] hover:text-[#000000] dark:hover:text-[#FFFFFF] font-normal'
-                          : 'text-[#000000]/55 dark:text-[#8E8E93] hover:text-[#000000] dark:hover:text-[#FFFFFF] font-medium'
-                      }`}
-                    >
-                      <span className="relative z-10 block truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
+                <button
+                  onClick={() => {
+                    setWorkMenuOpen(false);
+                    handleNav('work');
+                  }}
+                  className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 relative z-10 cursor-pointer bg-[#FFFFFF] dark:bg-[#323232] border border-[#D7E1E8]/70 dark:border-[#404040]/70 text-[#000000] dark:text-[#FFFFFF] shadow-[0_2px_8px_rgba(18,24,32,0.06)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
+                  aria-label="Work"
+                  aria-haspopup="menu"
+                  aria-expanded={workMenuOpen}
+                >
+                  <Award className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
+                </button>
               </div>
             </div>
-          </>
-        ) : (
-          /* ── LANDING PAGE MODE NAVBAR ── */
-          <>
-            {/* Sliding Pill for landing navigation (transitions.dev Tabs Sliding) */}
-            <span
-              ref={landingNavPillRef}
-              className="t-nav-pill opacity-0"
-              aria-hidden="true"
-            />
-
-            {/* Home Button */}
-            <button
-              ref={(el) => { landingNavRefs.current['home'] = el; }}
-              onClick={() => handleNav('home')}
-              className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-              aria-label="Home"
-            >
-              <Home className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                activeSection === 'home'
-                  ? 'text-[#000000] dark:text-[#FFFFFF]'
-                  : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-              }`} />
-              <span className="absolute bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                Home
-              </span>
-            </button>
-
-            {/* Projects (Work) Button */}
-            <button
-              ref={(el) => { landingNavRefs.current['work'] = el; }}
-              onClick={() => handleNav('work')}
-              className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-              aria-label="Work"
-            >
-              <Award className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                activeSection === 'work'
-                  ? 'text-[#000000] dark:text-[#FFFFFF]'
-                  : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-              }`} />
-              <span className="absolute bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                Work
-              </span>
-            </button>
-
-            {/* Skills Button */}
-            <button
-              ref={(el) => { landingNavRefs.current['skills'] = el; }}
-              onClick={() => handleNav('skills')}
-              className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-              aria-label="Skills"
-            >
-              <Wrench className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                activeSection === 'skills'
-                  ? 'text-[#000000] dark:text-[#FFFFFF]'
-                  : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-              }`} />
-              <span className="absolute bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                Skills
-              </span>
-            </button>
-
-            {/* Experience Button */}
-            <button
-              ref={(el) => { landingNavRefs.current['timeline'] = el; }}
-              onClick={() => handleNav('timeline')}
-              className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-              aria-label="Experience"
-            >
-              <Briefcase className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                activeSection === 'timeline'
-                  ? 'text-[#000000] dark:text-[#FFFFFF]'
-                  : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-              }`} />
-              <span className="absolute bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                Experience
-              </span>
-            </button>
-
-            {/* Contact Button */}
-            <button
-              ref={(el) => { landingNavRefs.current['contact'] = el; }}
-              onClick={() => handleNav('contact')}
-              className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-              aria-label="Contact"
-            >
-              <Mail className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                activeSection === 'contact'
-                  ? 'text-[#000000] dark:text-[#FFFFFF]'
-                  : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-              }`} />
-              <span className="absolute bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                Contact
-              </span>
-            </button>
-
-            {/* Mini Game Button */}
-            <button
-              ref={(el) => { landingNavRefs.current['game'] = el; }}
-              onClick={() => handleNav('game')}
-              className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
-              aria-label="Mini Game"
-            >
-              <Gamepad2 className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
-                activeSection === 'game'
-                  ? 'text-[#000000] dark:text-[#FFFFFF]'
-                  : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
-              }`} />
-              <span className="absolute bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
-                Minigame
-              </span>
-            </button>
-          </>
-        )}
-
-        {/* Vertical divider on mobile / Horizontal on desktop */}
-        <div
-          className={
-            isCaseStudy
-              ? "w-[1px] h-4 sm:h-5 xl:w-full xl:h-[1px] bg-[#C8D7DF]/60 dark:bg-[#383838]/60 xl:bg-black/[0.08] xl:dark:bg-white/[0.12] mx-0.5 sm:mx-1 my-0.5 xl:my-2 shrink-0"
-              : "w-[1px] h-4 sm:h-5 lg:w-5 lg:h-[1px] bg-[#C8D7DF] dark:bg-[#383838] mx-0.5 sm:mx-1 my-0.5"
-          }
-        />
-
-        {/* Theme Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          className={`w-9 h-9 sm:w-10 sm:h-10 lg:w-10 lg:h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 relative group cursor-pointer text-[#000000] dark:text-[#F0F0F0] ${
-            isCaseStudy
-              ? 'self-center xl:self-start xl:ml-1 hover:bg-[#FFFFFF]/70 dark:hover:bg-[#3D3D3D]/60 xl:hover:bg-transparent xl:dark:hover:bg-transparent hover:text-[#000000] dark:hover:text-white'
-              : 'self-center hover:bg-[#FFFFFF]/70 dark:hover:bg-[#3D3D3D]/60 hover:text-[#000000] dark:hover:text-white'
-          }`}
-          aria-label="Toggle Theme"
-        >
-          {theme === 'light' ? (
-            <Moon className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#000000] opacity-75 group-hover:opacity-100 stroke-[2] transition-colors" />
           ) : (
-            <Sun className="w-4 h-4 sm:w-4.5 sm:h-4.5 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white stroke-[2] transition-colors" />
-          )}
-          <span className={`absolute px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50 ${
-            isCaseStudy
-              ? 'bottom-12 sm:bottom-14 xl:bottom-auto xl:left-14 xl:top-1/2 xl:-translate-y-1/2'
-              : 'bottom-12 sm:bottom-14 lg:bottom-auto lg:left-14 lg:top-1/2 lg:-translate-y-1/2'
-          }`}>
-            Theme
-          </span>
-        </button>
+            /* ── LANDING PAGE MODE NAVBAR ── */
+            <>
+              {/* Sliding Pill for landing navigation (transitions.dev Tabs Sliding) */}
+              <span
+                ref={landingNavPillRef}
+                className="t-nav-pill opacity-0"
+                aria-hidden="true"
+              />
 
-      </div>
-    </nav>
+              {/* Home Button */}
+              <button
+                ref={(el) => { landingNavRefs.current['home'] = el; }}
+                onClick={() => handleNav('home')}
+                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
+                aria-label="Home"
+              >
+                <Home className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
+                  activeSection === 'home'
+                    ? 'text-[#000000] dark:text-[#FFFFFF]'
+                    : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
+                }`} />
+                <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
+                  Home
+                </span>
+              </button>
+
+              {/* Projects (Work) Button */}
+              <button
+                ref={(el) => { landingNavRefs.current['work'] = el; }}
+                onMouseEnter={openWorkMenu}
+                onMouseLeave={closeWorkMenuDelayed}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'touch') openWorkMenu();
+                }}
+                onClick={() => {
+                  setWorkMenuOpen(false);
+                  handleNav('work');
+                }}
+                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
+                aria-label="Work"
+                aria-haspopup="menu"
+                aria-expanded={workMenuOpen}
+              >
+                <Award className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
+                  activeSection === 'work'
+                    ? 'text-[#000000] dark:text-[#FFFFFF]'
+                    : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
+                }`} />
+              </button>
+
+              {workMenuOpen && (
+                <div
+                  className="absolute bottom-[calc(100%-8px)] -translate-x-1/2 pb-3.5 z-50"
+                  style={{ left: landingWorkCenter ?? '50%' }}
+                  onMouseEnter={openWorkMenu}
+                  onMouseLeave={closeWorkMenuDelayed}
+                  role="menu"
+                  aria-label="Switch project"
+                >
+                  {renderProjectMenu()}
+                </div>
+              )}
+
+              {/* Contact Button */}
+              <button
+                ref={(el) => { landingNavRefs.current['contact'] = el; }}
+                onClick={() => handleNav('contact')}
+                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center relative z-10 group cursor-pointer transition-transform duration-200 active:scale-90"
+                aria-label="Contact"
+              >
+                <Mail className={`w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2] relative z-10 transition-colors duration-200 ${
+                  activeSection === 'contact'
+                    ? 'text-[#000000] dark:text-[#FFFFFF]'
+                    : 'text-[#000000] opacity-75 group-hover:opacity-100 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white'
+                }`} />
+                <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
+                  Contact
+                </span>
+              </button>
+            </>
+          )}
+
+          {/* Divider */}
+          <div className="w-[1px] h-4 sm:h-5 bg-[#C8D7DF] dark:bg-[#383838] mx-0.5 sm:mx-1 my-0.5" />
+
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className="w-9 h-9 sm:w-10 sm:h-10 lg:w-10 lg:h-10 rounded-full flex items-center justify-center self-center transition-all duration-200 active:scale-90 relative group cursor-pointer text-[#000000] dark:text-[#F0F0F0] hover:bg-[#FFFFFF]/70 dark:hover:bg-[#3D3D3D]/60 hover:text-[#000000] dark:hover:text-white"
+            aria-label="Toggle Theme"
+          >
+            {theme === 'light' ? (
+              <Moon className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#000000] opacity-75 group-hover:opacity-100 stroke-[2] transition-colors" />
+            ) : (
+              <Sun className="w-4 h-4 sm:w-4.5 sm:h-4.5 dark:text-[#F0F0F0] dark:opacity-80 dark:group-hover:opacity-100 dark:group-hover:text-white stroke-[2] transition-colors" />
+            )}
+            <span className="absolute bottom-12 sm:bottom-14 px-2.5 py-1 rounded-md bg-[#000000] dark:bg-white text-white dark:text-[#000000] text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md border border-neutral-800 dark:border-neutral-200 z-50">
+              Theme
+            </span>
+          </button>
+
+        </div>
+      </nav>
+    </>
   );
 };
 

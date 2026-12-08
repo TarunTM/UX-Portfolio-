@@ -5,8 +5,8 @@ import { Sun, Moon } from 'lucide-react';
 export const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('theme');
-    if (saved === 'light') return 'light';
-    return 'dark';
+    if (saved === 'dark') return 'dark';
+    return 'light';
   });
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export const ThemeToggle: React.FC = () => {
   useEffect(() => {
     const handleThemeChanged = () => {
       const saved = localStorage.getItem('theme');
-      setTheme(saved === 'light' ? 'light' : 'dark');
+      setTheme(saved === 'dark' ? 'dark' : 'light');
     };
     window.addEventListener('theme-changed', handleThemeChanged);
     window.addEventListener('storage', handleThemeChanged);
