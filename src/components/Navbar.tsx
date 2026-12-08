@@ -151,6 +151,8 @@ export const Navbar: React.FC = () => {
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
   const [landingWorkCenter, setLandingWorkCenter] = useState<number | null>(null);
   const workMenuCloseTimer = useRef<number | null>(null);
+  const lastWorkPointerTypeRef = useRef<string>('mouse');
+  const workMenuOpenedByHoverRef = useRef<boolean>(false);
   const navRef = useRef<HTMLElement>(null);
 
   const openWorkMenu = () => {
@@ -174,6 +176,7 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     setWorkMenuOpen(false);
+    workMenuOpenedByHoverRef.current = false;
   }, [location.pathname]);
 
   useEffect(() => {
@@ -541,13 +544,33 @@ export const Navbar: React.FC = () => {
                 </span>
               </button>
 
-              {/* Work Button with Hover Project Switcher */}
+              {/* Work Button with Hover & Tap Project Switcher */}
               <div
                 className="relative z-20"
-                onMouseEnter={openWorkMenu}
-                onMouseLeave={closeWorkMenuDelayed}
+                onMouseEnter={() => {
+                  if (lastWorkPointerTypeRef.current !== 'touch') {
+                    workMenuOpenedByHoverRef.current = true;
+                    openWorkMenu();
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (lastWorkPointerTypeRef.current !== 'touch') {
+                    workMenuOpenedByHoverRef.current = false;
+                    closeWorkMenuDelayed();
+                  }
+                }}
                 onPointerEnter={(e) => {
-                  if (e.pointerType !== 'touch') openWorkMenu();
+                  lastWorkPointerTypeRef.current = e.pointerType;
+                  if (e.pointerType !== 'touch') {
+                    workMenuOpenedByHoverRef.current = true;
+                    openWorkMenu();
+                  }
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== 'touch') {
+                    workMenuOpenedByHoverRef.current = false;
+                    closeWorkMenuDelayed();
+                  }
                 }}
               >
                 {workMenuOpen && (
@@ -561,9 +584,19 @@ export const Navbar: React.FC = () => {
                 )}
 
                 <button
+                  onPointerDown={(e) => {
+                    lastWorkPointerTypeRef.current = e.pointerType;
+                  }}
                   onClick={() => {
-                    setWorkMenuOpen(false);
-                    handleNav('work');
+                    if (!workMenuOpen) {
+                      workMenuOpenedByHoverRef.current = false;
+                      openWorkMenu();
+                    } else if (workMenuOpenedByHoverRef.current) {
+                      workMenuOpenedByHoverRef.current = false;
+                      openWorkMenu();
+                    } else {
+                      setWorkMenuOpen(false);
+                    }
                   }}
                   className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 relative z-10 cursor-pointer bg-[#FFFFFF] dark:bg-[#323232] border border-[#D7E1E8]/70 dark:border-[#404040]/70 text-[#000000] dark:text-[#FFFFFF] shadow-[0_2px_8px_rgba(18,24,32,0.06)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
                   aria-label="Work"
