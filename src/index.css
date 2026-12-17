@@ -101,6 +101,20 @@
     position: relative;
   }
 
+  /* Agent select page (class set by ValorantLanding while it is mounted). */
+  html.val-page,
+  html.val-page body {
+    background-color: #0B131C;
+    overscroll-behavior-y: none;
+  }
+  @media (min-width: 1024px) {
+    html.val-page,
+    html.val-page body {
+      height: 100%;
+      overflow-y: hidden;
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Hanken Grotesk', 'Satoshi', sans-serif;
     letter-spacing: -0.02em;

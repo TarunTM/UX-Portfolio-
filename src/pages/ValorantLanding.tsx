@@ -52,6 +52,15 @@ export const ValorantLanding: React.FC = () => {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // While this page is open the document behind it is navy, with no bounce
+  // past the top or bottom (that bounce showed the classic site's light
+  // background as white bands), and on desktop it does not scroll at all.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('val-page');
+    return () => root.classList.remove('val-page');
+  }, []);
+
   const activePersonaData = personas[selectedPersona];
 
   const handleToggleMute = useCallback(() => {
@@ -141,6 +150,7 @@ export const ValorantLanding: React.FC = () => {
       onSelectAbility={handleSelectAbility}
       onPlay={setActiveGame}
       onOpenProfile={handleOpenProfile}
+      mediaPaused={profileOpen}
     />
   );
 

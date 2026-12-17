@@ -1,8 +1,13 @@
 import ascentMapImg from '../assets/ascent_map.webp';
-import quantelHomeImg from '../assets/Home page Quantel.webp';
-import rizenHomeImg from '../assets/HomePage Rizen.webp';
-import sanctumHomeImg from '../assets/Sanctum HomePage.webp';
-import sideReelsImg from '../assets/side_reels_mockup.webp';
+// Project media from the classic homepage: the looping mockup videos (with
+// their poster frames as stills) and the Side Quests three-device composition.
+import quantelVideo from '../assets/Quantel Img/quantel mockup vid.webm';
+import quantelPoster from '../assets/Quantel Img/quantel mockup vid.poster.webp';
+import rizenVideo from '../assets/Rizen Img/rizen mockup video.webm';
+import rizenPoster from '../assets/Rizen Img/rizen mockup video.poster.webp';
+import sanctumVideo from '../assets/Sanctum Img:Video/Sanctum Home mockup.webm';
+import sanctumPoster from '../assets/Sanctum Img:Video/Sanctum Home mockup.poster.webp';
+import sideQuestsThumb from '../assets/valorant/thumb-side-quests.webp';
 import deAgentSelectImg from '../assets/valorant/build-agent-select.webp';
 import deSwordIntroImg from '../assets/valorant/build-sword-intro.webp';
 import deUxRunnerImg from '../assets/valorant/build-ux-runner.webp';
@@ -40,18 +45,39 @@ export type ProjectAction =
 export interface FeaturedProject {
   id: string;
   title: string;
-  /** What kind of work it is, in plain words. */
-  category: string;
-  /** The one result worth reading first. */
-  impactMetric: string;
+  /** What kind of work it is; shown small above the title in the full profile. */
+  category?: string;
+  /** The line under the title: what it is, or the result worth reading first. */
+  subtitle: string;
   description: string;
   action: ProjectAction;
+  /** Still image; also the poster while thumbnailVideo loads. */
   thumbnail: string;
+  /** Optional looping mockup video (.webm URL; the MP4 sibling is found automatically). */
+  thumbnailVideo?: string;
 }
 
-export interface ToolkitItem {
-  name: string;
-  detail: string;
+export type ToolId =
+  | 'figma'
+  | 'figjam'
+  | 'framer'
+  | 'wix-studio'
+  | 'antigravity'
+  | 'claude'
+  | 'miro'
+  | 'notion'
+  | 'asana'
+  | 'html5'
+  | 'css3'
+  | 'javascript'
+  | 'react'
+  | 'tailwind'
+  | 'github';
+
+/** Skills: titled groups of tools shown with their logos, then optionally a titled list. */
+export interface SkillGroupsData {
+  logoGroups: { title: string; tools: { id: ToolId; name: string }[] }[];
+  list?: { title: string; items: string[] };
 }
 
 export interface ExperienceEntry {
@@ -95,7 +121,7 @@ export interface PersonaData {
   /** `label` sits on the ability tab; `title` heads that section in the full profile. */
   abilityLabels: Record<AbilityKey, { label: string; title: string }>;
   projects: FeaturedProject[];
-  toolkit: ToolkitItem[];
+  skillGroups: SkillGroupsData;
   experience: ExperienceEntry[];
   drawerHeadline: string;
   drawerSubhead: string;
@@ -111,7 +137,7 @@ export const portfolioConfig = {
   videoMode: 'transparent' as VideoMode,
   profile: {
     name: 'TARUN MADAN',
-    handle: 'revenVL',
+    handle: 'Tarun Madan',
     bannerTitle: 'Pick an agent',
     bannerSubtitle: 'Open to full-time roles',
     bannerImage: ascentMapImg,
@@ -164,56 +190,79 @@ export const personas: Record<PersonaId, PersonaData> = {
     },
     projects: [
       {
-        id: 'sanctum',
-        title: 'Sanctum House of Wellness',
-        category: 'Fitness website',
-        impactMetric: '3× enquiries in 3 weeks',
+        id: 'quantel-ai',
+        title: 'Quantel AI',
+        subtitle: 'AI-led wealth management platform',
         description:
-          'Turned static contact info into one-tap WhatsApp, Call, and Directions actions and restructured Wix Bookings discovery around local clubs.',
-        action: { kind: 'route', to: '/work/sanctum', label: 'Read case study' },
-        thumbnail: sanctumHomeImg,
+          'Designed key screens across web and mobile for a launched AI investing platform.',
+        action: { kind: 'route', to: '/work/quantel-ai', label: 'Read case study' },
+        thumbnail: quantelPoster,
+        thumbnailVideo: quantelVideo,
       },
       {
         id: 'rizen',
-        title: 'Rizen habit companion',
-        category: 'Health and fitness app',
-        impactMetric: 'Built on 37 surveys and 5 interviews',
+        title: 'Rizen fitness companion',
+        subtitle: 'Workout tracking app built for consistency',
         description:
-          'End-to-end gamified fitness app separating calm home planning from high-focus gym execution, with friend pods and a 6-tier XP ladder.',
+          'Designed a mobile app that makes logging workouts quick and progress easy to see.',
         action: { kind: 'route', to: '/work/rizen', label: 'Read case study' },
-        thumbnail: rizenHomeImg,
+        thumbnail: rizenPoster,
+        thumbnailVideo: rizenVideo,
       },
       {
-        id: 'quantel-ai',
-        title: 'Quantel AI',
-        category: 'Wealth management, web and mobile',
-        impactMetric: 'Light mode at 6.3:1 contrast',
-        description:
-          'Adapted dark-first financial dashboards to an accessible light mode with 12 role-based tokens, and translated the Capital and Advise flows for mobile.',
-        action: { kind: 'route', to: '/work/quantel-ai', label: 'Read case study' },
-        thumbnail: quantelHomeImg,
+        id: 'sanctum',
+        title: 'Sanctum House of Wellness',
+        subtitle: 'Brand website for lead generation',
+        description: 'Tripled enquiries within 3 weeks of the redesign going live.',
+        action: { kind: 'route', to: '/work/sanctum', label: 'Read case study' },
+        thumbnail: sanctumPoster,
+        thumbnailVideo: sanctumVideo,
       },
       {
         id: 'side-quests',
         title: 'Side Quests',
         category: 'Concept fixes for popular apps',
-        impactMetric: '3 friction fixes',
+        subtitle: '3 friction fixes',
         description:
           'Instagram Reels shared queues, a Flipkart checkout order-review card, and a Nothing OS-style dot-matrix calculator.',
         action: { kind: 'route', to: '/work/side-quests', label: 'Read case study' },
-        thumbnail: sideReelsImg,
+        thumbnail: sideQuestsThumb,
       },
     ],
-    toolkit: [
-      { name: 'Figma', detail: 'Interfaces and systems' },
-      { name: 'User research', detail: 'Interviews, surveys, SUS' },
-      { name: 'Design systems', detail: 'Tokens and variants' },
-      { name: 'Prototyping', detail: 'Figma and Framer' },
-      { name: 'Conversion UX', detail: 'Funnels and CRO' },
-      { name: 'Wix Studio', detail: 'Production websites' },
-      { name: 'FigJam and Miro', detail: 'Flows, IA, workshops' },
-      { name: 'Accessibility', detail: 'WCAG 2.2 AA contrast' },
-    ],
+    skillGroups: {
+      logoGroups: [
+        {
+          title: 'Tools',
+          tools: [
+        { id: 'figma', name: 'Figma' },
+        { id: 'figjam', name: 'FigJam' },
+        { id: 'framer', name: 'Framer' },
+        { id: 'wix-studio', name: 'Wix Studio' },
+        { id: 'antigravity', name: 'Antigravity' },
+        { id: 'claude', name: 'Claude' },
+        { id: 'miro', name: 'Miro' },
+        { id: 'notion', name: 'Notion' },
+        { id: 'asana', name: 'Asana' },
+          ],
+        },
+      ],
+      list: {
+        title: 'UX and product',
+        items: [
+        'User research',
+        'User flows',
+        'Information architecture',
+        'Interaction design',
+        'Wireframing',
+        'Prototyping',
+        'Design thinking',
+        'Responsive design',
+        'Design systems',
+        'Visual design',
+        'Usability testing',
+        ],
+      },
+    },
     experience: [
       {
         id: 'ss-ft',
@@ -251,7 +300,7 @@ export const personas: Record<PersonaId, PersonaData> = {
     stageImage: '/videos/design-engineer-stage.webp',
     glowRgb: '56,189,248',
     bio:
-      'I design it, then I build it. I work in React, TypeScript and Tailwind, with AI coding agents for speed, and keep the details from the Figma file intact. I designed and built this portfolio, from the sword-pull intro to the agent select you’re using, and cut the classic site from about 60\u00a0MB to 7\u00a0MB.',
+      'I design it, then I build it. I work in HTML, CSS, JavaScript, React and Tailwind, with AI coding agents for speed, and keep the details from the Figma file intact. I designed and built this portfolio, from the sword-pull intro to the agent select you’re using, and cut the classic site from about 60\u00a0MB to 7\u00a0MB.',
     stats: [
       { value: '6', label: 'Months of experience' },
     ],
@@ -266,7 +315,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'agent-select',
         title: 'Agent select portfolio',
         category: 'React 19, TypeScript, Framer Motion',
-        impactMetric: 'Every sound is generated in code',
+        subtitle: 'Every sound is generated in code',
         description:
           'A two-agent select screen with Web Audio sound effects (no audio files), a parallax stage, ability hotkeys, and its own mobile layout.',
         action: { kind: 'here', label: 'You’re on it' },
@@ -276,7 +325,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'sword-intro',
         title: 'Sword-pull intro',
         category: 'Preloader in vanilla JS and CSS',
-        impactMetric: 'A loading screen you can play',
+        subtitle: 'A loading screen you can play',
         description:
           'Hides load time behind a game: mash Space or tap to yank swords faster, then the last pull slashes the screen open. Sprite built with a Node script, AVIF with WebP fallback.',
         action: { kind: 'reload', to: '/', label: 'Replay intro' },
@@ -286,7 +335,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'ux-runner',
         title: 'UX Runner',
         category: 'Canvas game',
-        impactMetric: 'Playable here',
+        subtitle: 'Playable here',
         description:
           'Jump the UX hurdles as a pixel version of me. Hand-rolled canvas game loop, sprite matrix, particles, and levels that speed up.',
         action: { kind: 'play', game: 'ux-runner', label: 'Play now' },
@@ -296,7 +345,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'aim-trainer',
         title: 'Spot the Clone',
         category: 'Canvas game with Web Audio',
-        impactMetric: 'Playable here',
+        subtitle: 'Playable here',
         description:
           'Find the real agent among holographic decoys and shoot. Walking sprites, dissolve particles, and sound effects built with the Web Audio API.',
         action: { kind: 'play', game: 'aim-trainer', label: 'Play now' },
@@ -306,23 +355,35 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'media-pipeline',
         title: 'Page weight: 60 MB to 7 MB',
         category: 'Performance, ffmpeg, sharp',
-        impactMetric: '88% lighter',
+        subtitle: '88% lighter',
         description:
           'Re-encoded the videos (one clip went from 46 MB to 3.2 MB), converted PNGs to WebP, made videos load near the viewport and pause offscreen, and code-split the case studies.',
         action: { kind: 'route', to: '/classic', label: 'See the site' },
         thumbnail: deMediaPipelineImg,
       },
     ],
-    toolkit: [
-      { name: 'React and TypeScript', detail: 'Components and state' },
-      { name: 'Tailwind CSS v4', detail: 'Tokens and layout' },
-      { name: 'Framer Motion', detail: 'Animation and gestures' },
-      { name: 'HTML5 Canvas', detail: 'Games and sprites' },
-      { name: 'Web Audio API', detail: 'UI sound in code' },
-      { name: 'AI coding agents', detail: 'Claude Code, Antigravity' },
-      { name: 'Vite and Git', detail: 'Build and version control' },
-      { name: 'ffmpeg and sharp', detail: 'Video and image pipelines' },
-    ],
+    skillGroups: {
+      logoGroups: [
+        {
+          title: 'Languages and frameworks',
+          tools: [
+            { id: 'html5', name: 'HTML5' },
+            { id: 'css3', name: 'CSS' },
+            { id: 'javascript', name: 'JavaScript' },
+            { id: 'react', name: 'React.js' },
+            { id: 'tailwind', name: 'Tailwind CSS' },
+          ],
+        },
+        {
+          title: 'Tools',
+          tools: [
+            { id: 'github', name: 'GitHub' },
+            { id: 'antigravity', name: 'Antigravity' },
+            { id: 'claude', name: 'Claude' },
+          ],
+        },
+      ],
+    },
     experience: [
       {
         id: 'de-studio',
@@ -339,7 +400,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         company: 'This portfolio',
         period: '2025 – present',
         summary:
-          'Designed and coded the portfolio in React and TypeScript: a playable sword-pull intro, two canvas games, this agent select, and a performance pass that cut page weight by 88%.',
+          'Designed and coded the portfolio in React: a playable sword-pull intro, two canvas games, this agent select, and a performance pass that cut page weight by 88%.',
         highlights: ['Sound effects in code', 'Keyboard-first UI', 'WebM and AVIF media pipeline'],
       },
     ],

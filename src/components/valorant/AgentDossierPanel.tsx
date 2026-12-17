@@ -21,6 +21,8 @@ import {
 import { valAudio } from '../../lib/valorantAudio';
 import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
+import { SkillGroups } from './SkillGroups';
+import ProjectThumb from './ProjectThumb';
 
 interface AgentDossierPanelProps {
   persona: PersonaData;
@@ -28,6 +30,8 @@ interface AgentDossierPanelProps {
   onSelectAbility: (key: AbilityKey) => void;
   onPlay: (game: GameId) => void;
   onOpenProfile: () => void;
+  /** Show stills instead of videos, e.g. while the full profile covers the panel. */
+  mediaPaused?: boolean;
 }
 
 const AbilityIcon: React.FC<{ ability: AbilityKey; active: boolean }> = ({
@@ -68,6 +72,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
   onSelectAbility,
   onPlay,
   onOpenProfile,
+  mediaPaused = false,
 }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
   // useId keeps tab/panel ids unique if the panel is ever rendered twice.
@@ -158,7 +163,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
         id={panelId}
         role="tabpanel"
         aria-labelledby={tabId(activeAbility)}
-        className="val-hud-panel p-4 sm:p-5 lg:max-h-[min(45vh,420px)] overflow-y-auto val-scrollbar shadow-[0_16px_40px_rgba(0,0,0,0.38)]"
+        className="val-hud-panel p-4 sm:p-5 lg:max-h-[min(52vh,460px)] overflow-y-auto val-scrollbar shadow-[0_16px_40px_rgba(0,0,0,0.38)]"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -205,53 +210,39 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
             )}
 
             {activeAbility === 'PROJECTS' && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {persona.projects.map((proj) => (
                   <ProjectActionShell
                     key={proj.id}
                     action={proj.action}
                     onPlay={onPlay}
-                    className={`group block border bg-white/[0.04] transition-colors duration-200 p-2.5 ${
+                    className={`group flex items-center gap-3 border bg-white/[0.04] transition-colors duration-200 p-2 ${
                       proj.action.kind === 'here'
                         ? 'border-[#ECE8B1]/40'
                         : 'border-white/20 hover:border-[#ECE8B1] hover:bg-white/[0.09]'
                     }`}
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="w-16 h-14 shrink-0 overflow-hidden border border-white/15 bg-[#0A1118]">
-                        <img src={proj.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-val-display text-[19px] font-bold tracking-[0.03em] text-white group-hover:text-[#ECE8B1] uppercase leading-tight truncate">
-                          {proj.title}
-                        </h3>
-                        <p className="font-val-label text-[13px] text-[#ECE8B1] mt-0.5">{proj.impactMetric}</p>
-                        <p className="font-val-body text-[13px] text-slate-300 line-clamp-2 mt-1 leading-snug">
-                          {proj.description}
-                        </p>
-                        <ProjectActionLabel
-                          action={proj.action}
-                          className="mt-1.5 font-val-label text-[13px] font-semibold text-white group-hover:text-[#ECE8B1]"
-                        />
-                      </div>
+                    {/* The whole 16:9 frame, uncropped. The description lives in
+                        the full profile; here it's title, one line and the action. */}
+                    <div className="w-[120px] sm:w-[128px] aspect-video shrink-0 overflow-hidden border border-white/15 bg-[#0A1118]">
+                      <ProjectThumb project={proj} still={mediaPaused} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-val-display text-[18px] font-bold tracking-[0.03em] text-white group-hover:text-[#ECE8B1] uppercase leading-[1.05] text-balance">
+                        {proj.title}
+                      </h3>
+                      <p className="font-val-label text-[13px] leading-snug text-[#ECE8B1] mt-0.5">{proj.subtitle}</p>
+                      <ProjectActionLabel
+                        action={proj.action}
+                        className="mt-1 font-val-label text-[13px] font-semibold text-white group-hover:text-[#ECE8B1]"
+                      />
                     </div>
                   </ProjectActionShell>
                 ))}
               </div>
             )}
 
-            {activeAbility === 'SKILLS' && (
-              <ul className="grid grid-cols-2 gap-2">
-                {persona.toolkit.map((tool) => (
-                  <li key={tool.name} className="border border-white/20 bg-white/[0.05] px-3 py-2">
-                    <span className="block font-val-display text-[17px] font-bold tracking-[0.03em] text-white uppercase leading-tight">
-                      {tool.name}
-                    </span>
-                    <span className="block font-val-body text-[13px] text-slate-300 mt-0.5">{tool.detail}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {activeAbility === 'SKILLS' && <SkillGroups groups={persona.skillGroups} />}
 
             {activeAbility === 'CONTACT' && (
               <div className="space-y-3">

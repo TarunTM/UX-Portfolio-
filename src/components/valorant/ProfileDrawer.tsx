@@ -12,6 +12,8 @@ import {
 import { valAudio } from '../../lib/valorantAudio';
 import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
+import { SkillGroups } from './SkillGroups';
+import ProjectThumb from './ProjectThumb';
 
 interface ProfileDrawerProps {
   isOpen: boolean;
@@ -197,16 +199,18 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                     }`}
                   >
                     <div className="relative h-44 overflow-hidden bg-[#080E14] border-b border-white/15">
-                      <img src={proj.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover" />
+                      <ProjectThumb project={proj} />
                     </div>
 
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div>
-                        <p className="font-val-label text-sm text-slate-400">{proj.category}</p>
+                        {proj.category && (
+                          <p className="font-val-label text-sm text-slate-400">{proj.category}</p>
+                        )}
                         <h4 className="font-val-display text-[26px] font-bold tracking-[0.02em] text-white group-hover:text-[#ECE8B1] uppercase mt-1 leading-[1.05]">
                           {proj.title}
                         </h4>
-                        <p className="font-val-label text-[15px] text-[#ECE8B1] mt-1.5">{proj.impactMetric}</p>
+                        <p className="font-val-label text-[15px] text-[#ECE8B1] mt-1.5">{proj.subtitle}</p>
                         <p className="text-[15px] text-slate-300 mt-2 leading-relaxed">{proj.description}</p>
                       </div>
 
@@ -246,16 +250,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
 
               <div className="lg:col-span-5">
                 <SectionTitle title={persona.abilityLabels.SKILLS.title} />
-                <ul className="divide-y divide-white/10 border-y border-white/10">
-                  {persona.toolkit.map((t) => (
-                    <li key={t.name} className="flex items-baseline justify-between gap-4 py-2.5">
-                      <span className="font-val-display text-xl font-bold uppercase tracking-[0.02em] text-white leading-tight">
-                        {t.name}
-                      </span>
-                      <span className="text-sm text-slate-400 text-right">{t.detail}</span>
-                    </li>
-                  ))}
-                </ul>
+                <SkillGroups groups={persona.skillGroups} size="page" />
               </div>
             </section>
 
