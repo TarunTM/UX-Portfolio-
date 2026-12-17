@@ -27,3 +27,5 @@ tarun_portfolio_ai_prompt.md
 tarun_portfolio_implementation_plan.md
 brainstorming_design.md
 .agents/
+# Master exports for the agent-select videos (encode with scripts/encode-agent-video.sh)
+video-sources/

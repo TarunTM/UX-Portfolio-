@@ -137,7 +137,7 @@ export const UXGame: React.FC = () => {
       player.vy = player.jumpForce;
       player.isGrounded = false;
       jumpBufferRef.current = 0;
-      const rootStyle = getComputedStyle(document.documentElement);
+      const rootStyle = getComputedStyle(canvasRef.current ?? document.documentElement);
       const textPrimary = rootStyle.getPropertyValue('--text-primary').trim() || '#1a1814';
       spawnJumpParticles(player.x, player.y, textPrimary);
     } else {
@@ -178,7 +178,7 @@ export const UXGame: React.FC = () => {
     const obstacleHeight = 15;
 
     const gameLoop = () => {
-      const rootStyle = getComputedStyle(document.documentElement);
+      const rootStyle = getComputedStyle(canvasRef.current ?? document.documentElement);
       const textPrimary = rootStyle.getPropertyValue('--text-primary').trim() || '#000000';
       const textSecondary = rootStyle.getPropertyValue('--text-secondary').trim() || '#000000';
       const borderCard = rootStyle.getPropertyValue('--border-card').trim() || '#D7E1E8';

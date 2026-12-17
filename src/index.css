@@ -939,6 +939,104 @@
   }
 }
 
+/* ── Valorant Agent Select Tactical HUD Utilities ── */
+.font-val-display {
+  font-family: 'Barlow Condensed', 'Teko', sans-serif;
+}
+
+/* Body and small UI labels share Barlow, the DIN-like sans the game's own HUD
+   reads as; figures are tabular so numbers don't jitter. */
+.font-val-body {
+  font-family: 'Barlow', 'Inter', sans-serif;
+}
+
+.font-val-label {
+  font-family: 'Barlow', 'Inter', sans-serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.val-hud-panel {
+  background: rgba(15, 25, 35, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.val-hud-panel-strong {
+  background: rgba(15, 25, 35, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+@keyframes val-glint {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+  }
+}
+
+.val-lock-glint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-24deg);
+  pointer-events: none;
+}
+
+.val-lock-glint:hover::after {
+  animation: val-glint 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Idle "wind" sway for an agent after its entrance clip has finished:
+   the figure leans a few pixels from the feet, with a slight breath. */
+@keyframes val-wind-sway {
+  0%, 100% { transform: skewX(0deg) scaleY(1); }
+  22% { transform: skewX(-0.45deg) scaleY(1.003); }
+  48% { transform: skewX(0.12deg) scaleY(1.006); }
+  74% { transform: skewX(0.5deg) scaleY(1.002); }
+}
+
+.val-wind-sway {
+  transform-origin: 50% 100%;
+  animation: val-wind-sway 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .val-wind-sway {
+    animation: none;
+  }
+}
+
+.val-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.val-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.val-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(236, 232, 177, 0.35);
+  border-radius: 2px;
+}
+
+.val-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 232, 177, 0.65);
+}
+
+
 
 
 

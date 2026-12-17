@@ -1,0 +1,86 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, MapPin, Play, RotateCcw } from 'lucide-react';
+import type { GameId, ProjectAction } from '../../data/portfolioData';
+import { valAudio } from '../../lib/valorantAudio';
+
+interface ProjectActionShellProps {
+  action: ProjectAction;
+  onPlay: (game: GameId) => void;
+  className: string;
+  children: React.ReactNode;
+}
+
+/** Renders a project card as the right element for what clicking it does. */
+export const ProjectActionShell: React.FC<ProjectActionShellProps> = ({
+  action,
+  onPlay,
+  className,
+  children,
+}) => {
+  const hover = () => valAudio.playHover();
+
+  switch (action.kind) {
+    case 'route':
+      return (
+        <Link
+          to={action.to}
+          onMouseEnter={hover}
+          onClick={() => valAudio.playSelect()}
+          className={className}
+        >
+          {children}
+        </Link>
+      );
+    case 'reload':
+      // A plain anchor so the browser does a full load (the intro only plays then).
+      return (
+        <a href={action.to} onMouseEnter={hover} className={className}>
+          {children}
+        </a>
+      );
+    case 'play':
+      return (
+        <button
+          type="button"
+          onMouseEnter={hover}
+          onClick={() => {
+            valAudio.playSelect();
+            onPlay(action.game);
+          }}
+          className={`${className} w-full text-left cursor-pointer`}
+        >
+          {children}
+        </button>
+      );
+    case 'here':
+      return <div className={className}>{children}</div>;
+  }
+};
+
+/** The small label + icon that tells the visitor what the card does. */
+export const ProjectActionLabel: React.FC<{ action: ProjectAction; className?: string }> = ({
+  action,
+  className = '',
+}) => {
+  const Icon =
+    action.kind === 'play'
+      ? Play
+      : action.kind === 'reload'
+        ? RotateCcw
+        : action.kind === 'here'
+          ? MapPin
+          : ArrowUpRight;
+  return (
+    <span className={`inline-flex items-center gap-1 ${className}`}>
+      {action.label}
+      <Icon
+        className={`w-3.5 h-3.5 shrink-0 ${
+          action.kind === 'route'
+            ? 'transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+            : ''
+        }`}
+      />
+    </span>
+  );
+};
