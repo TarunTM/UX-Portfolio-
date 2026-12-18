@@ -148,7 +148,7 @@
     </defs></svg>
     <div class="pl-scene" aria-hidden="true">
       <svg class="pl-tufts"><path/></svg>
-      <svg class="pl-grain"><rect width="100%" height="100%" filter="url(#noise)"/></svg>
+      <div class="pl-grain"></div>
     </div>
     <div class="pl-ui">
       <button class="pl-skip" type="button">Skip intro<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>

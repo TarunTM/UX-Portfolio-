@@ -79,6 +79,9 @@ html.pl-active body {
 .pl-grain {
   z-index: 30000;
   opacity: 0.07;
+  /* A pre-rendered noise tile: a live SVG noise filter here was redrawn on the
+     CPU at full screen, and again for both halves of the slash. */
+  background: url('/noise.webp') repeat 0 0 / 128px 128px;
   will-change: transform;
 }
 

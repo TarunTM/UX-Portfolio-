@@ -93,31 +93,24 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
       className="relative z-20 flex flex-col w-full lg:w-[415px] xl:w-[445px] pointer-events-auto"
       aria-label={`${persona.shortLabel} profile`}
     >
-      {/* ── ROLE & NAME ── */}
-      <div className="mb-3.5">
+      {/* ── NAME & ROLE ── one heading: the name small on top, the picked role big. */}
+      <h1 className="mb-3.5">
+        <span className="block font-val-display text-base sm:text-lg font-semibold tracking-[0.12em] text-white uppercase leading-none mb-1">
+          {profile.name}
+        </span>{' '}
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <motion.span
             key={persona.id}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="flex items-center gap-2 mb-1"
+            className="block whitespace-nowrap font-val-display text-[min(64px,calc((100vw-32px)/7.4))] lg:text-[56px] xl:text-[60px] font-bold tracking-[0.02em] leading-[0.88] uppercase text-[#ECE8B1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.4)]"
           >
-            <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#ECE8B1] shrink-0" fill="none" aria-hidden="true">
-              <path d="M8 1L14.5 8L8 15L1.5 8L8 1Z" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="8" cy="8" r="2" fill="currentColor" />
-            </svg>
-            <span className="font-val-display text-base sm:text-lg font-semibold tracking-[0.12em] text-white uppercase leading-none">
-              {persona.roleLabel}
-            </span>
-          </motion.div>
+            {persona.roleLabel}
+          </motion.span>
         </AnimatePresence>
-
-        <h1 className="font-val-display text-[52px] sm:text-[64px] xl:text-[72px] font-bold tracking-[0.02em] leading-[0.88] uppercase text-[#ECE8B1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.4)]">
-          {profile.name}
-        </h1>
-      </div>
+      </h1>
 
       {/* ── ABILITY BAR ── */}
       <div className="grid grid-cols-4 gap-1.5 mb-3.5" role="tablist" aria-label="Profile sections">

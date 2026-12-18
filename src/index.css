@@ -105,6 +105,11 @@
   html.val-page,
   html.val-page body {
     background-color: #0B131C;
+  }
+  /* Stops the page bouncing past its edges. On html only: set on body too, it
+     stops wheel and touch scrolling from reaching the page on phones (#root is
+     a scroll box because of its overflow-x, and the scroll dies there). */
+  html.val-page {
     overscroll-behavior-y: none;
   }
   @media (min-width: 1024px) {
@@ -136,6 +141,7 @@
   height: 100vh;
   opacity: 0.04;
   pointer-events: none;
+  background: url('/noise.webp') repeat 0 0 / 128px 128px;
   filter: contrast(120%) brightness(100%);
   transition: opacity 0.3s ease;
 }
@@ -1012,27 +1018,6 @@
   animation: val-glint 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Idle "wind" sway for an agent after its entrance clip has finished:
-   the figure leans a few pixels from the feet, with a slight breath. */
-@keyframes val-wind-sway {
-  0%, 100% { transform: skewX(0deg) scaleY(1); }
-  22% { transform: skewX(-0.45deg) scaleY(1.003); }
-  48% { transform: skewX(0.12deg) scaleY(1.006); }
-  74% { transform: skewX(0.5deg) scaleY(1.002); }
-}
-
-.val-wind-sway {
-  transform-origin: 50% 100%;
-  animation: val-wind-sway 7s ease-in-out infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .val-wind-sway {
-    animation: none;
-  }
-}
-
 .val-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
@@ -1058,3 +1043,15 @@
 
 
 
+
+/* Player card portrait: a quick fade when the picked agent changes. */
+@keyframes val-card-portrait-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.val-card-portrait {
+  animation: val-card-portrait-in 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .val-card-portrait { animation: none; }
+}

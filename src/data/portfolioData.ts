@@ -16,7 +16,6 @@ import deMediaPipelineImg from '../assets/valorant/build-media-pipeline.webp';
 
 export type PersonaId = 'product-designer' | 'design-engineer';
 export type AbilityKey = 'ABOUT' | 'PROJECTS' | 'SKILLS' | 'CONTACT';
-export type VideoMode = 'fullbleed' | 'transparent';
 export type GameId = 'ux-runner' | 'aim-trainer';
 
 /**
@@ -90,15 +89,15 @@ export interface ExperienceEntry {
 }
 
 /**
- * A character video, encoded by scripts/encode-agent-video.sh. VP9 for Chrome /
- * Firefox / Android, HEVC for Safari (both keep transparency); the *Small
- * 480p versions are used on phones.
+ * Full-body character art with a transparent background, trimmed so the feet
+ * touch the bottom edge. `src` is 1600px tall; `srcSmall` (900px) is for phones.
  */
-export interface AgentVideo {
-  webm: string;
-  mp4: string;
-  webmSmall?: string;
-  mp4Small?: string;
+export interface AgentCharacter {
+  src: string;
+  width: number;
+  height: number;
+  srcSmall: string;
+  smallWidth: number;
 }
 
 export interface PersonaData {
@@ -107,13 +106,10 @@ export interface PersonaData {
   shortLabel: string;
   /** The Valorant role class the persona plays as. */
   roleClass: string;
-  video?: AgentVideo;
+  /** The agent on the stage and in the full profile. */
+  character: AgentCharacter;
+  /** Square head-and-shoulders crop of the character, for the agent cards. */
   thumbnail: string;
-  fallbackCharacterImg: string;
-  /** Tall portrait rendered as a coded "hologram" when the persona has no video. */
-  stageImage?: string;
-  /** Full-body character with a transparent background, for the full profile. */
-  profileImage?: { src: string; width: number; height: number };
   /** RGB triplet for the stage glow behind the character. */
   glowRgb: string;
   bio: string;
@@ -127,14 +123,8 @@ export interface PersonaData {
   drawerSubhead: string;
 }
 
-/**
- * Global configuration for the Valorant Agent Select Portfolio HUD.
- * Switch `videoMode` between 'transparent' (centered foreground video over
- * stylized Ascent sky/platform with mouse parallax) and 'fullbleed'
- * (full-viewport background video with left/right readability vignettes).
- */
+/** Global configuration for the Valorant Agent Select Portfolio HUD. */
 export const portfolioConfig = {
-  videoMode: 'transparent' as VideoMode,
   profile: {
     name: 'TARUN MADAN',
     handle: 'Tarun Madan',
@@ -167,15 +157,14 @@ export const personas: Record<PersonaId, PersonaData> = {
     roleLabel: 'PRODUCT DESIGNER',
     shortLabel: 'Product Designer',
     roleClass: 'Initiator',
-    video: {
-      webm: '/videos/product-designer.webm?v=5',
-      mp4: '/videos/product-designer.mp4?v=5',
-      webmSmall: '/videos/product-designer-480.webm?v=5',
-      mp4Small: '/videos/product-designer-480.mp4?v=5',
+    character: {
+      src: '/agents/product-designer.webp',
+      width: 876,
+      height: 1600,
+      srcSmall: '/agents/product-designer-sm.webp',
+      smallWidth: 494,
     },
-    thumbnail: '/videos/product-designer-thumb.webp?v=4',
-    fallbackCharacterImg: '/videos/product-designer-thumb.webp?v=4',
-    profileImage: { src: '/videos/product-designer-full.webp?v=1', width: 494, height: 1000 },
+    thumbnail: '/agents/product-designer-thumb.webp?v=2',
     glowRgb: '236,232,177',
     bio:
       'I design products from the first user interview to the shipped screen, mostly for fintech, fitness and marketing clients at The Social Slate. I work in UX, UI and prototyping, and use AI-assisted workflows to get from an idea to a working product fast.',
@@ -292,12 +281,14 @@ export const personas: Record<PersonaId, PersonaData> = {
     roleLabel: 'DESIGN ENGINEER',
     shortLabel: 'Design Engineer',
     roleClass: 'Duelist',
-    // To replace the hologram with a character video, run
-    //   scripts/encode-agent-video.sh [--green] <master> design-engineer
-    // and add a `video` entry here like the product designer's.
-    thumbnail: '/videos/design-engineer-thumb.webp',
-    fallbackCharacterImg: '/videos/design-engineer-thumb.webp',
-    stageImage: '/videos/design-engineer-stage.webp',
+    character: {
+      src: '/agents/design-engineer.webp',
+      width: 888,
+      height: 1600,
+      srcSmall: '/agents/design-engineer-sm.webp',
+      smallWidth: 500,
+    },
+    thumbnail: '/agents/design-engineer-thumb.webp?v=2',
     glowRgb: '56,189,248',
     bio:
       'I design it, then I build it. I work in HTML, CSS, JavaScript, React and Tailwind, with AI coding agents for speed, and keep the details from the Figma file intact. I designed and built this portfolio, from the sword-pull intro to the agent select you’re using, and cut the classic site from about 60\u00a0MB to 7\u00a0MB.',
@@ -315,7 +306,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'agent-select',
         title: 'Agent select portfolio',
         category: 'React 19, TypeScript, Framer Motion',
-        subtitle: 'Every sound is generated in code',
+        subtitle: 'Two sides of me. One portfolio.',
         description:
           'A two-agent select screen with Web Audio sound effects (no audio files), a parallax stage, ability hotkeys, and its own mobile layout.',
         action: { kind: 'here', label: 'You’re on it' },
@@ -325,17 +316,17 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'sword-intro',
         title: 'Sword-pull intro',
         category: 'Preloader in vanilla JS and CSS',
-        subtitle: 'A loading screen you can play',
+        subtitle: 'A playable preloader while the site loads.',
         description:
           'Hides load time behind a game: mash Space or tap to yank swords faster, then the last pull slashes the screen open. Sprite built with a Node script, AVIF with WebP fallback.',
-        action: { kind: 'reload', to: '/', label: 'Replay intro' },
+        action: { kind: 'reload', to: '/', label: 'Play now' },
         thumbnail: deSwordIntroImg,
       },
       {
         id: 'ux-runner',
         title: 'UX Runner',
         category: 'Canvas game',
-        subtitle: 'Playable here',
+        subtitle: 'A Chrome Dino-inspired mini-game.',
         description:
           'Jump the UX hurdles as a pixel version of me. Hand-rolled canvas game loop, sprite matrix, particles, and levels that speed up.',
         action: { kind: 'play', game: 'ux-runner', label: 'Play now' },
@@ -345,7 +336,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         id: 'aim-trainer',
         title: 'Spot the Clone',
         category: 'Canvas game with Web Audio',
-        subtitle: 'Playable here',
+        subtitle: 'Can you spot the duplicate?',
         description:
           'Find the real agent among holographic decoys and shoot. Walking sprites, dissolve particles, and sound effects built with the Web Audio API.',
         action: { kind: 'play', game: 'aim-trainer', label: 'Play now' },
@@ -353,12 +344,12 @@ export const personas: Record<PersonaId, PersonaData> = {
       },
       {
         id: 'media-pipeline',
-        title: 'Page weight: 60 MB to 7 MB',
+        title: 'The lightweight portfolio',
         category: 'Performance, ffmpeg, sharp',
-        subtitle: '88% lighter',
+        subtitle: 'From 60 MB to 7 MB. 88% lighter.',
         description:
           'Re-encoded the videos (one clip went from 46 MB to 3.2 MB), converted PNGs to WebP, made videos load near the viewport and pause offscreen, and code-split the case studies.',
-        action: { kind: 'route', to: '/classic', label: 'See the site' },
+        action: { kind: 'route', to: '/classic', label: 'View site' },
         thumbnail: deMediaPipelineImg,
       },
     ],

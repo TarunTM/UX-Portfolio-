@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, MapPin, Play, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, MapPin, Play } from 'lucide-react';
 import type { GameId, ProjectAction } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
 
@@ -63,14 +63,13 @@ export const ProjectActionLabel: React.FC<{ action: ProjectAction; className?: s
   action,
   className = '',
 }) => {
+  // 'reload' replays the sword-pull intro, so it reads as play too.
   const Icon =
-    action.kind === 'play'
+    action.kind === 'play' || action.kind === 'reload'
       ? Play
-      : action.kind === 'reload'
-        ? RotateCcw
-        : action.kind === 'here'
-          ? MapPin
-          : ArrowUpRight;
+      : action.kind === 'here'
+        ? MapPin
+        : ArrowUpRight;
   return (
     <span className={`inline-flex items-center gap-1 ${className}`}>
       {action.label}

@@ -33,9 +33,6 @@ const SectionTitle: React.FC<{ title: string; aside?: string }> = ({ title, asid
   </div>
 );
 
-const TOP_FADE = 'linear-gradient(180deg, transparent 0%, #000 30%)';
-const SIDE_FADE = 'linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%)';
-
 const secondaryLink =
   'flex items-center gap-2.5 px-4 h-12 border border-white/25 bg-white/5 hover:border-[#ECE8B1] hover:bg-white/10 text-white font-val-label text-[15px] transition-colors';
 
@@ -157,28 +154,14 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
 
                 {/* The character stands on the hero's bottom rule. */}
                 <div className="lg:col-span-4 flex justify-center lg:justify-end">
-                  {persona.profileImage ? (
-                    <img
-                      src={persona.profileImage.src}
-                      width={persona.profileImage.width}
-                      height={persona.profileImage.height}
-                      alt={`Tarun as the ${persona.shortLabel} agent`}
-                      className="block h-[340px] sm:h-[420px] lg:h-[480px] w-auto drop-shadow-[0_18px_30px_rgba(0,0,0,0.5)]"
-                      draggable={false}
-                    />
-                  ) : (
-                    // No cut-out yet: the photo fades out at the top and sides
-                    // (nested masks multiply) and sits on the rule at the bottom.
-                    <div style={{ maskImage: TOP_FADE, WebkitMaskImage: TOP_FADE }}>
-                      <img
-                        src={persona.stageImage ?? persona.thumbnail}
-                        alt={`Tarun, ${persona.shortLabel}`}
-                        className="block h-[340px] sm:h-[420px] lg:h-[480px] aspect-[1090/1340] object-cover object-top"
-                        style={{ maskImage: SIDE_FADE, WebkitMaskImage: SIDE_FADE }}
-                        draggable={false}
-                      />
-                    </div>
-                  )}
+                  <img
+                    src={persona.character.src}
+                    width={persona.character.width}
+                    height={persona.character.height}
+                    alt={`Tarun as the ${persona.shortLabel} agent`}
+                    className="block h-[340px] sm:h-[420px] lg:h-[480px] w-auto drop-shadow-[0_18px_30px_rgba(0,0,0,0.5)]"
+                    draggable={false}
+                  />
                 </div>
               </motion.section>
             </AnimatePresence>
