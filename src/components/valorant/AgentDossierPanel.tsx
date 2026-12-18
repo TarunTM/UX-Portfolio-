@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import {
   ABILITY_SLOTS,
-  hireMailto,
   portfolioConfig,
   type AbilityKey,
   type GameId,
@@ -20,7 +19,7 @@ import {
 } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
 import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
-import { GitHubIcon, LinkedInIcon } from './BrandIcons';
+import { LinkedInIcon } from './BrandIcons';
 import { SkillGroups } from './SkillGroups';
 import ProjectThumb from './ProjectThumb';
 
@@ -58,7 +57,7 @@ const AbilityIcon: React.FC<{ ability: AbilityKey; active: boolean }> = ({
 
 /** A keyboard key, shown only where there is a keyboard to press it. */
 const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <kbd className="hidden lg:inline-flex items-center justify-center min-w-5 h-5 px-1 border border-white/25 bg-white/5 font-val-label text-[11px] font-semibold text-slate-300 not-italic">
+  <kbd className="hidden lg:inline-flex items-center justify-center min-w-5 h-5 px-1 border border-white/25 bg-white/5 font-val-label text-[11px] font-semibold text-slate-200 not-italic">
     {children}
   </kbd>
 );
@@ -94,8 +93,8 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
       aria-label={`${persona.shortLabel} profile`}
     >
       {/* ── NAME & ROLE ── one heading: the name small on top, the picked role big. */}
-      <h1 className="mb-3.5">
-        <span className="block font-val-display text-base sm:text-lg font-semibold tracking-[0.12em] text-white uppercase leading-none mb-1">
+      <h1 className="mb-6 lg:mb-12">
+        <span className="block font-val-display text-base sm:text-lg font-semibold tracking-[0.05em] text-white uppercase leading-none mb-1">
           {profile.name}
         </span>{' '}
         <AnimatePresence mode="wait" initial={false}>
@@ -130,18 +129,23 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                 onSelectAbility(id);
               }}
               onMouseEnter={() => valAudio.playHover()}
-              className={`group relative flex flex-col items-stretch overflow-hidden border transition-colors duration-200 cursor-pointer backdrop-blur-md ${
-                isActive
-                  ? 'border-[#ECE8B1] bg-white/20'
-                  : 'border-white/20 bg-[#0F1923]/48 hover:bg-white/12 hover:border-white/45'
-              }`}
+              // Colours from the game's ability bar: the picked tab is lit with
+              // white (and a bright bar on top); the others only tint their label.
+              className="group relative flex flex-col items-stretch cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ECE8B1]"
             >
-              <div className="h-11 sm:h-12 flex items-center justify-center">
+              <div
+                className={`relative h-11 sm:h-12 flex items-center justify-center transition-colors duration-200 ${
+                  isActive ? 'bg-[linear-gradient(180deg,rgba(255,255,255,0.34)_0%,rgba(255,255,255,0.1)_100%)]' : 'bg-transparent group-hover:bg-white/[0.12]'
+                }`}
+              >
+                {isActive && (
+                  <span className="absolute inset-x-0 top-0 h-[3px] bg-[#E6EDEE]" aria-hidden="true" />
+                )}
                 <AbilityIcon ability={id} active={isActive} />
               </div>
               <div
-                className={`py-1 px-0.5 text-center font-val-display text-[12px] sm:text-[13px] font-semibold tracking-[0.06em] uppercase truncate transition-colors ${
-                  isActive ? 'bg-[#ECE8B1] text-[#0F1923]' : 'bg-black/35 text-slate-200 group-hover:text-white'
+                className={`py-1 px-0.5 text-center font-val-display text-[12px] sm:text-[13px] font-semibold tracking-[0.06em] uppercase truncate text-white transition-colors duration-200 ${
+                  isActive ? 'bg-white/[0.23]' : 'bg-white/[0.08] group-hover:bg-white/[0.14]'
                 }`}
               >
                 {persona.abilityLabels[id].label}
@@ -156,7 +160,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
         id={panelId}
         role="tabpanel"
         aria-labelledby={tabId(activeAbility)}
-        className="val-hud-panel p-4 sm:p-5 lg:max-h-[min(52vh,460px)] overflow-y-auto val-scrollbar shadow-[0_16px_40px_rgba(0,0,0,0.38)]"
+        className="val-ability-box p-4 sm:p-5 lg:max-h-[min(52vh,460px)] overflow-y-auto val-scrollbar"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -168,7 +172,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
           >
             {activeAbility === 'ABOUT' && (
               <div className="space-y-4">
-                <p className="font-val-body text-[15px] sm:text-base leading-[1.55] text-slate-100 max-w-[60ch]">
+                <p className="font-val-body text-[15px] sm:text-base leading-[1.55] text-white max-w-[60ch]">
                   {persona.bio}
                 </p>
 
@@ -178,10 +182,10 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                   <dl className="flex divide-x divide-white/15">
                     {persona.stats.map((stat) => (
                       <div key={stat.label} className="flex flex-col-reverse justify-end px-3 first:pl-0">
-                        <dt className="font-val-body text-[13px] leading-snug text-slate-300 mt-1">
+                        <dt className="font-val-body text-[13px] leading-snug text-slate-200 mt-1">
                           {stat.label}
                         </dt>
-                        <dd className="font-val-display text-[28px] font-bold text-[#ECE8B1] leading-none">
+                        <dd className="font-val-display text-[28px] font-bold text-white leading-none">
                           {stat.value}
                         </dd>
                       </div>
@@ -192,7 +196,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                     type="button"
                     onClick={onOpenProfile}
                     aria-keyshortcuts="Enter"
-                    className="ml-auto inline-flex items-center gap-2 min-h-11 font-val-label text-sm text-[#ECE8B1] hover:text-white cursor-pointer"
+                    className="ml-auto inline-flex items-center gap-2 min-h-11 font-val-label text-sm text-white hover:text-[#ECE8B1] cursor-pointer"
                   >
                     <Maximize2 className="w-4 h-4" aria-hidden="true" />
                     Open full profile
@@ -256,10 +260,6 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                     </span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </a>
-                  <a href={hireMailto(persona.shortLabel)} onMouseEnter={() => valAudio.playHover()} className={linkRow}>
-                    <Mail className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
-                    Email
-                  </a>
                   <button
                     type="button"
                     onClick={handleCopyEmail}
@@ -282,16 +282,6 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                   >
                     <LinkedInIcon className="w-4 h-4 text-[#ECE8B1]" />
                     LinkedIn
-                  </a>
-                  <a
-                    href={profile.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onMouseEnter={() => valAudio.playHover()}
-                    className={linkRow}
-                  >
-                    <GitHubIcon className="w-4 h-4 text-[#ECE8B1]" />
-                    GitHub
                   </a>
                 </div>
               </div>

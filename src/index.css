@@ -112,6 +112,21 @@
   html.val-page {
     overscroll-behavior-y: none;
   }
+  /* Agent-select case studies: navy behind the page too, no bounce. They
+     scroll normally (unlike html.val-page on desktop). */
+  html.val-doc,
+  html.val-doc body {
+    background-color: #0F1923;
+  }
+  html.val-doc {
+    overscroll-behavior-y: none;
+  }
+  /* clip, not hidden: hidden turns body and #root into scroll boxes that never
+     scroll, and the sticky top bar pins to them instead of the window. */
+  html.val-doc body,
+  html.val-doc #root {
+    overflow-x: clip;
+  }
   @media (min-width: 1024px) {
     html.val-page,
     html.val-page body {
@@ -988,6 +1003,38 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* The ability description box, as in the game's agent screen: a thin light
+   rule on top, brightest in the middle (about 60%) and fading out at both
+   ends, with a softer second pixel under it; then a black wash that fades
+   from 10% to nothing down the box. The rule is drawn as background layers,
+   not a border or pseudo-element, so it stays put when the box scrolls. */
+.val-ability-box {
+  background:
+    linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.18) 12%,
+        rgba(255, 255, 255, 0.42) 30%,
+        rgba(255, 255, 255, 0.6) 50%,
+        rgba(255, 255, 255, 0.42) 70%,
+        rgba(255, 255, 255, 0.18) 88%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      0 0 / 100% 1px no-repeat,
+    linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.09) 12%,
+        rgba(255, 255, 255, 0.21) 30%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0.21) 70%,
+        rgba(255, 255, 255, 0.09) 88%,
+        rgba(255, 255, 255, 0) 100%
+      )
+      0 1px / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 100%);
 }
 
 @keyframes val-glint {

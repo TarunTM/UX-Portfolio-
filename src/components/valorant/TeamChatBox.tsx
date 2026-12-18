@@ -24,8 +24,9 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ roleLabel }) => {
     setInput('');
   };
 
+  // Below lg it lines up with the ability box's content, inset by that box's padding.
   return (
-    <div className="relative z-20 w-full max-w-[380px] pointer-events-auto">
+    <div className="relative z-20 mx-4 sm:mx-5 lg:mx-0 lg:w-full lg:max-w-[380px] pointer-events-auto">
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-2 pl-3 pr-1 h-11 bg-[#0F1923]/72 backdrop-blur-md border border-white/20 focus-within:border-[#ECE8B1] transition-colors shadow-[0_8px_24px_rgba(0,0,0,0.35)]"

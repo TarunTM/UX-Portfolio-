@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Copy, Check, ExternalLink } from 'lucide-react';
 import ValorantGame from './ValorantGame';
 import ShimmerText from './ShimmerText';
@@ -30,7 +30,9 @@ export const CaseStudyFooter: React.FC<CaseStudyFooterProps> = ({ nextProject })
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const nextPath = nextProject.path || `/work/${nextProject.id}`;
+  // On the classic site, stay on it: home is /classic and case studies sit under it.
+  const base = useLocation().pathname.startsWith('/classic') ? '/classic' : '';
+  const nextPath = base + (nextProject.path || `/work/${nextProject.id}`);
 
   return (
     <footer 
@@ -42,7 +44,7 @@ export const CaseStudyFooter: React.FC<CaseStudyFooterProps> = ({ nextProject })
       <div className="flex flex-col sm:flex-row items-center justify-between gap-5 w-full pb-8 sm:pb-10">
         <button
           onClick={() => {
-            navigate('/');
+            navigate(base || '/');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer group px-1 py-1"

@@ -5,13 +5,18 @@ import ValorantLanding from './pages/ValorantLanding';
 import CaseStudy from './pages/CaseStudy';
 import AntigravityBadge from './components/AntigravityBadge';
 import { signalAppReady } from './lib/swordIntro';
+import { valorantCaseStudyLoaders } from './lib/caseStudyLoaders';
 
 // The classic portfolio is no longer the home page; load it only when visited.
 const Landing = lazy(() => import('./pages/Landing'));
 
 const RouteBadge: React.FC = () => {
   const { pathname } = useLocation();
+  // Only the classic pages carry the badge, not the agent-select ones.
   if (pathname === '/') return null;
+  const workId = pathname.match(/^\/work\/([^/]+)/)?.[1];
+  const pageId = workId === 'side-projects' || workId === 'influencer-agency' ? 'side-quests' : workId;
+  if (pageId && pageId in valorantCaseStudyLoaders) return null;
   return <AntigravityBadge />;
 };
 
@@ -34,6 +39,8 @@ function App() {
           }
         />
         <Route path="/work/:id" element={<CaseStudy />} />
+        {/* The classic site keeps its own copies of the case studies. */}
+        <Route path="/classic/work/:id" element={<CaseStudy classic />} />
       </Routes>
       <RouteBadge />
       <Analytics />

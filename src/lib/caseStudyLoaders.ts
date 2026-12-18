@@ -9,10 +9,26 @@ export const caseStudyLoaders = {
   'side-quests': () => import('../pages/SideQuestsCaseStudy'),
 } as const;
 
+/** Case studies redesigned in the agent-select style, served at /work/:id. */
+export const valorantCaseStudyLoaders = {
+  'quantel-ai': () => import('../pages/valorant/QuantelCaseStudy'),
+  rizen: () => import('../pages/valorant/RizenCaseStudy'),
+  sanctum: () => import('../pages/valorant/SanctumCaseStudy'),
+  'side-quests': () => import('../pages/valorant/SideQuestsCaseStudy'),
+} as const;
+
 type CaseStudyId = keyof typeof caseStudyLoaders;
 
-/** Starts loading the case study a /work/:id link points to (no-op for anything else). */
+type ValorantCaseStudyId = keyof typeof valorantCaseStudyLoaders;
+
+/**
+ * Starts loading the case study a /work/:id or /classic/work/:id link points to
+ * (the agent-select version for /work/:id when there is one; no-op for anything else).
+ */
 export function prefetchCaseStudy(to: string) {
-  const id = to.replace(/^\/work\//, '') as CaseStudyId;
-  caseStudyLoaders[id]?.().catch(() => {});
+  const classic = to.startsWith('/classic');
+  const id = to.replace(/^(\/classic)?\/work\//, '');
+  const load =
+    (!classic && valorantCaseStudyLoaders[id as ValorantCaseStudyId]) || caseStudyLoaders[id as CaseStudyId];
+  load?.().catch(() => {});
 }

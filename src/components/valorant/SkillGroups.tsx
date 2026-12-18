@@ -112,8 +112,9 @@ export const SkillGroups: React.FC<SkillGroupsProps> = ({ groups, size = 'panel'
   const showHeadings = logoGroups.length + (list ? 1 : 0) > 1;
   // In the full profile these sit under the section's own h3.
   const Heading = page ? 'h4' : 'h3';
-  const groupTitle = `font-val-display font-semibold uppercase tracking-[0.08em] text-slate-300 leading-none mb-2.5 ${
-    page ? 'text-lg' : 'text-[15px]'
+  const groupTitle = `font-val-display font-semibold uppercase tracking-[0.08em] leading-none mb-2.5 ${
+    // The panel sits on the lighter blue ability box, which needs the lighter grey.
+    page ? 'text-lg text-slate-300' : 'text-[15px] text-slate-200'
   }`;
 
   return (

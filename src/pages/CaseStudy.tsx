@@ -6,26 +6,44 @@ import ProjectMockup from '../components/ProjectMockup';
 import Navbar from '../components/Navbar';
 import CaseStudyFooter from '../components/CaseStudyFooter';
 import TextReveal from '../components/TextReveal';
-import { caseStudyLoaders } from '../lib/caseStudyLoaders';
+import { caseStudyLoaders, valorantCaseStudyLoaders } from '../lib/caseStudyLoaders';
 
 // Each case study (and its images, videos and footer game) loads only when opened.
 const RizenCaseStudy = lazy(caseStudyLoaders.rizen);
 const SanctumCaseStudy = lazy(caseStudyLoaders.sanctum);
 const QuantelCaseStudy = lazy(caseStudyLoaders['quantel-ai']);
 const SideQuestsCaseStudy = lazy(caseStudyLoaders['side-quests']);
+const valorantPages: Record<string, React.LazyExoticComponent<React.ComponentType>> = Object.fromEntries(
+  Object.entries(valorantCaseStudyLoaders).map(([key, load]) => [key, lazy(load)]),
+);
 
 const PageFallback = () => (
   <div className="min-h-screen" style={{ background: 'var(--bg-base)' }} aria-busy="true" />
 );
 const withSuspense = (page: React.ReactNode) => <Suspense fallback={<PageFallback />}>{page}</Suspense>;
 
-export const CaseStudy: React.FC = () => {
+/**
+ * `classic`: render the classic site's version (served under /classic/work/:id).
+ * Otherwise a case study that has an agent-select version gets that one.
+ */
+export const CaseStudy: React.FC<{ classic?: boolean }> = ({ classic = false }) => {
   const { id } = useParams<{ id: string }>();
 
   // Scroll to top on route change
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
+
+  // Old links to the side projects page land on Side Quests.
+  const pageId = id === 'side-projects' || id === 'influencer-agency' ? 'side-quests' : id;
+  const ValorantPage = !classic && pageId ? valorantPages[pageId] : undefined;
+  if (ValorantPage) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#0F1923]" aria-busy="true" />}>
+        <ValorantPage />
+      </Suspense>
+    );
+  }
 
   if (id === 'rizen') {
     return withSuspense(<RizenCaseStudy />);

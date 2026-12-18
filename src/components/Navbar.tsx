@@ -123,7 +123,7 @@ const CASE_STUDY_SUBHEADINGS: Record<string, SubheadingItem[]> = {
 };
 
 const getCaseStudySlug = (pathname: string): string => {
-  const slug = pathname.replace('/work/', '').split('/')[0] || '';
+  const slug = pathname.replace(/^(\/classic)?\/work\//, '').split('/')[0] || '';
   if (slug === 'side-projects' || slug === 'influencer-agency') return 'side-quests';
   return slug;
 };
@@ -131,8 +131,11 @@ const getCaseStudySlug = (pathname: string): string => {
 export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const isHome = location.pathname === '/';
-  const isCaseStudy = location.pathname.startsWith('/work/');
+  // On the classic site (/classic and /classic/work/...) every link stays there.
+  const base = location.pathname.startsWith('/classic') ? '/classic' : '';
+  const homePath = base || '/';
+  const isHome = location.pathname === homePath;
+  const isCaseStudy = location.pathname.includes('/work/');
 
   // Default to light theme
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -230,7 +233,7 @@ export const Navbar: React.FC = () => {
       if (isHome) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        navigate('/');
+        navigate(homePath);
         setTimeout(() => window.scrollTo({ top: 0 }), 50);
       }
     } else {
@@ -245,7 +248,7 @@ export const Navbar: React.FC = () => {
           element.scrollIntoView({ behavior: 'smooth' });
         }
       } else {
-        navigate('/');
+        navigate(homePath);
         setTimeout(() => {
           const element = document.getElementById(elementId);
           if (element) {
@@ -427,7 +430,7 @@ export const Navbar: React.FC = () => {
               onPointerEnter={() => prefetchCaseStudy(project.path)}
               onClick={() => {
                 setWorkMenuOpen(false);
-                navigate(project.path);
+                navigate(base + project.path);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               aria-label={project.name}
