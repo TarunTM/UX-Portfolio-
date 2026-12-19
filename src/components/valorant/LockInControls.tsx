@@ -39,7 +39,7 @@ export const HireMeButton: React.FC<{ persona: PersonaData; className?: string }
     <a
       href={hireMailto(persona.shortLabel)}
       onClick={() => valAudio.playLockIn()}
-      onMouseEnter={() => valAudio.playHover()}
+      onMouseEnter={() => valAudio.playLockInHover()}
       aria-label={`Hire me: email Tarun about the ${persona.shortLabel} role`}
       className={`val-lock-glint relative overflow-hidden bg-[#FF4655] hover:bg-[#ff5866] active:scale-[0.98] transition-colors duration-150 flex items-center justify-center gap-3 shadow-[0_10px_30px_rgba(255,70,85,0.42)] ${className}`}
     >
@@ -96,6 +96,7 @@ export const LockInControls: React.FC<LockInControlsProps> = ({
           <a
             href={href}
             onClick={() => valAudio.playLockIn()}
+            onMouseEnter={() => valAudio.playLockInHover()}
             aria-label={hireLabel}
             className="val-lock-glint relative overflow-hidden inline-flex items-center justify-center gap-2 px-5 h-11 bg-[#FF4655] hover:bg-[#ff5664] active:scale-[0.98] text-white font-val-display text-xl font-bold tracking-[0.08em] uppercase transition-colors shadow-[0_6px_24px_rgba(255,70,85,0.45)]"
           >

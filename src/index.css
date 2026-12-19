@@ -1008,7 +1008,7 @@
 /* The ability description box, as in the game's agent screen: a thin light
    rule on top, brightest in the middle (about 60%) and fading out at both
    ends, with a softer second pixel under it; then a black wash that fades
-   from 10% to nothing down the box. The rule is drawn as background layers,
+   from 20% to nothing down the box. The rule is drawn as background layers,
    not a border or pseudo-element, so it stays put when the box scrolls. */
 .val-ability-box {
   background:
@@ -1034,7 +1034,7 @@
         rgba(255, 255, 255, 0) 100%
       )
       0 1px / 100% 1px no-repeat,
-    linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
 }
 
 @keyframes val-glint {

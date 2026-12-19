@@ -125,10 +125,10 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
               aria-controls={panelId}
               aria-keyshortcuts={key ? `${key} ${index + 1}` : `${index + 1}`}
               onClick={() => {
-                valAudio.playTabSwitch();
+                if (!isActive) valAudio.playAbilitySelect();
                 onSelectAbility(id);
               }}
-              onMouseEnter={() => valAudio.playHover()}
+              onMouseEnter={() => valAudio.playAbilityHover()}
               // Colours from the game's ability bar: the picked tab is lit with
               // white (and a bright bar on top); the others only tint their label.
               className="group relative flex flex-col items-stretch cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ECE8B1]"
@@ -179,18 +179,20 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                 {/* Stats on the left, the way into the full profile on the right;
                     with several stats the link wraps under them. */}
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-white/15 pt-2.5">
-                  <dl className="flex divide-x divide-white/15">
-                    {persona.stats.map((stat) => (
-                      <div key={stat.label} className="flex flex-col-reverse justify-end px-3 first:pl-0">
-                        <dt className="font-val-body text-[13px] leading-snug text-slate-200 mt-1">
-                          {stat.label}
-                        </dt>
-                        <dd className="font-val-display text-[28px] font-bold text-white leading-none">
-                          {stat.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {persona.stats.length > 0 && (
+                    <dl className="flex divide-x divide-white/15">
+                      {persona.stats.map((stat) => (
+                        <div key={stat.label} className="flex flex-col-reverse justify-end px-3 first:pl-0">
+                          <dt className="font-val-body text-[13px] leading-snug text-slate-200 mt-1">
+                            {stat.label}
+                          </dt>
+                          <dd className="font-val-display text-[28px] font-bold text-white leading-none">
+                            {stat.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
 
                   <button
                     type="button"

@@ -121,7 +121,7 @@ export const ValorantLanding: React.FC = () => {
 
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
-        valAudio.playSelect();
+        valAudio.playAgentSelect();
         setSelectedPersona(otherPersonaId);
         return;
       }
@@ -131,7 +131,7 @@ export const ValorantLanding: React.FC = () => {
         ABILITY_SLOTS.find((s) => s.key === keyUpper) ?? ABILITY_SLOTS[Number(e.key) - 1];
       if (slot) {
         e.preventDefault();
-        valAudio.playTabSwitch();
+        valAudio.playAbilitySelect();
         setActiveAbility(slot.id);
         return;
       }

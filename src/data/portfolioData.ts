@@ -79,13 +79,20 @@ export interface SkillGroupsData {
   list?: { title: string; items: string[] };
 }
 
+/** One role at a company. Months are 'YYYY-MM'; no `end` means it's current. */
+export interface ExperienceRole {
+  title: string;
+  type: string;
+  start: string;
+  end?: string;
+}
+
+/** A company and the roles held there, newest first, as on LinkedIn. */
 export interface ExperienceEntry {
-  id: string;
-  role: string;
   company: string;
-  period: string;
-  summary: string;
-  highlights: string[];
+  location: string;
+  workplace: string;
+  roles: ExperienceRole[];
 }
 
 /**
@@ -118,8 +125,6 @@ export interface PersonaData {
   abilityLabels: Record<AbilityKey, { label: string; title: string }>;
   projects: FeaturedProject[];
   skillGroups: SkillGroupsData;
-  experience: ExperienceEntry[];
-  drawerHeadline: string;
   drawerSubhead: string;
 }
 
@@ -140,6 +145,18 @@ export const portfolioConfig = {
     availability:
       'Open to full-time Product Designer and Design Engineer roles, and to early-stage teams.',
   },
+  /** Work history, the same for both agents. */
+  experience: [
+    {
+      company: 'The Social Slate',
+      location: 'Nagpur, Maharashtra, India',
+      workplace: 'On-site',
+      roles: [
+        { title: 'UI/UX Designer', type: 'Full-time', start: '2025-09' },
+        { title: 'UI/UX Intern', type: 'Internship', start: '2025-03', end: '2025-08' },
+      ],
+    },
+  ] satisfies ExperienceEntry[],
 };
 
 /** A pre-filled email to Tarun about hiring for the selected role. */
@@ -167,7 +184,7 @@ export const personas: Record<PersonaId, PersonaData> = {
     thumbnail: '/agents/product-designer-thumb.webp?v=2',
     glowRgb: '236,232,177',
     bio:
-      'I design products from the first user interview to the shipped screen, mostly for fintech, fitness and marketing clients at The Social Slate. I work in UX, UI and prototyping, and use AI-assisted workflows to get from an idea to a working product fast.',
+      'Gamer turned product designer. I design web and mobile products for fintech, fitness and marketing clients, from user flows to shipped screens. I learned design making thumbnails for my own YouTube channel, and I still design like a gamer: clear goals, quick wins, no dead ends.',
     stats: [
       { value: '1.5+', label: 'Years in design' },
     ],
@@ -252,27 +269,6 @@ export const personas: Record<PersonaId, PersonaData> = {
         ],
       },
     },
-    experience: [
-      {
-        id: 'ss-ft',
-        role: 'UI/UX Designer',
-        company: 'The Social Slate',
-        period: 'Sept 2025 – present',
-        summary:
-          'Promoted to full-time after a 6-month internship. I own 0→1 product design, responsive web systems and conversion UX for fintech, wellness and consumer brands.',
-        highlights: ['5+ digital products shipped', '3× enquiries on Sanctum', 'Day-to-day handoff with engineers'],
-      },
-      {
-        id: 'ss-int',
-        role: 'UI/UX Design Intern',
-        company: 'The Social Slate',
-        period: 'Mar – Aug 2025',
-        summary:
-          'Built component libraries, multi-screen mobile flows and high-intent client landing pages.',
-        highlights: ['Quantel AI light-mode tokens', 'Capital and Advise on mobile', 'Converted to full-time'],
-      },
-    ],
-    drawerHeadline: 'Product design case studies',
     drawerSubhead:
       'Research-led products, design systems and client work, measured by what they changed for the business.',
   },
@@ -291,10 +287,8 @@ export const personas: Record<PersonaId, PersonaData> = {
     thumbnail: '/agents/design-engineer-thumb.webp?v=2',
     glowRgb: '56,189,248',
     bio:
-      'I design it, then I build it. I work in HTML, CSS, JavaScript, React and Tailwind, with AI coding agents for speed, and keep the details from the Figma file intact. I designed and built this portfolio, from the sword-pull intro to the agent select you’re using, and cut the classic site from about 60\u00a0MB to 7\u00a0MB.',
-    stats: [
-      { value: '6', label: 'Months of experience' },
-    ],
+      'Designer who ships code. I take products from Figma to live builds with React, Tailwind and JavaScript, using AI-assisted workflows to move fast. I started coding in 9th grade, and I still care most about the part users touch, how it looks, feels and responds.',
+    stats: [],
     abilityLabels: {
       ABOUT: { label: 'About', title: 'About' },
       PROJECTS: { label: 'Builds', title: 'Live builds' },
@@ -375,27 +369,6 @@ export const personas: Record<PersonaId, PersonaData> = {
         },
       ],
     },
-    experience: [
-      {
-        id: 'de-studio',
-        role: 'UI/UX Designer, shipping to production',
-        company: 'The Social Slate',
-        period: 'Sept 2025 – present',
-        summary:
-          'I take designs past handoff: building responsive sites in Wix Studio, setting up role-based design tokens, and prototyping in code with AI tools.',
-        highlights: ['Responsive production builds', 'Role-based token systems', 'AI-assisted prototyping'],
-      },
-      {
-        id: 'de-lab',
-        role: 'Design Engineer, independent',
-        company: 'This portfolio',
-        period: '2025 – present',
-        summary:
-          'Designed and coded the portfolio in React: a playable sword-pull intro, two canvas games, this agent select, and a performance pass that cut page weight by 88%.',
-        highlights: ['Sound effects in code', 'Keyboard-first UI', 'WebM and AVIF media pipeline'],
-      },
-    ],
-    drawerHeadline: 'Design engineering builds',
     drawerSubhead: 'Things I designed and then coded myself. Two of them you can play right here.',
   },
 };

@@ -84,11 +84,11 @@ export const AgentCards: React.FC<LeftPersonaPanelProps & { className?: string }
             type="button"
             onClick={() => {
               if (selectedPersona !== persona.id) {
-                valAudio.playSelect();
+                valAudio.playAgentSelect();
                 onSelectPersona(persona.id);
               }
             }}
-            onMouseEnter={() => valAudio.playHover()}
+            onMouseEnter={() => valAudio.playAgentHover()}
             aria-pressed={isSelected}
             // Frosted glass, as in the game: the sky shows through, blurred. The picked
             // agent is marked by its gold frame, not by a different pane.
