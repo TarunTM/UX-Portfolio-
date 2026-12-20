@@ -1,24 +1,22 @@
 /**
- * UI sound effects for the agent-select page, on the Web Audio API.
- * The agent cards, the ability tabs and the Hire me (lock in) button play
- * recorded samples; everything else uses the small synthesized blips below.
+ * UI sound effects for the Valorant site, on the Web Audio API, from four
+ * recorded samples. Hire me (lock in) has its own hover and click; every
+ * other control, agent cards and ability tabs included, uses the agent hover
+ * and the ability click.
+ * The synthesized blips below only play until the samples have loaded.
  */
 import agentHoverUrl from '../assets/valorant/sfx/agent-hover.mp3';
-import agentClickUrl from '../assets/valorant/sfx/agent-click.mp3';
-import abilityHoverUrl from '../assets/valorant/sfx/ability-hover.mp3';
 import abilityClickUrl from '../assets/valorant/sfx/ability-click.mp3';
 import lockInHoverUrl from '../assets/valorant/sfx/lockin-hover.mp3';
 import lockInClickUrl from '../assets/valorant/sfx/lockin-click.mp3';
 
 /**
  * Each sample and its playback gain. The files are recorded very quietly
- * (peaks between -44 and -22 dB), so each gain lifts its peak to about
+ * (peaks between -40 and -22 dB), so each gain lifts its peak to about
  * -22 dB for hovers, -16 dB for clicks and -12 dB for the lock-in click.
  */
 const SAMPLES = {
   agentHover: { url: agentHoverUrl, gain: 5.4 },
-  agentClick: { url: agentClickUrl, gain: 3.1 },
-  abilityHover: { url: abilityHoverUrl, gain: 11.6 },
   abilityClick: { url: abilityClickUrl, gain: 15.3 },
   lockInHover: { url: lockInHoverUrl, gain: 8 },
   lockInClick: { url: lockInClickUrl, gain: 3.05 },
@@ -115,19 +113,37 @@ class ValorantAudioEngine {
   }
 
   public playAgentSelect() {
-    if (!this.playSample('agentClick')) this.playSelect();
+    if (!this.playSample('abilityClick')) this.synthSelect();
   }
 
   public playAbilityHover() {
-    if (canHover()) this.playSample('abilityHover');
+    if (canHover()) this.playSample('agentHover');
   }
 
   public playAbilitySelect() {
-    if (!this.playSample('abilityClick')) this.playTabSwitch();
+    if (!this.playSample('abilityClick')) this.synthTabSwitch();
   }
 
   public playLockInHover() {
     if (canHover()) this.playSample('lockInHover');
+  }
+
+  /** Every other control (links, copy email, projects, back, close, case
+   *  study nav) shares the agent hover and the ability click. */
+  public playHover() {
+    if (canHover() && !this.playSample('agentHover')) this.synthHover();
+  }
+
+  public playSelect() {
+    if (!this.playSample('abilityClick')) this.synthSelect();
+  }
+
+  public playTabSwitch() {
+    this.playSelect();
+  }
+
+  public playChatSend() {
+    this.playSelect();
   }
 
   private getContext(): AudioContext | null {
@@ -156,7 +172,7 @@ class ValorantAudioEngine {
     return this.muted;
   }
 
-  public playHover() {
+  private synthHover() {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -178,7 +194,7 @@ class ValorantAudioEngine {
     osc.stop(now + 0.045);
   }
 
-  public playSelect() {
+  private synthSelect() {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -200,7 +216,7 @@ class ValorantAudioEngine {
     osc.stop(now + 0.1);
   }
 
-  public playTabSwitch() {
+  private synthTabSwitch() {
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -257,27 +273,6 @@ class ValorantAudioEngine {
     chime.stop(now + 0.36);
   }
 
-  public playChatSend() {
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(660, now);
-    osc.frequency.exponentialRampToValueAtTime(920, now + 0.06);
-
-    gain.gain.setValueAtTime(0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.09);
-  }
 }
 
 export const valAudio = new ValorantAudioEngine();

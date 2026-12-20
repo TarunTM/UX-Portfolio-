@@ -16,6 +16,16 @@ interface LeftPersonaPanelProps {
 
 const personaList = [personas['product-designer'], personas['design-engineer']];
 
+/** The banner's icon: two agents side by side. */
+const TwoAgentsIcon: React.FC = () => (
+  <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none" strokeWidth="1.6" aria-hidden="true">
+    <circle cx="11" cy="11" r="3.6" stroke="white" />
+    <path d="M4 25C4 20.6 7.1 18 11 18C14.9 18 18 20.6 18 25" stroke="white" />
+    <circle cx="21.5" cy="11" r="3.6" stroke="white" />
+    <path d="M17.6 18.6C18.8 18.2 20.1 18 21.5 18C25.4 18 28.5 20.6 28.5 25" stroke="white" />
+  </svg>
+);
+
 /** The "Pick an agent" card, styled like the game's map card. */
 export const AgentBanner: React.FC<{ className?: string }> = ({ className = '' }) => {
   const { profile } = portfolioConfig;
@@ -38,25 +48,16 @@ export const AgentBanner: React.FC<{ className?: string }> = ({ className = '' }
             'linear-gradient(95deg, rgba(15,25,35,0.92) 0%, rgba(15,25,35,0.68) 55%, rgba(15,25,35,0.35) 100%)',
         }}
       />
-      {/* Diagonal tactical accent strip */}
-      <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-[#FF4655]" />
-
-      <div className="relative z-10 h-full px-3.5 flex items-center gap-3">
-        {/* Custom Tactical Crest */}
+      <div className="relative z-10 h-full px-4 flex items-center gap-4">
         <div className="w-10 h-10 shrink-0 flex items-center justify-center border border-white/25 bg-[#0F1923]/75 backdrop-blur-sm">
-          <svg viewBox="0 0 32 32" className="w-6 h-6 text-white" fill="none">
-            <path d="M16 3L28 10V22L16 29L4 22V10L16 3Z" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="16" cy="11.5" r="2.2" fill="#ECE8B1" />
-            <circle cx="11.5" cy="19.5" r="2.2" fill="currentColor" />
-            <circle cx="20.5" cy="19.5" r="2.2" fill="currentColor" />
-          </svg>
+          <TwoAgentsIcon />
         </div>
 
         <div className="min-w-0 flex-1">
           <h2 className="font-val-display text-[24px] font-bold tracking-[0.04em] text-white leading-none uppercase truncate">
             {profile.bannerTitle}
           </h2>
-          <div className="mt-1.5 flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
             <span className="font-val-label text-[13px] text-slate-200 truncate">
               {profile.bannerSubtitle}

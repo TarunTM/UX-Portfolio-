@@ -280,6 +280,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onMouseEnter={() => valAudio.playHover()}
+                    onClick={() => valAudio.playSelect()}
                     className={linkRow}
                   >
                     <LinkedInIcon className="w-4 h-4 text-[#ECE8B1]" />

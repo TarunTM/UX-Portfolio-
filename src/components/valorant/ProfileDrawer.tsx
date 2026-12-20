@@ -185,6 +185,7 @@ const ProfileHero: React.FC<{ persona: PersonaData }> = ({ persona }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onMouseEnter={() => valAudio.playHover()}
+                  onClick={() => valAudio.playSelect()}
                   className="inline-flex items-center gap-2 px-4 h-12 border border-white/30 bg-[#0B131C]/40 hover:border-[#ECE8B1] hover:bg-white/10 text-white font-val-label text-[15px] transition-colors"
                 >
                   <FileText className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
@@ -403,7 +404,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                   </span>
                   <span className="font-val-label text-sm truncate opacity-90">{profile.email}</span>
                 </a>
-                <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" onMouseEnter={() => valAudio.playHover()} className={secondaryLink}>
+                <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" onMouseEnter={() => valAudio.playHover()} onClick={() => valAudio.playSelect()} className={secondaryLink}>
                   <FileText className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
                   Resume (PDF)
                 </a>
@@ -415,11 +416,11 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                   )}
                   <span aria-live="polite">{copied ? 'Email copied' : 'Copy email'}</span>
                 </button>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" onMouseEnter={() => valAudio.playHover()} className={secondaryLink}>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" onMouseEnter={() => valAudio.playHover()} onClick={() => valAudio.playSelect()} className={secondaryLink}>
                   <LinkedInIcon className="w-4 h-4 text-[#ECE8B1]" />
                   LinkedIn
                 </a>
-                <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" onMouseEnter={() => valAudio.playHover()} className={secondaryLink}>
+                <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" onMouseEnter={() => valAudio.playHover()} onClick={() => valAudio.playSelect()} className={secondaryLink}>
                   <GitHubIcon className="w-4 h-4 text-[#ECE8B1]" />
                   GitHub
                 </a>
