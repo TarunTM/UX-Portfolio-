@@ -22,8 +22,9 @@ const RouteBadge: React.FC = () => {
 
 function App() {
   // Lets the sword-pull intro know the page has rendered and can be revealed.
+  // The agent select sends this itself, once its images have loaded.
   useEffect(() => {
-    signalAppReady();
+    if (window.location.pathname !== '/') signalAppReady();
   }, []);
 
   return (

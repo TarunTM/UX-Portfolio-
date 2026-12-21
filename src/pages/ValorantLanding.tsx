@@ -7,6 +7,8 @@ import {
   type PersonaId,
 } from '../data/portfolioData';
 import { valAudio } from '../lib/valorantAudio';
+import { signalAppReady } from '../lib/swordIntro';
+import { HELIPAD, characterArt, loadImage } from '../lib/stageImages';
 import { CharacterStage } from '../components/valorant/CharacterStage';
 import { AgentBanner, AgentCards, LeftPersonaPanel } from '../components/valorant/LeftPersonaPanel';
 import { AgentDossierPanel } from '../components/valorant/AgentDossierPanel';
@@ -36,6 +38,22 @@ const KeyHint: React.FC<{ keys: string[]; children: React.ReactNode }> = ({ keys
 
 export const ValorantLanding: React.FC = () => {
   const [selectedPersona, setSelectedPersona] = useState<PersonaId>('product-designer');
+
+  // The sword-pull intro keeps playing until the page says it is ready. Say so
+  // once the helipad and the first agent have loaded, so the page appears
+  // whole instead of the character popping in after the reveal. A slow
+  // connection waits at most 5 s; the intro needs about 2 s anyway.
+  useEffect(() => {
+    let sent = false;
+    const ready = () => {
+      if (sent) return;
+      sent = true;
+      signalAppReady();
+    };
+    const cap = window.setTimeout(ready, 5000);
+    Promise.all([loadImage(HELIPAD), loadImage(characterArt(personas['product-designer']))]).then(ready);
+    return () => window.clearTimeout(cap);
+  }, []);
   const [activeAbility, setActiveAbility] = useState<AbilityKey>('ABOUT');
 
   // Switching agent (card, ←/→, or the full profile's switch card) always

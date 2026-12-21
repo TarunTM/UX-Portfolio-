@@ -1,10 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { personas, type PersonaData } from '../../data/portfolioData';
 import { useIntroRevealed } from '../../lib/swordIntro';
-
-/** Rendered width of the character art, for picking the image size. */
-const ART_SIZES = '(min-width: 1024px) 83vh, (min-width: 640px) 90vw, 124vw';
+import { ART_SIZES, HELIPAD, characterArt, loadImage } from '../../lib/stageImages';
 
 interface CharacterStageProps {
   activePersona: PersonaData;
@@ -30,8 +28,7 @@ const StageCharacter: React.FC<{ persona: PersonaData; className: string; sizes:
       className="absolute inset-0 flex items-end justify-center"
     >
       <img
-        src={character.src}
-        srcSet={`${character.srcSmall} ${character.smallWidth}w, ${character.src} ${character.width}w`}
+        {...characterArt(persona)}
         sizes={sizes}
         width={character.width}
         height={character.height}
@@ -48,27 +45,38 @@ export const CharacterStage: React.FC<CharacterStageProps> = ({ activePersona })
   // The agent makes its entrance only once the sword-pull intro has revealed the page.
   const introRevealed = useIntroRevealed();
 
-  // Load and decode every agent's art (and portrait) up front, during the intro,
-  // so neither the reveal nor a switch has to decode a large image mid-animation.
+  // The first agent's art is fetched from the start (index.html) and the intro
+  // waits for it (ValorantLanding). The other agent's art and the portraits
+  // follow once the page has loaded and the browser is idle, which is still
+  // during the intro, so a switch never waits on a download.
+  const firstPersonaId = useRef(activePersona.id);
   useEffect(() => {
-    Object.values(personas).forEach((p) => {
-      const art = new Image();
-      art.sizes = ART_SIZES;
-      art.srcset = `${p.character.srcSmall} ${p.character.smallWidth}w, ${p.character.src} ${p.character.width}w`;
-      art.src = p.character.src;
-      art.decode?.().catch(() => {});
-      const thumb = new Image();
-      thumb.src = p.thumbnail;
-    });
+    let cancelled = false;
+    const preload = () => {
+      if (cancelled) return;
+      Object.values(personas).forEach((p) => {
+        if (p.id !== firstPersonaId.current) void loadImage(characterArt(p));
+        const thumb = new Image();
+        thumb.src = p.thumbnail;
+      });
+    };
+    const whenIdle = () =>
+      window.requestIdleCallback
+        ? window.requestIdleCallback(preload, { timeout: 2000 })
+        : window.setTimeout(preload, 300);
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', whenIdle);
+    };
   }, []);
 
   return (
     <div className="absolute inset-0 overflow-hidden select-none pointer-events-none">
       {/* Painted helipad backdrop. It stays still. */}
       <img
-        src="/stage/helipad.webp"
-        srcSet="/stage/helipad-sm.webp 960w, /stage/helipad.webp 1672w"
-        sizes="100vw"
+        {...HELIPAD}
         width={1672}
         height={941}
         alt=""

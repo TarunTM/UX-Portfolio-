@@ -1,4 +1,6 @@
-import ascentMapImg from '../assets/ascent_map.webp';
+// The banner shows only a thin strip of the map, so it gets a small cropped copy
+// (24 KB instead of the 151 KB original, which the mini-game still uses).
+import bannerMapImg from '../assets/valorant/banner-map.webp';
 // Project media from the classic homepage: the looping mockup videos (with
 // their poster frames as stills) and the Side Quests three-device composition.
 import quantelVideo from '../assets/Quantel Img/quantel mockup vid.webm';
@@ -135,7 +137,7 @@ export const portfolioConfig = {
     handle: 'Tarun Madan',
     bannerTitle: 'Pick an agent',
     bannerSubtitle: 'Open to full-time roles',
-    bannerImage: ascentMapImg,
+    bannerImage: bannerMapImg,
     avatar: '/avatar-320.webp',
     email: 'tarunmadan2506@gmail.com',
     linkedin: 'https://www.linkedin.com/in/taruntm/',
