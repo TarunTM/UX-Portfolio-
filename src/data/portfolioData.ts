@@ -142,7 +142,7 @@ export const portfolioConfig = {
     email: 'tarunmadan2506@gmail.com',
     linkedin: 'https://www.linkedin.com/in/taruntm/',
     resumeUrl:
-      'https://drive.google.com/file/d/1tpcvZ6VKyebz2Gnq154fXAiTy3ZZwHAj/view?usp=sharing',
+      'https://drive.google.com/file/d/1nwkM5nIeeueMmuX-m6iA25ozHXhioKss/view?usp=sharing',
     githubUrl: 'https://github.com/TarunTM',
     availability:
       'Open to full-time Product Designer and Design Engineer roles, and to early-stage teams.',
