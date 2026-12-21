@@ -89,6 +89,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
 
   return (
     <section
+      data-tour="dossier"
       className="relative z-20 flex flex-col w-full lg:w-[415px] xl:w-[445px] pointer-events-auto"
       aria-label={`${persona.shortLabel} profile`}
     >
@@ -112,7 +113,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
       </h1>
 
       {/* ── ABILITY BAR ── */}
-      <div className="grid grid-cols-4 gap-1.5 mb-3.5" role="tablist" aria-label="Profile sections">
+      <div className="grid grid-cols-4 gap-1.5 mb-3.5" role="tablist" aria-label="Profile sections" data-tour="tabs">
         {ABILITY_SLOTS.map(({ id, key }, index) => {
           const isActive = activeAbility === id;
           return (
@@ -121,6 +122,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
               type="button"
               role="tab"
               id={tabId(id)}
+              data-tour={`tab-${id}`}
               aria-selected={isActive}
               aria-controls={panelId}
               aria-keyshortcuts={key ? `${key} ${index + 1}` : `${index + 1}`}
@@ -159,6 +161,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
       <div
         id={panelId}
         role="tabpanel"
+        data-tour="panel"
         aria-labelledby={tabId(activeAbility)}
         className="val-ability-box p-4 sm:p-5 lg:max-h-[min(52vh,460px)] overflow-y-auto val-scrollbar"
       >
@@ -209,13 +212,13 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
             )}
 
             {activeAbility === 'PROJECTS' && (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {persona.projects.map((proj) => (
                   <ProjectActionShell
                     key={proj.id}
                     action={proj.action}
                     onPlay={onPlay}
-                    className={`group flex items-center gap-3 border bg-white/[0.04] transition-colors duration-200 p-2 ${
+                    className={`group flex items-center gap-3.5 border bg-white/[0.04] transition-colors duration-200 p-2.5 ${
                       proj.action.kind === 'here'
                         ? 'border-[#ECE8B1]/40'
                         : 'border-white/20 hover:border-[#ECE8B1] hover:bg-white/[0.09]'
@@ -223,17 +226,17 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                   >
                     {/* The whole 16:9 frame, uncropped. The description lives in
                         the full profile; here it's title, one line and the action. */}
-                    <div className="w-[120px] sm:w-[128px] aspect-video shrink-0 overflow-hidden border border-white/15 bg-[#0A1118]">
+                    <div className="w-[136px] sm:w-[152px] xl:w-[168px] aspect-video shrink-0 overflow-hidden border border-white/15 bg-[#0A1118]">
                       <ProjectThumb project={proj} still={mediaPaused} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-val-display text-[18px] font-bold tracking-[0.03em] text-white group-hover:text-[#ECE8B1] uppercase leading-[1.05] text-balance">
+                      <h3 className="font-val-display text-[19px] xl:text-[20px] font-bold tracking-[0.03em] text-white group-hover:text-[#ECE8B1] uppercase leading-[1.05] text-balance">
                         {proj.title}
                       </h3>
-                      <p className="font-val-label text-[13px] leading-snug text-[#ECE8B1] mt-0.5">{proj.subtitle}</p>
+                      <p className="font-val-label text-[13px] xl:text-[14px] leading-snug text-[#ECE8B1] mt-1">{proj.subtitle}</p>
                       <ProjectActionLabel
                         action={proj.action}
-                        className="mt-1 font-val-label text-[13px] font-semibold text-white group-hover:text-[#ECE8B1]"
+                        className="mt-1.5 font-val-label text-[13px] xl:text-[14px] font-semibold text-white group-hover:text-[#ECE8B1]"
                       />
                     </div>
                   </ProjectActionShell>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, MapPin, Play } from 'lucide-react';
 import type { GameId, ProjectAction } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
+import { replayIntro } from '../../lib/swordIntro';
 
 interface ProjectActionShellProps {
   action: ProjectAction;
@@ -33,9 +34,19 @@ export const ProjectActionShell: React.FC<ProjectActionShellProps> = ({
         </Link>
       );
     case 'reload':
-      // A plain anchor so the browser does a full load (the intro only plays then).
+      // Replays the intro over the page, so the visitor stays where they are.
+      // Falls back to a full load (which also plays it) if that isn't possible.
       return (
-        <a href={action.to} onMouseEnter={hover} className={className}>
+        <a
+          href={action.to}
+          onMouseEnter={hover}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            valAudio.playSelect();
+            if (replayIntro()) e.preventDefault();
+          }}
+          className={className}
+        >
           {children}
         </a>
       );

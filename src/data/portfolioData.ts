@@ -39,7 +39,7 @@ export interface PersonaStat {
 /** What a project card does when clicked. */
 export type ProjectAction =
   | { kind: 'route'; to: string; label: string } // in-app case study / page
-  | { kind: 'reload'; to: string; label: string } // full page load (replays the intro)
+  | { kind: 'reload'; to: string; label: string } // replays the intro in place (full load as fallback)
   | { kind: 'play'; game: GameId; label: string } // opens a playable demo in a modal
   | { kind: 'here'; label: string }; // the page you're on
 

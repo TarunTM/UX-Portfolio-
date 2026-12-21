@@ -76,13 +76,14 @@ export const AgentCards: React.FC<LeftPersonaPanelProps & { className?: string }
   className = '',
 }) => {
   return (
-    <div className={`grid grid-cols-2 gap-2.5 ${className}`} role="group" aria-label="Agents">
+    <div className={`grid grid-cols-2 gap-2.5 ${className}`} role="group" aria-label="Agents" data-tour="agent-cards">
       {personaList.map((persona) => {
         const isSelected = selectedPersona === persona.id;
         return (
           <button
             key={persona.id}
             type="button"
+            data-tour={`agent-${persona.id}`}
             onClick={() => {
               if (selectedPersona !== persona.id) {
                 valAudio.playAgentSelect();

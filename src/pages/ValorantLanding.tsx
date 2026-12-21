@@ -16,6 +16,8 @@ import { LockInControls } from '../components/valorant/LockInControls';
 import { TeamChatBox } from '../components/valorant/TeamChatBox';
 import { ProfileDrawer } from '../components/valorant/ProfileDrawer';
 import { GameModal } from '../components/valorant/GameModal';
+import { GuidedTour } from '../components/valorant/GuidedTour';
+import { useIntroRevealed } from '../lib/swordIntro';
 
 const otherPersonaId = (id: PersonaId): PersonaId =>
   id === 'product-designer' ? 'design-engineer' : 'product-designer';
@@ -35,6 +37,63 @@ const KeyHint: React.FC<{ keys: string[]; children: React.ReactNode }> = ({ keys
     <span className="font-val-label text-[13px] text-slate-300">{children}</span>
   </div>
 );
+
+/** Valorant's HUD panels cut two opposite corners; the tour button does too. */
+const CHAMFER = '[clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]';
+
+/** A waypoint diamond, the game's mark for "go here". */
+const WaypointIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
+    <path d="M10 1.5L18.5 10L10 18.5L1.5 10Z" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M10 6.5L13.5 10L10 13.5L6.5 10Z" fill="currentColor" />
+  </svg>
+);
+
+/**
+ * Opens the guided tour. Desktop: a chamfered HUD panel on top of the key
+ * hints. Phone: a small chamfered icon button above the Hire me bar. The ?
+ * key opens it too.
+ */
+const TourButton: React.FC<{ onClick: () => void; compact?: boolean }> = ({ onClick, compact }) => {
+  const press = () => {
+    valAudio.playSelect();
+    onClick();
+  };
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={press}
+        aria-label="Take a tour of this portfolio"
+        className={`block p-px bg-[#ECE8B1]/55 shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer ${CHAMFER}`}
+      >
+        <span className={`w-11 h-11 flex items-center justify-center bg-[#0F1923]/92 text-[#ECE8B1] ${CHAMFER}`}>
+          <WaypointIcon className="w-5 h-5" />
+        </span>
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={press}
+      onMouseEnter={() => valAudio.playHover()}
+      aria-keyshortcuts="?"
+      // The 1px cream frame is the outer layer showing around the inner panel,
+      // so it follows the cut corners (a CSS border would be clipped off them).
+      className={`group block p-px bg-[#ECE8B1]/45 hover:bg-[#ECE8B1] transition-colors duration-200 pointer-events-auto cursor-pointer shadow-[0_10px_28px_rgba(0,0,0,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ECE8B1] ${CHAMFER}`}
+    >
+      <span
+        className={`val-lock-glint relative overflow-hidden flex items-center gap-3 pl-3.5 pr-5 py-3 bg-[#0F1923]/88 group-hover:bg-[#15212D]/92 backdrop-blur-md transition-colors duration-200 ${CHAMFER}`}
+      >
+        <WaypointIcon className="w-5 h-5 shrink-0 text-[#ECE8B1]" />
+        <span className="font-val-display text-[19px] font-bold uppercase tracking-[0.08em] leading-none text-white">
+          Take a tour
+        </span>
+      </span>
+    </button>
+  );
+};
 
 export const ValorantLanding: React.FC = () => {
   const [selectedPersona, setSelectedPersona] = useState<PersonaId>('product-designer');
@@ -108,6 +167,40 @@ export const ValorantLanding: React.FC = () => {
 
   const handleSelectAbility = useCallback((key: AbilityKey) => setActiveAbility(key), []);
 
+  // The guided tour: About, Projects, Skills, Contact, the Design Engineer side, then
+  // Hire me. It starts on the Product Designer, plays once on a first visit
+  // (after the intro), and Take a tour (or ?) replays it anytime.
+  const [tourOpen, setTourOpen] = useState(false);
+  const startTour = useCallback(() => {
+    setProfileOpen(false);
+    setActiveGame(null);
+    setTourOpen(true);
+  }, []);
+  const closeTour = useCallback(() => setTourOpen(false), []);
+
+  const introRevealed = useIntroRevealed();
+  const [tourSeen, setTourSeen] = useState(() => {
+    try {
+      return window.localStorage.getItem('val-tour-seen') === '1';
+    } catch {
+      return true; // private mode: don't risk replaying it on every visit
+    }
+  });
+  useEffect(() => {
+    if (!introRevealed || tourSeen) return;
+    const id = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem('val-tour-seen', '1');
+      } catch {
+        // ignore
+      }
+      // Once per visit: a replayed intro (Play now) reveals the page again.
+      setTourSeen(true);
+      startTour();
+    }, 700);
+    return () => window.clearTimeout(id);
+  }, [introRevealed, tourSeen, startTour]);
+
   // Keyboard: ←/→ switch agent, C/Q/X or 1–4 pick a section, Enter opens the
   // full profile, Esc backs out of whatever is on top (game → profile).
   useEffect(() => {
@@ -136,6 +229,14 @@ export const ValorantLanding: React.FC = () => {
         return;
       }
       if (window.__swordIntro?.active && !window.__swordIntro.revealed) return;
+      if (tourOpen) return; // the guide has its own keys (Esc closes it)
+
+      if (e.key === '?') {
+        e.preventDefault();
+        valAudio.playSelect();
+        startTour();
+        return;
+      }
 
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
@@ -164,7 +265,7 @@ export const ValorantLanding: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeGame, profileOpen, handleOpenProfile]);
+  }, [activeGame, profileOpen, handleOpenProfile, tourOpen, startTour]);
 
   const dossier = (
     <AgentDossierPanel
@@ -194,10 +295,13 @@ export const ValorantLanding: React.FC = () => {
 
             <div className="flex items-end justify-between">
               <TeamChatBox roleLabel={activePersonaData.shortLabel} />
-              <div className="space-y-1.5 select-none" aria-hidden="true">
-                <KeyHint keys={['←', '→']}>Switch agent</KeyHint>
-                <KeyHint keys={['C', 'Q', 'X']}>Sections</KeyHint>
-                <KeyHint keys={['Enter']}>Full profile</KeyHint>
+              <div className="flex flex-col items-end gap-3">
+                <TourButton onClick={startTour} />
+                <div className="space-y-1.5 select-none" aria-hidden="true">
+                  <KeyHint keys={['←', '→']}>Switch agent</KeyHint>
+                  <KeyHint keys={['C', 'Q', 'X']}>Sections</KeyHint>
+                  <KeyHint keys={['Enter']}>Full profile</KeyHint>
+                </div>
               </div>
             </div>
           </div>
@@ -232,9 +336,15 @@ export const ValorantLanding: React.FC = () => {
             <TeamChatBox roleLabel={activePersonaData.shortLabel} />
           </div>
 
+          {!tourOpen && (
+            <div className="fixed right-4 bottom-[calc(84px+12px+env(safe-area-inset-bottom))] z-30">
+              <TourButton onClick={startTour} compact />
+            </div>
+          )}
+
           {/* Fixed, not sticky: #root's overflow-x: hidden makes it a scroll
               container, which stops sticky from pinning. */}
-          <div className="fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom)] bg-[#0B131C]/80">
+          <div data-tour="phone-bar" className="fixed bottom-0 inset-x-0 z-30 pb-[env(safe-area-inset-bottom)] bg-[#0B131C]/80">
             <LockInControls
               persona={activePersonaData}
               isMuted={isMuted}
@@ -254,6 +364,15 @@ export const ValorantLanding: React.FC = () => {
         onPlay={setActiveGame}
       />
       <GameModal game={activeGame} onClose={() => setActiveGame(null)} />
+      {tourOpen && (
+        <GuidedTour
+          startAbility={activeAbility}
+          startPersona={selectedPersona}
+          onSelectAbility={handleSelectAbility}
+          onSelectPersona={handleSelectPersona}
+          onClose={closeTour}
+        />
+      )}
     </div>
   );
 };

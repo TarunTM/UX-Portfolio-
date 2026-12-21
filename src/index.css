@@ -1008,7 +1008,7 @@
 /* The ability description box, as in the game's agent screen: a thin light
    rule on top, brightest in the middle (about 60%) and fading out at both
    ends, with a softer second pixel under it; then a black wash that fades
-   from 20% to nothing down the box. The rule is drawn as background layers,
+   from 35% to nothing down the box. The rule is drawn as background layers,
    not a border or pseudo-element, so it stays put when the box scrolls. */
 .val-ability-box {
   background:
@@ -1034,7 +1034,7 @@
         rgba(255, 255, 255, 0) 100%
       )
       0 1px / 100% 1px no-repeat,
-    linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 100%);
 }
 
 @keyframes val-glint {
@@ -1091,6 +1091,24 @@
 
 
 
+/* The guided tour's demo cursor: a cream ring that spreads from its tip as it
+   presses a tab. */
+@keyframes val-tour-ripple {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.val-tour-ripple {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid #ECE8B1;
+  animation: val-tour-ripple 0.42s ease-out forwards;
+  pointer-events: none;
+}
+
 /* Player card portrait: a quick fade when the picked agent changes. */
 @keyframes val-card-portrait-in {
   from { opacity: 0; }
@@ -1101,4 +1119,158 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .val-card-portrait { animation: none; }
+}
+
+/* Player card before Hire me: a blue hologram, like an agent that isn't
+   locked in yet. Hire me wipes it away top to bottom (a bright scan line
+   and a flash), leaving the clear portrait on the card's blurred glass.
+
+   Measured from the game's "Picking..." card and scaled to this card:
+   - teal navy backdrop, art recoloured by the #val-holo-map gradient map
+   - soft scanlines 4.5px apart that creep down about 5px a second, which
+     makes them shimmer
+   - a dim band with a brighter one just below it, repeating every 81px and
+     rolling down at about 15px a second (.val-holo-band and .val-holo-glow) */
+.val-holo {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0e4c68 0%, #154f6e 55%, #1a5274 100%);
+}
+.val-holo-img {
+  filter: url(#val-holo-map);
+}
+@keyframes val-holo-crawl {
+  from { background-position: 0 0; }
+  to { background-position: 0 4.5px; }
+}
+@keyframes val-holo-roll {
+  from { background-position: 0 0; }
+  to { background-position: 0 81px; }
+}
+/* The lines show about twice as strongly on the bright face as on the
+   backdrop, as in game: a faint even line and dim gap everywhere
+   (.val-holo-lines) plus a bright line that scales with what's under it
+   (.val-holo-lines-hi, colour dodge), 4.5px apart. */
+.val-holo-lines,
+.val-holo-lines-hi {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 4.5px;
+  animation: val-holo-crawl 0.85s linear infinite;
+}
+.val-holo-lines {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(230, 248, 255, 0) 0,
+    rgba(230, 248, 255, 0.045) 1px,
+    rgba(230, 248, 255, 0) 2px,
+    rgba(2, 24, 44, 0) 2.25px,
+    rgba(2, 24, 44, 0.07) 3.25px,
+    rgba(2, 24, 44, 0) 4.5px
+  );
+}
+.val-holo-lines-hi {
+  background-image: linear-gradient(
+    to bottom,
+    rgb(0, 0, 0) 0,
+    rgb(18, 20, 22) 1px,
+    rgb(0, 0, 0) 2px,
+    rgb(0, 0, 0) 4.5px
+  );
+  mix-blend-mode: color-dodge;
+}
+.val-holo-band,
+.val-holo-glow {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 81px;
+  animation: val-holo-roll 5.4s linear infinite;
+}
+/* Both bands scale with what's under them, as in game: the dim one takes
+   about 12% off (multiply), the bright one just below adds about 9%
+   (colour dodge), so the dark backdrop barely changes and the face does. */
+.val-holo-band {
+  background-image: linear-gradient(
+    to bottom,
+    rgb(255, 255, 255) 0%,
+    rgb(235, 238, 240) 12%,
+    rgb(220, 226, 230) 24%,
+    rgb(235, 238, 240) 36%,
+    rgb(255, 255, 255) 44%,
+    rgb(255, 255, 255) 100%
+  );
+  mix-blend-mode: multiply;
+}
+.val-holo-glow {
+  background-image: linear-gradient(
+    to bottom,
+    rgb(0, 0, 0) 0%,
+    rgb(0, 0, 0) 44%,
+    rgb(18, 20, 22) 53%,
+    rgb(22, 24, 26) 60%,
+    rgb(0, 0, 0) 70%,
+    rgb(0, 0, 0) 100%
+  );
+  mix-blend-mode: color-dodge;
+}
+.val-holo-frame {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(80, 185, 225, 0.85);
+}
+@keyframes val-holo-wipe {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+@keyframes val-holo-scan {
+  0% { top: 0; opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes val-holo-flash {
+  0% { opacity: 0; }
+  18% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+@keyframes val-card-clear-in {
+  0% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.val-holo.is-locking {
+  animation: val-holo-wipe 0.55s cubic-bezier(0.6, 0, 0.3, 1) 0.1s forwards;
+}
+.val-holo-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: #effbff;
+  box-shadow: 0 0 10px 3px rgba(150, 225, 250, 0.85);
+  opacity: 0;
+  animation: val-holo-scan 0.55s cubic-bezier(0.6, 0, 0.3, 1) 0.1s forwards;
+}
+.val-holo-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: val-holo-flash 0.5s ease-out forwards;
+}
+.val-card-clear-in {
+  animation: val-card-portrait-in 0.25s ease-out, val-card-clear-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .val-holo.is-locking { animation: val-holo-wipe 0.01s linear forwards; }
+  .val-holo-lines,
+  .val-holo-lines-hi,
+  .val-holo-band,
+  .val-holo-glow { animation: none; }
+  .val-holo-scan,
+  .val-holo-flash { display: none; }
+  .val-card-clear-in { animation: none; }
 }
