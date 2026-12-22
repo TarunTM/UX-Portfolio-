@@ -167,9 +167,10 @@ export const ValorantLanding: React.FC = () => {
 
   const handleSelectAbility = useCallback((key: AbilityKey) => setActiveAbility(key), []);
 
-  // The guided tour: About, Projects, Skills, Contact, the Design Engineer side, then
-  // Hire me. It starts on the Product Designer, plays once on a first visit
-  // (after the intro), and Take a tour (or ?) replays it anytime.
+  // The guided tour: the tabs, the Design Engineer side, then Hire me. It
+  // starts on the Product Designer, returns the visitor to where they were
+  // when it closes, plays once on a first visit (after the intro), and Take a
+  // tour (or ?) replays it anytime.
   const [tourOpen, setTourOpen] = useState(false);
   const startTour = useCallback(() => {
     setProfileOpen(false);
@@ -273,7 +274,6 @@ export const ValorantLanding: React.FC = () => {
       activeAbility={activeAbility}
       onSelectAbility={handleSelectAbility}
       onPlay={setActiveGame}
-      onOpenProfile={handleOpenProfile}
       mediaPaused={profileOpen}
     />
   );
@@ -299,7 +299,7 @@ export const ValorantLanding: React.FC = () => {
                 <TourButton onClick={startTour} />
                 <div className="space-y-1.5 select-none" aria-hidden="true">
                   <KeyHint keys={['←', '→']}>Switch agent</KeyHint>
-                  <KeyHint keys={['C', 'Q', 'X']}>Sections</KeyHint>
+                  <KeyHint keys={['C', 'Q', 'E', 'X']}>Sections</KeyHint>
                   <KeyHint keys={['Enter']}>Full profile</KeyHint>
                 </div>
               </div>

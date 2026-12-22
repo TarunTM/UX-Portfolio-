@@ -258,7 +258,7 @@ export const Landing: React.FC = () => {
                   segments={[
                     { text: "I'm" },
                     { text: "Tarun Madan,", style: { color: 'var(--text-primary)', fontWeight: 500 } },
-                    { text: "crafting designs with top notes of delight, heart notes of simplicity, and base notes of usability. 1.5+ year building digital products that matter." },
+                    { text: "a product designer with 1.5+ years designing web and mobile products for fintech and wellness clients." },
                   ]}
                 />
                 

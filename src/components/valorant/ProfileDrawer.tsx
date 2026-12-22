@@ -5,15 +5,16 @@ import { ArrowLeft, ArrowUpRight, Check, Copy, FileText, Mail } from 'lucide-rea
 import {
   hireMailto,
   portfolioConfig,
-  type ExperienceEntry,
   type GameId,
   type PersonaData,
   type PersonaId,
 } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
+import { companyDuration, formatMonth, formatSpan, monthsBetween } from '../../lib/experience';
 import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 import { SkillGroups } from './SkillGroups';
+import { Credentials } from './Credentials';
 import ProjectThumb from './ProjectThumb';
 
 interface ProfileDrawerProps {
@@ -33,43 +34,6 @@ const SectionTitle: React.FC<{ title: string; aside?: string }> = ({ title, asid
     {aside && <span className="font-val-label text-sm text-slate-400">{aside}</span>}
   </div>
 );
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** 'YYYY-MM' to a month count; no value means this month. */
-const toMonthIndex = (ym?: string) => {
-  if (!ym) {
-    const now = new Date();
-    return now.getFullYear() * 12 + now.getMonth();
-  }
-  const [y, m] = ym.split('-').map(Number);
-  return y * 12 + (m - 1);
-};
-
-const formatMonth = (ym: string) => {
-  const i = toMonthIndex(ym);
-  return `${MONTHS[i % 12]} ${Math.floor(i / 12)}`;
-};
-
-/** Months from start to end, counting both, as LinkedIn does. */
-const monthsBetween = (start: string, end?: string) => toMonthIndex(end) - toMonthIndex(start) + 1;
-
-/** 22 to '1 yr 10 mos', 6 to '6 mos'. */
-const formatSpan = (months: number) => {
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  const parts = [];
-  if (years) parts.push(`${years} ${years === 1 ? 'yr' : 'yrs'}`);
-  if (rest) parts.push(`${rest} ${rest === 1 ? 'mo' : 'mos'}`);
-  return parts.join(' ');
-};
-
-/** Total time at a company: its earliest start to its latest end (or now). */
-const companyDuration = (company: ExperienceEntry) => {
-  const starts = company.roles.map((r) => toMonthIndex(r.start));
-  const ends = company.roles.map((r) => toMonthIndex(r.end));
-  return formatSpan(Math.max(...ends) - Math.min(...starts) + 1);
-};
 
 const secondaryLink =
   'flex items-center gap-2.5 px-4 h-12 border border-white/25 bg-white/5 hover:border-[#ECE8B1] hover:bg-white/10 text-white font-val-label text-[15px] transition-colors';
@@ -373,6 +337,9 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                     </li>
                   ))}
                 </ol>
+                <div className="mt-12">
+                  <Credentials />
+                </div>
               </div>
 
               <div className="lg:col-span-5">

@@ -2,12 +2,12 @@ import React, { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
+  BriefcaseBusiness,
   Check,
   Copy,
   FileText,
   FolderKanban,
   Mail,
-  Maximize2,
   Wrench,
 } from 'lucide-react';
 import {
@@ -18,9 +18,11 @@ import {
   type PersonaData,
 } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
+import { companyDuration, formatMonth, formatSpan, monthsBetween } from '../../lib/experience';
 import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { LinkedInIcon } from './BrandIcons';
 import { SkillGroups } from './SkillGroups';
+import { Credentials } from './Credentials';
 import ProjectThumb from './ProjectThumb';
 
 interface AgentDossierPanelProps {
@@ -28,7 +30,6 @@ interface AgentDossierPanelProps {
   activeAbility: AbilityKey;
   onSelectAbility: (key: AbilityKey) => void;
   onPlay: (game: GameId) => void;
-  onOpenProfile: () => void;
   /** Show stills instead of videos, e.g. while the full profile covers the panel. */
   mediaPaused?: boolean;
 }
@@ -50,17 +51,12 @@ const AbilityIcon: React.FC<{ ability: AbilityKey; active: boolean }> = ({
       return <FolderKanban className={`w-5 h-5 ${color}`} aria-hidden="true" />;
     case 'SKILLS':
       return <Wrench className={`w-5 h-5 ${color}`} aria-hidden="true" />;
+    case 'EXPERIENCE':
+      return <BriefcaseBusiness className={`w-5 h-5 ${color}`} aria-hidden="true" />;
     case 'CONTACT':
       return <Mail className={`w-5 h-5 ${color}`} aria-hidden="true" />;
   }
 };
-
-/** A keyboard key, shown only where there is a keyboard to press it. */
-const Kbd: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <kbd className="hidden lg:inline-flex items-center justify-center min-w-5 h-5 px-1 border border-white/25 bg-white/5 font-val-label text-[11px] font-semibold text-slate-200 not-italic">
-    {children}
-  </kbd>
-);
 
 const linkRow =
   'flex items-center gap-2.5 px-3 h-11 border border-white/20 bg-white/[0.05] hover:border-[#ECE8B1] hover:bg-white/[0.09] text-white font-val-label text-sm transition-colors';
@@ -70,7 +66,6 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
   activeAbility,
   onSelectAbility,
   onPlay,
-  onOpenProfile,
   mediaPaused = false,
 }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -113,7 +108,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
       </h1>
 
       {/* ── ABILITY BAR ── */}
-      <div className="grid grid-cols-4 gap-1.5 mb-3.5" role="tablist" aria-label="Profile sections" data-tour="tabs">
+      <div className="grid grid-cols-5 gap-1.5 mb-3.5" role="tablist" aria-label="Profile sections" data-tour="tabs">
         {ABILITY_SLOTS.map(({ id, key }, index) => {
           const isActive = activeAbility === id;
           return (
@@ -179,8 +174,8 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                   {persona.bio}
                 </p>
 
-                {/* Stats on the left, the way into the full profile on the right;
-                    with several stats the link wraps under them. */}
+                {/* Stats on the left, the resume on the right so it's on the
+                    first screen; with several stats the link wraps under them. */}
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-white/15 pt-2.5">
                   {persona.stats.length > 0 && (
                     <dl className="flex divide-x divide-white/15">
@@ -197,16 +192,22 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                     </dl>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={onOpenProfile}
-                    aria-keyshortcuts="Enter"
-                    className="ml-auto inline-flex items-center gap-2 min-h-11 font-val-label text-sm text-white hover:text-[#ECE8B1] cursor-pointer"
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => valAudio.playHover()}
+                    onClick={() => valAudio.playSelect()}
+                    // A text link, not a box: Hire me is the one button here, and
+                    // this matches the other secondary links ("Read case study").
+                    className="group/resume ml-auto inline-flex items-center gap-1.5 min-h-11 font-val-label text-sm font-semibold text-white hover:text-[#ECE8B1] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ECE8B1]"
                   >
-                    <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                    Open full profile
-                    <Kbd>Enter</Kbd>
-                  </button>
+                    <FileText className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
+                    <span className="underline decoration-white/35 underline-offset-[5px] group-hover/resume:decoration-[#ECE8B1]">
+                      View resume
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
             )}
@@ -246,6 +247,50 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
 
             {activeAbility === 'SKILLS' && <SkillGroups groups={persona.skillGroups} />}
 
+            {/* Work history, the same for both agents: the company and its
+                total time, then each role newest first on a small timeline;
+                education and certifications follow. */}
+            {activeAbility === 'EXPERIENCE' && (
+              <div className="space-y-6">
+                <ol className="space-y-6">
+                  {portfolioConfig.experience.map((company) => (
+                    <li key={company.company}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <h3 className="font-val-display text-[22px] font-bold tracking-[0.03em] text-white uppercase leading-tight">
+                          {company.company}
+                        </h3>
+                        <span className="font-val-label text-[13px] text-slate-300">{companyDuration(company)}</span>
+                      </div>
+                      <ol className="mt-3">
+                        {company.roles.map((role, i) => (
+                          <li key={role.title} className="relative pl-6 pb-4 last:pb-0">
+                            <span
+                              className="absolute left-0.5 top-[6px] w-2 h-2 rotate-45 bg-[#ECE8B1]"
+                              aria-hidden="true"
+                            />
+                            {i < company.roles.length - 1 && (
+                              <span className="absolute left-[5px] top-5 bottom-0.5 w-0.5 bg-white/15" aria-hidden="true" />
+                            )}
+                            <h4 className="font-val-display text-[17px] font-bold tracking-[0.03em] text-white uppercase leading-tight">
+                              {role.title}
+                            </h4>
+                            <p className="font-val-label text-[13px] text-[#ECE8B1] mt-0.5">{role.type}</p>
+                            <p className="font-val-label text-[13px] text-slate-300">
+                              {formatMonth(role.start)} – {role.end ? formatMonth(role.end) : 'Present'} (
+                              {formatSpan(monthsBetween(role.start, role.end))})
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    </li>
+                  ))}
+                </ol>
+                <div className="border-t border-white/15 pt-5">
+                  <Credentials compact />
+                </div>
+              </div>
+            )}
+
             {activeAbility === 'CONTACT' && (
               <div className="space-y-3">
                 <p className="font-val-body text-[15px] text-slate-100 leading-relaxed">{profile.availability}</p>
@@ -261,7 +306,7 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                   >
                     <span className="flex items-center gap-2.5 font-val-display text-lg font-bold tracking-[0.08em] uppercase">
                       <FileText className="w-4 h-4" aria-hidden="true" />
-                      View resume PDF
+                      View resume
                     </span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </a>

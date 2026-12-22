@@ -17,17 +17,18 @@ import deAimTrainerImg from '../assets/valorant/build-aim-trainer.webp';
 import deMediaPipelineImg from '../assets/valorant/build-media-pipeline.webp';
 
 export type PersonaId = 'product-designer' | 'design-engineer';
-export type AbilityKey = 'ABOUT' | 'PROJECTS' | 'SKILLS' | 'CONTACT';
+export type AbilityKey = 'ABOUT' | 'PROJECTS' | 'SKILLS' | 'EXPERIENCE' | 'CONTACT';
 export type GameId = 'ux-runner' | 'aim-trainer';
 
 /**
  * Ability slots in display order. `key` is the Valorant-style ability key shown
- * on the tab; the number keys 1–4 also select tabs by position.
+ * on the tab; the number keys 1–5 also select tabs by position.
  */
 export const ABILITY_SLOTS: { id: AbilityKey; key?: string }[] = [
   { id: 'ABOUT' },
   { id: 'PROJECTS', key: 'C' },
   { id: 'SKILLS', key: 'Q' },
+  { id: 'EXPERIENCE', key: 'E' },
   { id: 'CONTACT', key: 'X' },
 ];
 
@@ -97,6 +98,25 @@ export interface ExperienceEntry {
   roles: ExperienceRole[];
 }
 
+/** A degree or program. Months are 'YYYY-MM'. */
+export interface EducationEntry {
+  school: string;
+  program: string;
+  start: string;
+  end: string;
+  /** e.g. a final score. */
+  note?: string;
+  /** Links to the credential when there is one to show. */
+  url?: string;
+}
+
+/** A certificate; `url` links to the credential when there is one to show. */
+export interface CertificationEntry {
+  name: string;
+  issuer: string;
+  url?: string;
+}
+
 /**
  * Full-body character art with a transparent background, trimmed so the feet
  * touch the bottom edge. `src` is 1600px tall; `srcSmall` (900px) is for phones.
@@ -136,7 +156,7 @@ export const portfolioConfig = {
     name: 'TARUN MADAN',
     handle: 'Tarun Madan',
     bannerTitle: 'Pick an agent',
-    bannerSubtitle: 'Open to full-time roles',
+    bannerSubtitle: 'Open to product design roles',
     bannerImage: bannerMapImg,
     avatar: '/avatar-320.webp',
     email: 'tarunmadan2506@gmail.com',
@@ -145,7 +165,7 @@ export const portfolioConfig = {
       'https://drive.google.com/file/d/1nwkM5nIeeueMmuX-m6iA25ozHXhioKss/view?usp=sharing',
     githubUrl: 'https://github.com/TarunTM',
     availability:
-      'Open to full-time Product Designer and Design Engineer roles, and to early-stage teams.',
+      'Open to full-time product designer roles.',
   },
   /** Work history, the same for both agents. */
   experience: [
@@ -159,6 +179,31 @@ export const portfolioConfig = {
       ],
     },
   ] satisfies ExperienceEntry[],
+  /** Newest first. Shown under the work history in the Experience tab and the full profile. */
+  education: [
+    {
+      school: 'The University of Texas at Austin, McCombs School of Business',
+      program: 'Post Graduate Program in User Experience Design',
+      start: '2025-11',
+      end: '2026-06',
+      note: 'Score: 93.75%',
+      url: 'https://la.utexas.edu/texasexeced/digitalVerification.html?key=rgcvdhex',
+    },
+    {
+      school: 'Shri Ramdeobaba College of Engineering and Management',
+      program: 'B.Tech, Information Technology',
+      start: '2017-07',
+      end: '2021-04',
+    },
+  ] as EducationEntry[],
+  certifications: [
+    {
+      name: 'User Experience: The Beginner’s Guide',
+      issuer: 'Interaction Design Foundation',
+      url: 'https://ixdf.org/members/tarun-madan/certificate/course/04c7753e-3c85-411b-88c4-68e4c2d1a13e?certificateType=course&r=tarun-madan',
+    },
+    { name: 'Web Development Bootcamp (MERN)', issuer: 'Code Help' },
+  ] as CertificationEntry[],
 };
 
 /** A pre-filled email to Tarun about hiring for the selected role. */
@@ -186,7 +231,7 @@ export const personas: Record<PersonaId, PersonaData> = {
     thumbnail: '/agents/product-designer-thumb.webp?v=2',
     glowRgb: '236,232,177',
     bio:
-      'Gamer turned product designer. I design web and mobile products for fintech, fitness and marketing clients, from user flows to shipped screens. I learned design making thumbnails for my own YouTube channel, and I still design like a gamer: clear goals, quick wins, no dead ends.',
+      'I studied Information Technology, learning how apps get built. Then I started making thumbnails for my YouTube channel and got hooked on why people click one thing and scroll past another. That curiosity pulled me into UI/UX. Today I’m a UI/UX designer at an agency, designing web and mobile products for fintech and wellness clients.',
     stats: [
       { value: '1.5+', label: 'Years in design' },
     ],
@@ -194,6 +239,7 @@ export const personas: Record<PersonaId, PersonaData> = {
       ABOUT: { label: 'About', title: 'About' },
       PROJECTS: { label: 'Projects', title: 'Case studies' },
       SKILLS: { label: 'Skills', title: 'Skills and tools' },
+      EXPERIENCE: { label: 'Experience', title: 'Experience' },
       CONTACT: { label: 'Contact', title: 'Contact' },
     },
     projects: [
@@ -289,12 +335,13 @@ export const personas: Record<PersonaId, PersonaData> = {
     thumbnail: '/agents/design-engineer-thumb.webp?v=2',
     glowRgb: '56,189,248',
     bio:
-      'Designer who ships code. I take products from Figma to live builds with React, Tailwind and JavaScript, using AI-assisted workflows to move fast. I started coding in 9th grade, and I still care most about the part users touch, how it looks, feels and responds.',
+      'I’m a designer first, but my B.Tech in Information Technology helps me understand the technical side of what I design. With AI-assisted coding, I turn my Figma screens into working products in React and Tailwind, so I can test how something feels on a real device, not just how it looks in a mockup.',
     stats: [],
     abilityLabels: {
       ABOUT: { label: 'About', title: 'About' },
       PROJECTS: { label: 'Builds', title: 'Live builds' },
       SKILLS: { label: 'Stack', title: 'Stack and tools' },
+      EXPERIENCE: { label: 'Experience', title: 'Experience' },
       CONTACT: { label: 'Contact', title: 'Contact' },
     },
     projects: [

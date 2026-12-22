@@ -4,10 +4,16 @@ import type { AbilityKey, PersonaId } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
 
 /**
- * A step-by-step guide for first-time visitors: About, Projects, Skills,
- * Contact, the Design Engineer portfolio, then Hire me. The tab steps open their tab
- * by themselves, so the visitor only presses Next; the role step points at
- * the agent cards and leaves the switch to them.
+ * A three-step guide for first-time visitors: the two agent cards, the tabs,
+ * then Hire me. The agent step points at the cards and leaves the switch to
+ * the visitor. When Next brings in the tabs step, a demo cursor taps through
+ * every tab once and lands back on About; the visitor can tap tabs too, which
+ * stops the demo.
+ * When it closes, the page goes back to the agent and tab the visitor was on,
+ * unless they picked one themselves during the tour.
+ *
+ * The card holds still within a step: tabs differ in height, and a card that
+ * slid around would move Next out from under the pointer.
  *
  * Targets are found by their data-tour attributes, so the guide works on the
  * desktop and phone layouts alike.
@@ -27,10 +33,17 @@ interface Step {
 }
 
 type Point = { x: number; y: number };
-type DemoCursor = Point & { pressing: boolean; hidden: boolean };
+type DemoCursor = Point & { pressing: boolean; hidden: boolean; travel: number };
 
 /** How long the demo cursor takes to glide to a tab (ms). */
 const TRAVEL = 520;
+/** The shorter glide from one tab to the next, and how long each tab stays open. */
+const HOP = 380;
+const DWELL = 700;
+/** The tabs the first step taps through, ending back on About. */
+const DEMO_TABS: AbilityKey[] = ['PROJECTS', 'SKILLS', 'EXPERIENCE', 'CONTACT', 'ABOUT'];
+/** Which step shows the tabs (and runs the demo). */
+const TABS_STEP = 1;
 
 interface GuidedTourProps {
   /** Where the visitor is when the guide opens: it starts from the Product
@@ -106,56 +119,24 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
   const [index, setIndex] = useState(0);
   const primaryRef = useRef<HTMLButtonElement>(null);
 
-  // The page resets to About whenever the role changes, so a step that sets
-  // both picks the role first and opens its tab a frame later.
-  const onProductDesigner = useCallback(
-    (tab: AbilityKey) => {
-      onSelectPersona('product-designer');
-      requestAnimationFrame(() => onSelectAbility(tab));
-    },
-    [onSelectAbility, onSelectPersona],
-  );
 
   const steps: Step[] = useMemo(
     () => [
       {
-        title: 'About me',
-        spotlight: ['tabs', 'panel'],
-        scrollTo: 'tabs',
-        text: 'Start here: who I am.',
-        apply: () => onProductDesigner('ABOUT'),
-      },
-      {
-        title: 'Projects',
-        spotlight: ['tabs', 'panel'],
-        scrollTo: 'tabs',
-        text: 'Here are my case studies. Open any one to read the full story.',
-        apply: () => onProductDesigner('PROJECTS'),
-        press: 'tab-PROJECTS',
-      },
-      {
-        title: 'Skills',
-        spotlight: ['tabs', 'panel'],
-        scrollTo: 'tabs',
-        text: 'The tools and methods I work with.',
-        apply: () => onProductDesigner('SKILLS'),
-        press: 'tab-SKILLS',
-      },
-      {
-        title: 'Contact',
-        spotlight: ['tabs', 'panel'],
-        scrollTo: 'tabs',
-        text: 'View my resume, copy my email, or find me on LinkedIn.',
-        apply: () => onProductDesigner('CONTACT'),
-        press: 'tab-CONTACT',
-      },
-      {
-        title: 'Two portfolios',
+        title: 'Designer who builds',
         spotlight: ['agent-cards'],
         scrollTo: 'agent-cards',
-        text: 'I don’t just design products, I code them too. Pick the Design Engineer card to see what I’ve built.',
+        text: 'I’m a product designer who also prototypes in code. Pick the second card to see what I’ve built.',
         // Points at the cards but leaves the choice to the visitor.
         apply: () => {},
+      },
+      {
+        title: 'All about me',
+        spotlight: ['tabs', 'panel'],
+        scrollTo: 'tabs',
+        text: 'My story, work, skills, experience and contact details are all in these tabs. Tap any tab to open it.',
+        // Whichever agent is picked; the demo then taps through its tabs.
+        apply: () => onSelectAbility('ABOUT'),
       },
       {
         title: 'Hire me',
@@ -165,16 +146,38 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         apply: () => {},
       },
     ],
-    [onProductDesigner],
+    [onSelectAbility],
   );
 
   const step = steps[index];
   const isLast = index === steps.length - 1;
 
+  // ── Leaving ── Put the visitor back where they started, unless they tapped
+  // a tab or an agent card themselves while the tour was open.
+  const userPicked = useRef(false);
+  // The props follow the page as the tour changes it; keep where it began.
+  const [origin] = useState(() => ({ persona: startPersona, ability: startAbility }));
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('[role="tab"], [data-tour^="agent-"]')) userPicked.current = true;
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, []);
+  const close = useCallback(() => {
+    if (!userPicked.current) {
+      onSelectPersona(origin.persona);
+      // A role change resets the page to About, so the tab follows a frame later.
+      requestAnimationFrame(() => onSelectAbility(origin.ability));
+    }
+    onClose();
+  }, [onClose, onSelectAbility, onSelectPersona, origin]);
+
   const finish = useCallback(() => {
     valAudio.playSelect();
-    onClose();
-  }, [onClose]);
+    close();
+  }, [close]);
 
   // ── Demo cursor ── When Next brings in a tab step, a pointer glides from the
   // Next button to that tab and presses it (a ripple and the click sound),
@@ -192,15 +195,15 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
 
-  const pressInto = (i: number, from: Point, pressId = steps[i].press) => {
+  const pressInto = (i: number, from: Point, pressId = steps[i].press, action = steps[i].apply) => {
     const target = pressId ? findEl(pressId) : null;
     const arrive = () => {
-      steps[i].apply();
+      action();
       setIndex(i);
     };
     if (!target || reduceMotion) return arrive();
     setBusy(true);
-    setCursor({ ...from, pressing: false, hidden: false });
+    setCursor({ ...from, pressing: false, hidden: false, travel: TRAVEL });
     // A frame later, so the browser has drawn the start point to glide from.
     later(30, () => setCursor((c) => c && { ...c, ...centre(target) }));
     later(30 + TRAVEL, () => {
@@ -216,34 +219,101 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     later(30 + TRAVEL + 900, () => setCursor(null));
   };
 
-  // The guide starts on the Product Designer's About. A visitor already there
-  // just sees the first card. Anyone elsewhere watches the cursor take them
-  // there: the Product Designer card if they're on the other role (picking it
-  // opens About), else the About tab. It starts from the middle of the screen,
-  // after a beat so a phone has scrolled the tabs into view.
-  const startPress = useRef(
-    startPersona !== 'product-designer' ? 'agent-product-designer' : startAbility !== 'ABOUT' ? 'tab-ABOUT' : null,
-  );
+  // ── Tab demo ── On the first step the cursor taps each tab in turn, so the
+  // visitor sees every section open without pressing Next for each. Next, or
+  // the visitor tapping a tab, stops it where it is.
+  const demoOn = useRef(false);
+  const stopDemo = () => {
+    if (!demoOn.current) return;
+    demoOn.current = false;
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    setCursor(null);
+  };
+  const runDemo = (from: Point) => {
+    // Only on the tabs step: the visitor may have gone Back before it began.
+    if (reduceMotion || index !== TABS_STEP || !findEl(`tab-${DEMO_TABS[0]}`)) return;
+    demoOn.current = true;
+    setCursor({ ...from, pressing: false, hidden: false, travel: TRAVEL });
+    let t = 30;
+    DEMO_TABS.forEach((tab, i) => {
+      const travel = i === 0 ? TRAVEL : HOP;
+      later(t, () => {
+        const el = findEl(`tab-${tab}`);
+        if (el) setCursor((c) => c && { ...c, ...centre(el), travel });
+      });
+      t += travel;
+      later(t, () => {
+        valAudio.playAbilitySelect();
+        setCursor((c) => c && { ...c, pressing: true });
+      });
+      t += 150;
+      later(t, () => {
+        onSelectAbility(tab);
+        setCursor((c) => c && { ...c, pressing: false });
+      });
+      if (i < DEMO_TABS.length - 1) t += DWELL;
+    });
+    later(t + 500, () => setCursor((c) => c && { ...c, hidden: true }));
+    later(t + 750, () => {
+      demoOn.current = false;
+      setCursor(null);
+    });
+  };
+
+  // The guide starts with the Product Designer picked, so the second card is
+  // the one it invites them to try. A visitor on the Design Engineer watches
+  // the cursor press the Product Designer card first, after a beat so a phone
+  // has scrolled the cards into view.
+  const startPress = useRef(startPersona !== 'product-designer' ? 'agent-product-designer' : null);
   const pressRef = useRef(pressInto);
+  const onSelectPersonaRef = useRef(onSelectPersona);
+  const demoRef = useRef(runDemo);
+  const stopRef = useRef(stopDemo);
   useEffect(() => {
     pressRef.current = pressInto;
+    onSelectPersonaRef.current = onSelectPersona;
+    demoRef.current = runDemo;
+    stopRef.current = stopDemo;
   });
   useEffect(() => {
     const pressId = startPress.current;
     if (!pressId) return;
     const id = window.setTimeout(
-      () => pressRef.current(0, { x: window.innerWidth / 2, y: window.innerHeight / 2 }, pressId),
+      () =>
+        pressRef.current(0, { x: window.innerWidth / 2, y: window.innerHeight / 2 }, pressId, () =>
+          onSelectPersonaRef.current('product-designer'),
+        ),
       650,
     );
     return () => window.clearTimeout(id);
   }, []);
 
+  // A visitor tapping a tab themselves takes over from the demo.
+  useEffect(() => {
+    if (index !== TABS_STEP) return;
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('[role="tab"]')) stopRef.current();
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [index]);
+
   const next = () => {
+    stopDemo();
     if (busy) return;
     if (isLast) return finish();
     valAudio.playSelect();
     const from = primaryRef.current ? centre(primaryRef.current) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     pressInto(index + 1, from);
+    // Arriving at the tabs: the demo starts from Next once the card and (on a
+    // phone) the scroll have settled.
+    if (index + 1 === TABS_STEP) {
+      later(650, () => {
+        const btn = primaryRef.current;
+        demoRef.current(btn ? centre(btn) : from);
+      });
+    }
   };
   const back = () => {
     if (busy || index === 0) return;
@@ -256,23 +326,23 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
   useEffect(() => {
     if (!isLast) return;
     const onClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement | null)?.closest(sel('hire'))) onClose();
+      if ((e.target as HTMLElement | null)?.closest(sel('hire'))) close();
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [isLast, onClose]);
+  }, [isLast, close]);
 
   // Esc leaves the guide.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        close();
       }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
+  }, [close]);
 
   const spotKey = step.spotlight.join(',');
 
@@ -318,7 +388,33 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     const size = { w: el.offsetWidth, h: el.offsetHeight };
     setCardSize((prev) => (prev.w === size.w && prev.h === size.h ? prev : size));
   }, [index]);
-  const pos = placeCard(hole, cardSize, step.spotlight.includes('panel'));
+  // Within a step the card holds still once the step has settled (after a
+  // phone has scrolled it into view): a taller tab opening, or the page
+  // shifting under it, would otherwise slide Next out from under the pointer.
+  // Resizing the window places it again.
+  const livePos = placeCard(hole, cardSize, step.spotlight.includes('panel'));
+  const livePosRef = useRef(livePos);
+  useEffect(() => {
+    livePosRef.current = livePos;
+  });
+  const [held, setHeld] = useState<{ index: number; top: number; left: number } | null>(null);
+  useEffect(() => {
+    const hold = () => setHeld({ index, ...livePosRef.current });
+    const id = window.setTimeout(hold, 600);
+    let resizeId = 0;
+    const onResize = () => {
+      setHeld(null);
+      window.clearTimeout(resizeId);
+      resizeId = window.setTimeout(hold, 300);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.clearTimeout(id);
+      window.clearTimeout(resizeId);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [index]);
+  const pos = held?.index === index ? held : livePos;
 
   useEffect(() => {
     primaryRef.current?.focus({ preventScroll: true });
@@ -369,7 +465,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
             type="button"
             onClick={() => {
               valAudio.playSelect();
-              onClose();
+              close();
             }}
             onMouseEnter={() => valAudio.playHover()}
             className="-mr-2 px-2 h-8 font-val-label text-[13px] text-slate-200 hover:text-white cursor-pointer"
@@ -423,7 +519,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
           className="absolute left-0 top-0"
           style={{
             transform: `translate(${cursor.x}px, ${cursor.y}px)`,
-            transition: `transform ${TRAVEL}ms cubic-bezier(0.45, 0, 0.2, 1), opacity 220ms ease-out`,
+            transition: `transform ${cursor.travel}ms cubic-bezier(0.45, 0, 0.2, 1), opacity 220ms ease-out`,
             opacity: cursor.hidden ? 0 : 1,
           }}
           aria-hidden="true"
