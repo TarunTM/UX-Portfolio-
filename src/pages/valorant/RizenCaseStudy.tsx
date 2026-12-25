@@ -76,7 +76,7 @@ const SECTIONS: CaseStudySection[] = [
 const LOADOUT: LoadoutItem[] = [
   { label: 'My role', values: ['Product Designer'] },
   { label: 'What I did', values: ['Product Design', 'User Research', 'Prototyping', 'Product Thinking'] },
-  { label: 'Team', values: ['Team of 6 UX learners'] },
+  { label: 'Team', values: ['Team of 6 designers'] },
   { label: 'Timeline', values: ['1 Month'] },
   { label: 'Tools', values: ['Figma', 'FigJam', 'Balsamiq', 'Google Meet'] },
 ];
