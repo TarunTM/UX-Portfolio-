@@ -450,76 +450,17 @@ export const RizenCaseStudy: React.FC = () => {
 
           <div className="flex flex-col gap-8 sm:gap-10">
             {/* Decision 01 */}
-            <div id="decision-1" className="flex flex-col gap-4">
+            <div id="decision-1" className="flex flex-col gap-5">
               <TextReveal className="flex flex-col gap-1.5">
                 <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
-                  1. Replacing public leaderboards with friends-only accountability
-                </h3>
-                <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
-                  <p>
-                    Our first plan leaned on competition, but competition can motivate some people and make others feel they’re behind. The initial plan was workout tracking and gamification with ranks and public leaderboards.
-                  </p>
-                  <p>
-                    After our survey and 5 interviews, we saw that users preferred competing with friends over everyone. I proposed refining the MVP around that. Instead of ranking users against a country or the world, I built the social layer around friends: an activity feed, profiles and group rankings, plus shareable routines for friends or clients. Public leaderboards were removed to prevent comparison anxiety.
-                  </p>
-                </div>
-              </TextReveal>
-
-              {/* Centered Quote across both images */}
-              <div className="w-full flex justify-center pt-2">
-                <p className="text-[16px] sm:text-[17px] font-medium text-[var(--text-primary)] text-center italic">
-                  “My friend is working out. I should probably show up too.”
-                </p>
-              </div>
-
-              {/* 2 Side-by-Side Phone Mockups for Decision 01 */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 pt-2 items-center justify-items-center">
-                <div 
-                  className="w-full flex justify-center cursor-zoom-in group"
-                  onClick={() => setLightboxImage({ src: friendsActivityMockup, alt: 'Friends Activity Feed Mockup', caption: 'Decision 1: Friends Activity Feed' })}
-                >
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={friendsActivityMockup}
-                    alt="Friends Activity Feed Mockup"
-                    className="w-full max-w-[220px] sm:max-w-[255px] md:max-w-[270px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-                <div 
-                  className="w-full flex justify-center cursor-zoom-in group"
-                  onClick={() => setLightboxImage({ src: friendsProfileMockup, alt: 'Friends Profile Mockup', caption: 'Decision 1: Friends Profile & Routine Sharing' })}
-                >
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={friendsProfileMockup}
-                    alt="Friends Profile Mockup"
-                    className="w-full max-w-[220px] sm:max-w-[255px] md:max-w-[270px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-              </div>
-
-              {/* After & Result narrative */}
-              <TextReveal className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl pt-1">
-                <p>
-                  The social experience centers on people the user already knows. Public leaderboards left the MVP, and the friends feed and routine sharing became must-haves.
-                </p>
-              </TextReveal>
-            </div>
-
-            {/* Decision 02 */}
-            <div id="decision-2" className="flex flex-col gap-5 pt-3">
-              <TextReveal className="flex flex-col gap-1.5">
-                <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
-                  2. Scoping the MVP with Must Have vs Nice to Have
+                  1. Scoping the MVP with Must Have vs Nice to Have
                 </h3>
                 <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
                   <p>
                     We had a list of good ideas and one month to design them. The ideas on the table included workout tracking, progress, social features, gamification, public leaderboards, AI workout assistance and trainer booking.
                   </p>
                   <p>
-                    I took the revised scope to the team using a Must Have vs Nice to Have approach. We kept four must-haves, each with a clear scope:
+                    I took the scope to the team using a Must Have vs Nice to Have approach. We kept four must-haves, each with a clear scope:
                   </p>
                 </div>
               </TextReveal>
@@ -638,171 +579,52 @@ export const RizenCaseStudy: React.FC = () => {
               </TextReveal>
             </div>
 
-            {/* Wireframes: Information Architecture & Core Flows */}
-            <div id="wireframes" className="flex flex-col gap-5 pt-3">
+            {/* Decision 02 */}
+            <div id="decision-2" className="flex flex-col gap-4 pt-3">
               <TextReveal className="flex flex-col gap-1.5">
                 <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
-                  Wireframes: Translating Scope into Structure
+                  2. Replacing public leaderboards with friends-only accountability
                 </h3>
                 <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
                   <p>
-                    With the MVP scope locked, we mapped out user flows and explored low-fidelity wireframes to test layout clarity, screen density, and navigation hierarchy before committing to visual fidelity.
+                    The biggest cut was public leaderboards. Our first plan leaned on competition, but competition can motivate some people and make others feel they’re behind. The initial plan was workout tracking and gamification with ranks and public leaderboards.
+                  </p>
+                  <p>
+                    After our survey and 5 interviews, we saw that users preferred competing with friends over everyone. I proposed refining the MVP around that. Instead of ranking users against a country or the world, I built the social layer around friends: an activity feed, profiles and group rankings, plus shareable routines for friends or clients. Public leaderboards were removed to prevent comparison anxiety.
                   </p>
                 </div>
               </TextReveal>
 
-              {/* Wireframes Carousel */}
-              <div className="flex flex-col gap-3 pt-1">
-                <div className="flex items-center justify-end">
-                  {/* Left & Right Navigation Arrows */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => scrollWireframes('left')}
-                      disabled={!canScrollWireframesLeft}
-                      aria-label="Previous wireframe"
-                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
-                        canScrollWireframesLeft
-                          ? 'hover:scale-105 active:scale-95 shadow-sm'
-                          : 'opacity-30 cursor-not-allowed'
-                      }`}
-                      style={{
-                        background: 'var(--bg-surface)',
-                        borderColor: 'var(--border-card)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollWireframes('right')}
-                      disabled={!canScrollWireframesRight}
-                      aria-label="Next wireframe"
-                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
-                        canScrollWireframesRight
-                          ? 'hover:scale-105 active:scale-95 shadow-sm'
-                          : 'opacity-30 cursor-not-allowed'
-                      }`}
-                      style={{
-                        background: 'var(--bg-surface)',
-                        borderColor: 'var(--border-card)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Horizontal Scrollable Gallery */}
-                <div className="relative group/wireframes">
-                  <div
-                    ref={wireframesScrollRef}
-                    onScroll={checkWireframesScroll}
-                    className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory py-2 px-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-                  >
-                    {wireframesData.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex-shrink-0 w-[54%] sm:w-[34%] md:w-[25%] lg:w-[21%] max-w-[210px] sm:max-w-[230px] snap-start flex flex-col items-center gap-2.5"
-                      >
-                        <div
-                          onClick={() => setFullscreenWireframeIndex(idx)}
-                          className="group relative w-full aspect-[1/2] rounded-2xl overflow-hidden border shadow-sm cursor-zoom-in transition-all duration-300 hover:shadow-md bg-white flex items-center justify-center"
-                          style={{ borderColor: 'var(--border-card)' }}
-                        >
-                          <img
-                            loading="lazy"
-                            decoding="async"
-                            src={item.src}
-                            alt={item.alt}
-                            className="w-full h-full object-contain block transition-transform duration-500 group-hover:scale-[1.02]"
-                          />
-                        </div>
-
-                        <div className="flex flex-col items-center text-center gap-0.5 px-2">
-                          <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--text-primary)]">
-                            {item.title}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Desktop Floating Arrows */}
-                  {canScrollWireframesLeft && (
-                    <button
-                      type="button"
-                      onClick={() => scrollWireframes('left')}
-                      aria-label="Previous wireframe"
-                      className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/20 hidden sm:flex items-center justify-center transition-all duration-200 cursor-pointer shadow-lg hover:scale-105 active:scale-95 z-10"
-                    >
-                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </button>
-                  )}
-                  {canScrollWireframesRight && (
-                    <button
-                      type="button"
-                      onClick={() => scrollWireframes('right')}
-                      aria-label="Next wireframe"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/20 hidden sm:flex items-center justify-center transition-all duration-200 cursor-pointer shadow-lg hover:scale-105 active:scale-95 z-10"
-                    >
-                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </button>
-                  )}
-                </div>
+              {/* Centered Quote across both images */}
+              <div className="w-full flex justify-center pt-2">
+                <p className="text-[16px] sm:text-[17px] font-medium text-[var(--text-primary)] text-center italic">
+                  “My friend is working out. I should probably show up too.”
+                </p>
               </div>
-            </div>
 
-            {/* Decision 03 */}
-            <div id="decision-3" className="flex flex-col gap-4 pt-3">
-              <TextReveal className="flex flex-col gap-1.5">
-                <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
-                  3. Separating planning from doing
-                </h3>
-                <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
-                  <p>
-                    Planning a workout and doing one are different jobs. When planning, users browse, customise and decide. When training, they only need to focus on the session. The fitness apps I looked at put planning and recording in the same place.
-                  </p>
-                  <p>
-                    I separated Workout Plans from Record Workout so each could be designed for one purpose.
-                  </p>
-                </div>
-              </TextReveal>
-
-              {/* 2 Side-by-Side Phone Mockups with divided captions above */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 pt-2 items-start justify-items-center">
-                {/* 1st Mockup: Plan */}
+              {/* 2 Side-by-Side Phone Mockups for Decision 02 */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 pt-2 items-center justify-items-center">
                 <div 
-                  className="w-full flex flex-col items-center gap-3 cursor-zoom-in group"
-                  onClick={() => setLightboxImage({ src: workoutPlanMockup, alt: 'Workout Plans Mode Mockup', caption: 'Decision 2: Workout Plans Mode Mockup' })}
+                  className="w-full flex justify-center cursor-zoom-in group"
+                  onClick={() => setLightboxImage({ src: friendsActivityMockup, alt: 'Friends Activity Feed Mockup', caption: 'Decision 2: Friends Activity Feed' })}
                 >
-                  <p className="text-[16px] sm:text-[17px] font-medium text-[var(--text-primary)] text-center italic">
-                    “Plan when you’re planning”
-                  </p>
                   <img
                     loading="lazy"
                     decoding="async"
-                    src={workoutPlanMockup}
-                    alt="Workout Plans Mode Mockup"
+                    src={friendsActivityMockup}
+                    alt="Friends Activity Feed Mockup"
                     className="w-full max-w-[220px] sm:max-w-[255px] md:max-w-[270px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
-
-                {/* 2nd Mockup: Execute */}
                 <div 
-                  className="w-full flex flex-col items-center gap-3 cursor-zoom-in group"
-                  onClick={() => setLightboxImage({ src: recordWorkoutMockup, alt: 'Record Workout Mode Mockup', caption: 'Decision 2: Record Workout Mode Mockup' })}
+                  className="w-full flex justify-center cursor-zoom-in group"
+                  onClick={() => setLightboxImage({ src: friendsProfileMockup, alt: 'Friends Profile Mockup', caption: 'Decision 2: Friends Profile & Routine Sharing' })}
                 >
-                  <p className="text-[16px] sm:text-[17px] font-medium text-[var(--text-primary)] text-center italic">
-                    “Execute when you’re training”
-                  </p>
                   <img
                     loading="lazy"
                     decoding="async"
-                    src={recordWorkoutMockup}
-                    alt="Record Workout Mode Mockup"
+                    src={friendsProfileMockup}
+                    alt="Friends Profile Mockup"
                     className="w-full max-w-[220px] sm:max-w-[255px] md:max-w-[270px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
@@ -811,20 +633,20 @@ export const RizenCaseStudy: React.FC = () => {
               {/* After & Result narrative */}
               <TextReveal className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl pt-1">
                 <p>
-                  Planning has room to browse and customise, and recording keeps the screen on the session — two focused experiences instead of one crowded one.
+                  The social experience centers on people the user already knows. Public leaderboards left the MVP, and the friends feed and routine sharing became must-haves.
                 </p>
               </TextReveal>
             </div>
 
-            {/* Decision 04 */}
-            <div id="decision-4" className="flex flex-col gap-5 pt-3">
+            {/* Decision 03 */}
+            <div id="decision-3" className="flex flex-col gap-5 pt-3">
               <TextReveal className="flex flex-col gap-1.5">
                 <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
-                  4. Giving each part of gamification a different job
+                  3. Giving each part of gamification a different job
                 </h3>
                 <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
                   <p>
-                    Gamification can make progress feel rewarding or make an app feel like a game, and I wanted the first without the second. Gamification began as ranks and public leaderboards.
+                    Gamification can make progress feel rewarding or make an app feel like a game, and I wanted the first without the second. Gamification began as ranks and public leaderboards. Without public competition, it needed other ways to keep people motivated.
                   </p>
                   <p>
                     I gave each part its own purpose: XP shows progress, ranks show long-term progression, streaks celebrate consistency and achievements mark smaller milestones. I chose familiar rank names because our research was with Indian users who already knew similar progression systems from games.
@@ -939,6 +761,184 @@ export const RizenCaseStudy: React.FC = () => {
                   The system includes XP, rank tiers, streaks and six badges: First Step, Momentum, Unbreakable, Record Breaker, Progress Machine and Consistent Performer. Streaks and early badges are designed to reward returning, which supports the restarting problem.
                 </p>
               </TextReveal>
+            </div>
+
+            {/* Decision 04 */}
+            <div id="decision-4" className="flex flex-col gap-4 pt-3">
+              <TextReveal className="flex flex-col gap-1.5">
+                <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+                  4. Separating planning from doing
+                </h3>
+                <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
+                  <p>
+                    Planning a workout and doing one are different jobs. When planning, users browse, customise and decide. When training, they only need to focus on the session. The fitness apps I looked at put planning and recording in the same place.
+                  </p>
+                  <p>
+                    I separated Workout Plans from Record Workout so each could be designed for one purpose.
+                  </p>
+                </div>
+              </TextReveal>
+
+              {/* 2 Side-by-Side Phone Mockups with divided captions above */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 pt-2 items-start justify-items-center">
+                {/* 1st Mockup: Plan */}
+                <div 
+                  className="w-full flex flex-col items-center gap-3 cursor-zoom-in group"
+                  onClick={() => setLightboxImage({ src: workoutPlanMockup, alt: 'Workout Plans Mode Mockup', caption: 'Decision 4: Workout Plans Mode Mockup' })}
+                >
+                  <p className="text-[16px] sm:text-[17px] font-medium text-[var(--text-primary)] text-center italic">
+                    “Plan when you’re planning”
+                  </p>
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={workoutPlanMockup}
+                    alt="Workout Plans Mode Mockup"
+                    className="w-full max-w-[220px] sm:max-w-[255px] md:max-w-[270px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+
+                {/* 2nd Mockup: Execute */}
+                <div 
+                  className="w-full flex flex-col items-center gap-3 cursor-zoom-in group"
+                  onClick={() => setLightboxImage({ src: recordWorkoutMockup, alt: 'Record Workout Mode Mockup', caption: 'Decision 4: Record Workout Mode Mockup' })}
+                >
+                  <p className="text-[16px] sm:text-[17px] font-medium text-[var(--text-primary)] text-center italic">
+                    “Execute when you’re training”
+                  </p>
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={recordWorkoutMockup}
+                    alt="Record Workout Mode Mockup"
+                    className="w-full max-w-[220px] sm:max-w-[255px] md:max-w-[270px] h-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.14)] transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+              </div>
+
+              {/* After & Result narrative */}
+              <TextReveal className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl pt-1">
+                <p>
+                  Planning has room to browse and customise, and recording keeps the screen on the session — two focused experiences instead of one crowded one.
+                </p>
+              </TextReveal>
+            </div>
+
+            {/* Wireframes: Information Architecture & Core Flows */}
+            <div id="wireframes" className="flex flex-col gap-5 pt-3">
+              <TextReveal className="flex flex-col gap-1.5">
+                <h3 className="text-[20px] sm:text-[24px] md:text-[28px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+                  Wireframes: Translating Scope into Structure
+                </h3>
+                <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl mt-0.5">
+                  <p>
+                    With the MVP scope and these decisions locked, we mapped out user flows and explored low-fidelity wireframes to test layout clarity, screen density, and navigation hierarchy before committing to visual fidelity.
+                  </p>
+                </div>
+              </TextReveal>
+
+              {/* Wireframes Carousel */}
+              <div className="flex flex-col gap-3 pt-1">
+                <div className="flex items-center justify-end">
+                  {/* Left & Right Navigation Arrows */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => scrollWireframes('left')}
+                      disabled={!canScrollWireframesLeft}
+                      aria-label="Previous wireframe"
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                        canScrollWireframesLeft
+                          ? 'hover:scale-105 active:scale-95 shadow-sm'
+                          : 'opacity-30 cursor-not-allowed'
+                      }`}
+                      style={{
+                        background: 'var(--bg-surface)',
+                        borderColor: 'var(--border-card)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollWireframes('right')}
+                      disabled={!canScrollWireframesRight}
+                      aria-label="Next wireframe"
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                        canScrollWireframesRight
+                          ? 'hover:scale-105 active:scale-95 shadow-sm'
+                          : 'opacity-30 cursor-not-allowed'
+                      }`}
+                      style={{
+                        background: 'var(--bg-surface)',
+                        borderColor: 'var(--border-card)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Horizontal Scrollable Gallery */}
+                <div className="relative group/wireframes">
+                  <div
+                    ref={wireframesScrollRef}
+                    onScroll={checkWireframesScroll}
+                    className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory py-2 px-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {wireframesData.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex-shrink-0 w-[54%] sm:w-[34%] md:w-[25%] lg:w-[21%] max-w-[210px] sm:max-w-[230px] snap-start flex flex-col items-center gap-2.5"
+                      >
+                        <div
+                          onClick={() => setFullscreenWireframeIndex(idx)}
+                          className="group relative w-full aspect-[1/2] rounded-2xl overflow-hidden border shadow-sm cursor-zoom-in transition-all duration-300 hover:shadow-md bg-white flex items-center justify-center"
+                          style={{ borderColor: 'var(--border-card)' }}
+                        >
+                          <img
+                            loading="lazy"
+                            decoding="async"
+                            src={item.src}
+                            alt={item.alt}
+                            className="w-full h-full object-contain block transition-transform duration-500 group-hover:scale-[1.02]"
+                          />
+                        </div>
+
+                        <div className="flex flex-col items-center text-center gap-0.5 px-2">
+                          <span className="text-[14px] sm:text-[15px] font-semibold text-[var(--text-primary)]">
+                            {item.title}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Floating Arrows */}
+                  {canScrollWireframesLeft && (
+                    <button
+                      type="button"
+                      onClick={() => scrollWireframes('left')}
+                      aria-label="Previous wireframe"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/20 hidden sm:flex items-center justify-center transition-all duration-200 cursor-pointer shadow-lg hover:scale-105 active:scale-95 z-10"
+                    >
+                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </button>
+                  )}
+                  {canScrollWireframesRight && (
+                    <button
+                      type="button"
+                      onClick={() => scrollWireframes('right')}
+                      aria-label="Next wireframe"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-md border border-white/20 hidden sm:flex items-center justify-center transition-all duration-200 cursor-pointer shadow-lg hover:scale-105 active:scale-95 z-10"
+                    >
+                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Decision 05 */}

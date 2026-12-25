@@ -65,9 +65,9 @@ const SECTIONS: CaseStudySection[] = [
   { id: 'decisions', label: 'Key Decisions' },
   { id: 'decision-1', label: 'Decision 1', nested: true },
   { id: 'decision-2', label: 'Decision 2', nested: true },
-  { id: 'wireframes', label: 'Wireframes', nested: true },
   { id: 'decision-3', label: 'Decision 3', nested: true },
   { id: 'decision-4', label: 'Decision 4', nested: true },
+  { id: 'wireframes', label: 'Wireframes', nested: true },
   { id: 'decision-5', label: 'Decision 5', nested: true },
   { id: 'screens', label: 'Hi-Fi Screens' },
   { id: 'next', label: 'What’s Next' },
@@ -100,13 +100,13 @@ const MEDIA = {
 } satisfies Record<string, MediaItem>;
 
 const SOCIAL_SHOTS: PhoneShot[] = [
-  { src: friendsActivityMockup, width: 316, height: 625, alt: 'Friends activity feed', caption: 'Decision 1: Friends Activity Feed' },
-  { src: friendsProfileMockup, width: 317, height: 625, alt: 'Friend’s profile with routine sharing', caption: 'Decision 1: Friends Profile & Routine Sharing' },
+  { src: friendsActivityMockup, width: 316, height: 625, alt: 'Friends activity feed', caption: 'Decision 2: Friends Activity Feed' },
+  { src: friendsProfileMockup, width: 317, height: 625, alt: 'Friend’s profile with routine sharing', caption: 'Decision 2: Friends Profile & Routine Sharing' },
 ];
 
 const PLAN_SHOTS: PhoneShot[] = [
-  { src: workoutPlanMockup, width: 349, height: 686, alt: 'Workout Plans screen', label: 'Plan when you’re planning', caption: 'Decision 3: Workout Plans Mode' },
-  { src: recordWorkoutMockup, width: 350, height: 675, alt: 'Record Workout screen', label: 'Execute when you’re training', caption: 'Decision 3: Record Workout Mode' },
+  { src: workoutPlanMockup, width: 349, height: 686, alt: 'Workout Plans screen', label: 'Plan when you’re planning', caption: 'Decision 4: Workout Plans Mode' },
+  { src: recordWorkoutMockup, width: 350, height: 675, alt: 'Record Workout screen', label: 'Execute when you’re training', caption: 'Decision 4: Record Workout Mode' },
 ];
 
 const MUST_HAVES = [
@@ -416,36 +416,14 @@ export const RizenCaseStudy: React.FC = () => {
 
       <CsSection id="decisions" title="Key design decisions">
         <div className="flex flex-col gap-16">
-          <Decision n={1} id="decision-1" title="Replacing public leaderboards with friends-only accountability">
-            <Prose>
-              <p>
-                Our first plan leaned on competition, but competition can motivate some people and make others feel
-                they’re behind. The initial plan was workout tracking and gamification with ranks and public
-                leaderboards.
-              </p>
-              <p>
-                After our survey and 5 interviews, we saw that users preferred competing with friends over everyone. I
-                proposed refining the MVP around that. Instead of ranking users against a country or the world, I built
-                the social layer around friends: an activity feed, profiles and group rankings, plus shareable routines
-                for friends or clients. Public leaderboards were removed to prevent comparison anxiety.
-              </p>
-            </Prose>
-            <Quote>My friend is working out. I should probably show up too.</Quote>
-            <PhoneStage items={SOCIAL_SHOTS} onOpen={openSet(SOCIAL_SHOTS)} />
-            <Outcome shipped={false}>
-              The social experience centers on people the user already knows. Public leaderboards left the MVP, and the
-              friends feed and routine sharing became must-haves.
-            </Outcome>
-          </Decision>
-
-          <Decision n={2} id="decision-2" title="Scoping the MVP with Must Have vs Nice to Have">
+          <Decision n={1} id="decision-1" title="Scoping the MVP with Must Have vs Nice to Have">
             <Prose>
               <p>
                 We had a list of good ideas and one month to design them. The ideas on the table included workout
                 tracking, progress, social features, gamification, public leaderboards, AI workout assistance and
                 trainer booking.
               </p>
-              <p>I took the revised scope to the team using a Must Have vs Nice to Have approach. We kept four must-haves, each with a clear scope:</p>
+              <p>I took the scope to the team using a Must Have vs Nice to Have approach. We kept four must-haves, each with a clear scope:</p>
             </Prose>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {MUST_HAVES.map((m) => (
@@ -470,46 +448,33 @@ export const RizenCaseStudy: React.FC = () => {
             </Outcome>
           </Decision>
 
-          <article id="wireframes" className="scroll-mt-32 lg:scroll-mt-20 flex flex-col gap-6 pt-6">
-            <h3 className="font-val-display font-semibold text-[26px] sm:text-[30px] leading-[1.05] text-white">
-              Wireframes: Translating Scope into Structure
-            </h3>
+          <Decision n={2} id="decision-2" title="Replacing public leaderboards with friends-only accountability">
             <Prose>
               <p>
-                With the MVP scope locked, we mapped out user flows and explored low-fidelity wireframes to test layout
-                clarity, screen density, and navigation hierarchy before committing to visual fidelity.
+                The biggest cut was public leaderboards. Our first plan leaned on competition, but competition can motivate some people and make others feel
+                they’re behind. The initial plan was workout tracking and gamification with ranks and public
+                leaderboards.
               </p>
-            </Prose>
-            <Carousel
-              label="Wireframes"
-              items={WIREFRAMES}
-              onOpen={openSet(WIREFRAMES)}
-              light
-              tileClassName="w-[44%] sm:w-[30%] md:w-[23%]"
-            />
-          </article>
-
-          <Decision n={3} id="decision-3" title="Separating planning from doing">
-            <Prose>
               <p>
-                Planning a workout and doing one are different jobs. When planning, users browse, customise and decide.
-                When training, they only need to focus on the session. The fitness apps I looked at put planning and
-                recording in the same place.
+                After our survey and 5 interviews, we saw that users preferred competing with friends over everyone. I
+                proposed refining the MVP around that. Instead of ranking users against a country or the world, I built
+                the social layer around friends: an activity feed, profiles and group rankings, plus shareable routines
+                for friends or clients. Public leaderboards were removed to prevent comparison anxiety.
               </p>
-              <p>I separated Workout Plans from Record Workout so each could be designed for one purpose.</p>
             </Prose>
-            <PhoneStage items={PLAN_SHOTS} onOpen={openSet(PLAN_SHOTS)} />
+            <Quote>My friend is working out. I should probably show up too.</Quote>
+            <PhoneStage items={SOCIAL_SHOTS} onOpen={openSet(SOCIAL_SHOTS)} />
             <Outcome shipped={false}>
-              Planning has room to browse and customise, and recording keeps the screen on the session — two focused
-              experiences instead of one crowded one.
+              The social experience centers on people the user already knows. Public leaderboards left the MVP, and the
+              friends feed and routine sharing became must-haves.
             </Outcome>
           </Decision>
 
-          <Decision n={4} id="decision-4" title="Giving each part of gamification a different job">
+          <Decision n={3} id="decision-3" title="Giving each part of gamification a different job">
             <Prose>
               <p>
                 Gamification can make progress feel rewarding or make an app feel like a game, and I wanted the first
-                without the second. Gamification began as ranks and public leaderboards.
+                without the second. Gamification began as ranks and public leaderboards. Without public competition, it needed other ways to keep people motivated.
               </p>
               <p>
                 I gave each part its own purpose: XP shows progress, ranks show long-term progression, streaks celebrate
@@ -527,6 +492,41 @@ export const RizenCaseStudy: React.FC = () => {
               returning, which supports the restarting problem.
             </Outcome>
           </Decision>
+
+          <Decision n={4} id="decision-4" title="Separating planning from doing">
+            <Prose>
+              <p>
+                Planning a workout and doing one are different jobs. When planning, users browse, customise and decide.
+                When training, they only need to focus on the session. The fitness apps I looked at put planning and
+                recording in the same place.
+              </p>
+              <p>I separated Workout Plans from Record Workout so each could be designed for one purpose.</p>
+            </Prose>
+            <PhoneStage items={PLAN_SHOTS} onOpen={openSet(PLAN_SHOTS)} />
+            <Outcome shipped={false}>
+              Planning has room to browse and customise, and recording keeps the screen on the session — two focused
+              experiences instead of one crowded one.
+            </Outcome>
+          </Decision>
+
+          <article id="wireframes" className="scroll-mt-32 lg:scroll-mt-20 flex flex-col gap-6 pt-6">
+            <h3 className="font-val-display font-semibold text-[26px] sm:text-[30px] leading-[1.05] text-white">
+              Wireframes: Translating Scope into Structure
+            </h3>
+            <Prose>
+              <p>
+                With the MVP scope and these decisions locked, we mapped out user flows and explored low-fidelity wireframes to test layout
+                clarity, screen density, and navigation hierarchy before committing to visual fidelity.
+              </p>
+            </Prose>
+            <Carousel
+              label="Wireframes"
+              items={WIREFRAMES}
+              onOpen={openSet(WIREFRAMES)}
+              light
+              tileClassName="w-[44%] sm:w-[30%] md:w-[23%]"
+            />
+          </article>
 
           <Decision n={5} id="decision-5" title="Moving from blue and purple to neon green">
             <Prose>
