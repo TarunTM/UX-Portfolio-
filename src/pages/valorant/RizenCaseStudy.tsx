@@ -74,7 +74,7 @@ const SECTIONS: CaseStudySection[] = [
 ];
 
 const LOADOUT: LoadoutItem[] = [
-  { label: 'My role', values: ['Product Designer', '(PG Austin UX Project)'] },
+  { label: 'My role', values: ['Product Designer'] },
   { label: 'What I did', values: ['Product Design', 'User Research', 'Prototyping', 'Product Thinking'] },
   { label: 'Team', values: ['Team of 6 UX learners'] },
   { label: 'Timeline', values: ['1 Month'] },
@@ -397,8 +397,7 @@ export const RizenCaseStudy: React.FC = () => {
         <Prose>
           <p>
             Rizen is a fitness companion that helps people stay committed through workout planning, progress tracking
-            and social accountability. I worked on it as part of my PG UX Austin course, starting with the question: how
-            might we help people stay committed to their fitness goals? The challenge was to move beyond workout tracking
+            and social accountability. It started with the question: how might we help people stay committed to their fitness goals? The challenge was to move beyond workout tracking
             and help users return after missing a workout. The problem wasn’t starting. It was restarting.
           </p>
         </Prose>

@@ -300,7 +300,7 @@ export const RizenCaseStudy: React.FC = () => {
                 MY ROLE
               </span>
               <div className="text-[14px] sm:text-[15px] text-[var(--text-secondary)] font-normal leading-[1.6] flex flex-col">
-                <span>Product Designer (PG Austin UX Project)</span>
+                <span>Product Designer</span>
                 {/* <span className="text-xs text-[var(--text-muted)]">(UI/UX Lead)</span> */}
               </div>
             </div>
@@ -417,7 +417,7 @@ export const RizenCaseStudy: React.FC = () => {
 
             <div className="flex flex-col gap-3 text-[16px] leading-[1.75] text-[var(--text-secondary)] font-normal max-w-3xl">
               <p>
-                Rizen is a fitness companion that helps people stay committed through workout planning, progress tracking and social accountability. I worked on it as part of my PG UX Austin course, starting with the question: how might we help people stay committed to their fitness goals? The challenge was to move beyond workout tracking and help users return after missing a workout. The problem wasn’t starting. It was restarting.
+                Rizen is a fitness companion that helps people stay committed through workout planning, progress tracking and social accountability. It started with the question: how might we help people stay committed to their fitness goals? The challenge was to move beyond workout tracking and help users return after missing a workout. The problem wasn’t starting. It was restarting.
               </p>
             </div>
           </TextReveal>
