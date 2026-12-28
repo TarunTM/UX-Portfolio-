@@ -10,6 +10,7 @@ import rizenPoster from '../assets/Rizen Img/rizen mockup video.poster.webp';
 import sanctumVideo from '../assets/Sanctum Img:Video/Sanctum Home mockup.webm';
 import sanctumPoster from '../assets/Sanctum Img:Video/Sanctum Home mockup.poster.webp';
 import sideQuestsThumb from '../assets/valorant/thumb-side-quests.webp';
+import adhdPlannerThumb from '../assets/valorant/thumb-adhd-planner.webp';
 import deAgentSelectImg from '../assets/valorant/build-agent-select.webp';
 import deSwordIntroImg from '../assets/valorant/build-sword-intro.webp';
 import deUxRunnerImg from '../assets/valorant/build-ux-runner.webp';
@@ -281,6 +282,15 @@ export const personas: Record<PersonaId, PersonaData> = {
           'Instagram Reels shared queues, a Flipkart checkout order-review card, and a Nothing OS-style dot-matrix calculator.',
         action: { kind: 'route', to: '/work/side-quests', label: 'Read case study' },
         thumbnail: sideQuestsThumb,
+      },
+      {
+        id: 'adhd-planner',
+        title: 'ADHD Planner',
+        category: 'Self-initiated project',
+        subtitle: 'A paper planner for minds that hold everything at once',
+        description: 'Starts with the mess and helps you find your way out of it.',
+        action: { kind: 'route', to: '/work/adhd-planner', label: 'Read case study' },
+        thumbnail: adhdPlannerThumb,
       },
     ],
     skillGroups: {

@@ -15,6 +15,7 @@ export const valorantCaseStudyLoaders = {
   rizen: () => import('../pages/valorant/RizenCaseStudy'),
   sanctum: () => import('../pages/valorant/SanctumCaseStudy'),
   'side-quests': () => import('../pages/valorant/SideQuestsCaseStudy'),
+  'adhd-planner': () => import('../pages/valorant/PlannerCaseStudy'),
 } as const;
 
 type CaseStudyId = keyof typeof caseStudyLoaders;

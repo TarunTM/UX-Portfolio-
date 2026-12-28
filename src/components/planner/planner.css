@@ -1,0 +1,481 @@
+/* The ADHD Planner case study. Colours and type come from the planner itself. */
+
+html.planner-doc,
+html.planner-doc body {
+  background-color: #A8A29E;
+}
+/* clip, not hidden, so the sticky top bar still sticks (see html.val-doc). */
+html.planner-doc body,
+html.planner-doc #root {
+  overflow-x: clip;
+}
+
+.planner {
+  --ink: #1C1917;
+  --paper: #FFFFFF;
+  --desk: #A8A29E;
+  --bar: 57px;
+  --arrow: 52px;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.planner :is(h1, h2) {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.planner :is(a, button):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+/* The site's bar keeps its own light focus ring on navy. */
+.planner > header :is(a, button):focus-visible {
+  outline-color: #ECE8B1;
+}
+
+/* ── The desk: book, notes, controls ── */
+
+.planner main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--bar));
+}
+.pl-desk {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template: auto minmax(96px, 1fr) auto / minmax(0, 1fr);
+  padding-top: 24px;
+  min-height: calc(100svh - var(--bar));
+}
+.pl-stage {
+  --room: calc(100svh - var(--bar) - 212px);
+  min-width: 0;
+  height: clamp(300px, var(--room), calc((100vw - 56px) * 1.363));
+  margin-inline: 28px;
+  /* A turning page passes over the text around the book, not behind it. */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+}
+.pl-controls {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 80px;
+  padding: 8px 20px max(8px, env(safe-area-inset-bottom));
+  background: var(--desk);
+  /* Note text scrolls away under this bar. */
+  box-shadow: 0 -1px 0 rgba(28, 25, 23, 0.2);
+  text-align: center;
+}
+.pl-position {
+  font-variant-numeric: tabular-nums;
+}
+.pl-next-note {
+  min-height: 40px;
+  padding: 0 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pl-next-note span {
+  font-weight: 400;
+}
+@media (min-width: 700px) {
+  .pl-stage {
+    height: clamp(300px, var(--room), calc((100vw - 96px) * 0.6815));
+    margin-inline: 48px;
+  }
+  .pl-controls {
+    justify-content: center;
+    gap: 28px;
+  }
+  /* On a tall screen the book and its note stay together in the middle. */
+  .planner main {
+    justify-content: center;
+  }
+  .pl-desk {
+    flex: none;
+    /* Holds the longest note, so the book stays put as notes change. */
+    grid-template-rows: auto minmax(212px, auto) auto;
+    min-height: 0;
+  }
+}
+
+.pl-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 12px 10px;
+}
+.pl-links a {
+  display: inline-grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 17px;
+  text-underline-offset: 6px;
+  border-radius: 6px;
+}
+/* Holds the width of the bold label, so marking a link never moves the row. */
+.pl-links a::after {
+  content: attr(data-label) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+.pl-links a:hover {
+  text-decoration: underline;
+}
+.pl-links a[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.pl-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--arrow);
+  height: var(--arrow);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s ease;
+}
+.pl-arrow svg {
+  width: 26px;
+  height: 26px;
+}
+.pl-arrow:active:not([aria-disabled]) {
+  transform: scale(0.94);
+}
+.pl-arrow[aria-disabled] {
+  background: none;
+  box-shadow: inset 0 0 0 2px rgba(28, 25, 23, 0.28);
+  color: rgba(28, 25, 23, 0.38);
+  cursor: default;
+}
+
+/* ── Design notes ── */
+
+.pl-notes {
+  transition: opacity 0.12s ease;
+}
+.pl-notes[data-away] {
+  opacity: 0;
+}
+.pl-note {
+  max-width: 560px;
+  margin-right: 20px;
+  padding: 16px 0 12px;
+  animation: pl-appear 0.3s ease-out both;
+}
+.pl-note h2 {
+  font-size: 18px;
+  line-height: 1.25;
+}
+.pl-note p {
+  text-wrap: pretty;
+}
+.pl-note :is(p, a) {
+  margin-top: 3px;
+}
+.pl-note .pl-credit {
+  margin-top: 8px;
+}
+.pl-note a {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pl-note a:hover {
+  text-decoration-thickness: 2px;
+}
+.pl-note a svg {
+  display: inline;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 3px;
+}
+
+.pl-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-on-cover {
+  stroke: var(--paper);
+}
+.pl-line {
+  stroke-dasharray: 1;
+  animation: pl-draw 0.4s ease-out both;
+}
+.pl-head {
+  animation: pl-appear 0.12s 0.32s ease-out both;
+}
+@keyframes pl-draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes pl-appear {
+  from { opacity: 0; }
+}
+
+/* Room on both sides: one screen, notes in the margins, nothing to scroll. */
+.planner[data-notes='margin'] main {
+  height: calc(100svh - var(--bar));
+}
+.planner[data-notes='margin'] .pl-desk {
+  flex: 1 0 0;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  min-height: 0;
+}
+.planner[data-notes='margin'] .pl-stage {
+  height: auto;
+  /* The least a column of notes needs. */
+  margin-inline: clamp(250px, 18.5vw, 300px);
+}
+/* Short windows need wider notes, so the fullest column still fits. */
+@media (max-height: 690px) {
+  .planner[data-notes='margin'] .pl-stage {
+    margin-inline: 290px;
+  }
+}
+.planner[data-notes='margin'] .pl-controls {
+  position: static;
+  min-height: 0;
+  box-shadow: none;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 14px 0 2px;
+}
+.planner[data-notes='margin'] .pl-note {
+  position: absolute;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── The book ── */
+
+.pb-book {
+  --height: calc(var(--page) * 1.41667);
+  --stack: calc(var(--page) * 0.04);
+  position: relative;
+  width: calc(var(--page) * 2);
+  height: var(--height);
+  perspective: calc(var(--page) * 6);
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pb-book.pb-single {
+  width: var(--page);
+  /* The page edges only show on the right here, so centre the two together. */
+  margin-right: var(--stack);
+  perspective: calc(var(--page) * 8);
+  perspective-origin: 0 50%;
+}
+.pb-pages {
+  position: absolute;
+  inset: 0;
+  perspective: inherit;
+  perspective-origin: inherit;
+}
+
+.pb-leaf {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--page);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  /* Only an open face takes clicks, so a page in the air never blocks an arrow. */
+  pointer-events: none;
+}
+.pb-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+  pointer-events: auto;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pb-face[inert] {
+  pointer-events: none;
+}
+.pb-front {
+  border-radius: 0 4px 4px 0;
+}
+.pb-back {
+  border-radius: 4px 0 0 4px;
+  transform: rotateY(180deg);
+}
+.pb-cover {
+  background: var(--ink);
+}
+/* Inside the hard cover: a white sheet glued on, with the cover showing as a
+   border on the three outer sides. It runs into the spine like a real one. */
+.pb-lined {
+  background: var(--ink);
+}
+.pb-endpaper {
+  /* 5 mm on the real planner, which is 148 mm wide. */
+  --border: calc(var(--page) * 5 / 148);
+  position: absolute;
+  inset: var(--border) 0 var(--border) var(--border);
+  background: var(--paper);
+}
+.pb-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-touch-callout: none;
+}
+
+/* A faint shade where the page dips into the spine. */
+.pb-gutter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(28, 25, 23, 0.2), rgba(28, 25, 23, 0.07) 4%, transparent 13%);
+}
+.pb-back .pb-gutter {
+  background: linear-gradient(to left, rgba(28, 25, 23, 0.2), rgba(28, 25, 23, 0.07) 4%, transparent 13%);
+}
+/* On a cover, the crease beside the spine. */
+.pb-cover .pb-gutter {
+  background: linear-gradient(to right, transparent 2.4%, rgba(255, 255, 255, 0.16) 3%, transparent 4.2%);
+}
+.pb-back.pb-cover .pb-gutter {
+  background: linear-gradient(to left, transparent 2.4%, rgba(255, 255, 255, 0.16) 3%, transparent 4.2%);
+}
+
+/* The shadow that crosses a page as it lifts. */
+.pb-shade {
+  position: absolute;
+  inset: 0 -100% 0 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to right, rgba(28, 25, 23, 0.02), rgba(28, 25, 23, 0.3) 50%, rgba(28, 25, 23, 0.02));
+}
+
+/* The shadow a turning leaf drops on the page beneath it. */
+.pb-cast {
+  position: absolute;
+  top: 0;
+  width: var(--page);
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.pb-cast-right {
+  right: 0;
+  transform-origin: 0 50%;
+  background: linear-gradient(to right, rgba(28, 25, 23, 0.34), rgba(28, 25, 23, 0.16) 60%, transparent);
+}
+.pb-cast-left {
+  left: 0;
+  transform-origin: 100% 50%;
+  background: linear-gradient(to left, rgba(28, 25, 23, 0.34), rgba(28, 25, 23, 0.16) 60%, transparent);
+}
+
+/* The edges of the pages stacked underneath, ending in the black cover. */
+.pb-edge {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  /* Tucked 4px under the page, behind its rounded corners. */
+  width: calc(var(--stack) + 4px);
+  overflow: hidden;
+}
+.pb-edge > div {
+  height: 100%;
+}
+.pb-edge-right {
+  left: calc(100% - 4px);
+  border-radius: 0 4px 4px 0;
+}
+.pb-edge-left {
+  right: calc(100% - 4px);
+  border-radius: 4px 0 0 4px;
+}
+.pb-edge-right > div {
+  border-right: 2px solid var(--ink);
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(to right, #D6D3D1 0 1px, #FAFAF9 1px 3px);
+}
+.pb-edge-left > div {
+  border-left: 2px solid var(--ink);
+  border-radius: 4px 0 0 4px;
+  background: repeating-linear-gradient(to left, #D6D3D1 0 1px, #FAFAF9 1px 3px);
+}
+.pb-single :is(.pb-edge-left, .pb-desk-shadow-left) {
+  display: none;
+}
+
+.pb-desk-shadow {
+  position: absolute;
+  top: 0;
+  width: var(--page);
+  height: 100%;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 5px rgba(28, 25, 23, 0.28),
+    0 22px 44px -10px rgba(28, 25, 23, 0.5);
+}
+.pb-desk-shadow-left { left: 0; }
+.pb-desk-shadow-right { right: 0; }
+
+/* The outer edge of a page: click to turn it. */
+.pb-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  cursor: pointer;
+}
+.pb-hit-right { right: 0; }
+.pb-hit-left { left: 0; }
+.pb-hit-all {
+  left: 0;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
