@@ -5,8 +5,9 @@
  *
  *   TITLE     the name in the top bar
  *   SECTIONS  the row of links under the book
- *   PAGES     the 37 pages in reading order: image, alt text and design notes,
- *             plus the two empty sides at the front of the book
+ *   PAGES     the 37 designed pages in reading order: image, alt text and design
+ *             notes, plus the two empty sides at the front of the book. Pages the
+ *             real planner repeats are shown once, with a `run` for the rest.
  */
 
 export const TITLE = 'ADHD Planner';
@@ -24,23 +25,38 @@ export type SectionId =
   | 'draw'
   | 'back-cover';
 
+/** How many the printed planner holds, for the line under the book. */
+export interface Amount {
+  one: string;
+  many: string;
+  of: number;
+  /** Set when front and back are counted as one: how many images make one. */
+  sidesEach?: number;
+}
+
+const DAYS: Amount = { one: 'Day', many: 'Days', of: 90, sidesEach: 2 };
+const OPEN_PAGES: Amount = { one: 'Open page', many: 'Open pages', of: 60, sidesEach: 2 };
+/** Colour, trace and draw together: the ones drawn so far. The plan is 30. */
+const ACTIVITIES: Amount = { one: 'Activity page', many: 'Activity pages', of: 18 };
+
 export interface PlannerSection {
   /** Also the link hash: /work/adhd-planner#daily-pages. */
   id: SectionId;
   label: string;
+  amount?: Amount;
   /** Left out of the row of links under the book. */
   unlisted?: boolean;
 }
 
 export const SECTIONS: PlannerSection[] = [
   { id: 'cover', label: 'Cover' },
-  { id: 'start', label: 'Start' },
-  { id: 'calendar', label: 'Calendar' },
-  { id: 'daily-pages', label: 'Daily pages' },
-  { id: 'open-pages', label: 'Open pages' },
-  { id: 'colour', label: 'Colour' },
-  { id: 'trace', label: 'Trace' },
-  { id: 'draw', label: 'Draw' },
+  { id: 'start', label: 'Start', amount: { one: 'Opening page', many: 'Opening pages', of: 2 } },
+  { id: 'calendar', label: 'Calendar', amount: { one: 'Month', many: 'Months', of: 12 } },
+  { id: 'daily-pages', label: 'Daily pages', amount: DAYS },
+  { id: 'open-pages', label: 'Open pages', amount: OPEN_PAGES },
+  { id: 'colour', label: 'Colour', amount: ACTIVITIES },
+  { id: 'trace', label: 'Trace', amount: ACTIVITIES },
+  { id: 'draw', label: 'Draw', amount: ACTIVITIES },
   { id: 'back-cover', label: 'Back cover', unlisted: true },
 ];
 
@@ -62,30 +78,20 @@ export interface DesignNote {
   links?: { label: string; href: string }[];
 }
 
-// Notes that appear on more than one page. If both open pages carry the same
-// note, it is shown once.
-const deadlines = (at: [number, number]): DesignNote => ({
-  label: 'Deadlines',
-  text: 'The same box, in the same place, on all 12 pages. You never have to look for it.',
-  at,
-});
-const breathing: DesignNote = {
-  label: 'Breathing',
-  text: 'A short line at the top guides your breathing.',
-  at: [98.2, 6.2],
-};
-const leastThinking = (at: [number, number]): DesignNote => ({
-  label: 'The least thinking of all',
-  text: 'On some days even choosing a colour is too much. Here the line is already drawn, and you only follow it.',
-  at,
-});
-const neverBlank = (at: [number, number]): DesignNote => ({
-  label: 'Never a blank page',
-  text: 'Drawing gives the most freedom, but an empty page can freeze you. So every page starts for you.',
-  at,
-});
-
 /* ── Pages ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Pages the planner repeats many times. Turning past them flips a thick run of
+ * sheets, while a caption counts up to the total.
+ */
+export interface PageRun {
+  count: number;
+  /** Read after the number: "90 days". */
+  unit: string;
+  text: string;
+  /** Sheets of paper in the printed planner, for how thick each side looks. */
+  sheets: number;
+}
 
 export interface PlannerPage {
   /** File name in src/assets/planner, without .webp. Left out for an empty side. */
@@ -95,14 +101,15 @@ export interface PlannerPage {
   section: SectionId;
   alt: string;
   notes?: DesignNote[];
+  /** More of the same open pages follow this one. */
+  run?: PageRun;
 }
 
-const month = (file: string, name: string, side: 'left' | 'right', notes: DesignNote[] = []): PlannerPage => ({
+const month = (file: string, name: string, notes?: DesignNote[]): PlannerPage => ({
   file,
   section: 'calendar',
   alt: `${name} 2027 calendar: one large square for each date, weeks starting on Monday, with a grey Deadlines box and four writing lines at the bottom.`,
-  // The outer margin swaps sides, so the arrow comes in from the outer edge.
-  notes: [...notes, deadlines(side === 'left' ? [1.8, 91] : [98.2, 91])],
+  notes,
 });
 
 export const PAGES: PlannerPage[] = [
@@ -124,7 +131,7 @@ export const PAGES: PlannerPage[] = [
       },
       {
         label: 'Start any day. Skip any day.',
-        text: 'The daily pages have no printed dates, so a missed week never leaves blank pages behind.',
+        text: 'With ADHD, one missed day can feel like failure. The blank page brings guilt, and guilt makes it harder to come back. So the daily pages have no printed dates. Skip a week, open the next page, and nothing shows you were gone.',
         at: [95.4, 86.8],
         from: 'right',
       },
@@ -141,9 +148,9 @@ export const PAGES: PlannerPage[] = [
     alt: 'Name page: “This planner belongs to” above a single line, and “If found, please call” with a line at the bottom. The rest is empty.',
     notes: [
       {
-        label: 'One line, then a push',
-        text: 'The first page asks for almost nothing, just your name. Starting is often the hardest part, so the first step is tiny.',
-        at: [98.4, 45.2],
+        label: 'Designed for the day it’s lost',
+        text: 'Forgetting things is part of ADHD, not carelessness. So I treated losing the planner as something that will happen, not a mistake. One line for a phone number turns a lost planner into a phone call.',
+        at: [98.4, 92.1],
       },
     ],
   },
@@ -157,55 +164,55 @@ export const PAGES: PlannerPage[] = [
     alt: 'Quote page: “Change can only begin when you tear down everything you were before.” Black puzzle pieces break away above it, and outlined pieces fit together below it.',
     notes: [
       {
-        label: 'Old pieces',
-        text: 'The quote sits in the space left by a broken puzzle. Old black pieces fall away at the top.',
+        label: 'Old pieces fall, new ones fit',
+        text: 'A new routine. A missed day. Guilt. Then the fear of trying again. Many people with ADHD know this loop. The puzzle shows a way out: the old pattern breaks at the top, and a new one builds at the bottom.',
         at: [97.6, 28.4],
       },
       {
-        label: 'New pieces',
-        text: 'New pieces build up at the bottom. You read it in the order change happens.',
-        at: [95, 73],
+        label: 'Motivation before method',
+        text: 'A planner that opens with tasks adds pressure before you even begin. So I put encouragement first, and let the puzzle show change as rebuilding, not failing.',
+        at: [92, 53.8],
         credit: 'Quote and puzzle idea inspired by Blue Lock.',
       },
     ],
   },
-  month('04-january', 'January', 'left', [
+  month('04-january', 'January', [
     {
-      label: 'Making far-off dates feel real',
-      text: 'With ADHD, a deadline two or four months away can feel like it will never come, until it is next week. So the book opens with the whole year.',
+      label: 'Designing for time blindness',
+      text: 'Many people with ADHD can’t easily feel how much time is left. So I made time something you can see. The whole year comes first, before a single daily page.',
       at: [1.8, 5.4],
     },
     {
-      label: 'What I dropped',
-      text: 'A version where the Deadlines box moved to fit the empty squares each month. It saved space, but people would have had to search for it.',
-      at: [9, 20],
+      label: 'What can’t be missed',
+      text: 'In a full calendar, a deadline looks like any other note. This box pulls out the few that matter. I tried moving it to fit the empty squares, but you’d have to search for it. So it never moves.',
+      at: [1.8, 91],
     },
   ]),
-  month('05-february', 'February', 'right', [
+  month('05-february', 'February', [
     {
-      label: 'A full page each',
-      text: 'Each month has room to write in every date.',
-      at: [90, 43],
+      label: '“Next month” can be next week',
+      text: 'On 28 January, a deadline on 3 February sounds a month away. It is six days. So each month fills one page and two sit side by side, to show how close they really are.',
+      at: [41, 20],
     },
   ]),
-  month('06-march', 'March', 'left'),
-  month('07-april', 'April', 'right'),
-  month('08-may', 'May', 'left'),
-  month('09-june', 'June', 'right'),
-  month('10-july', 'July', 'left'),
-  month('11-august', 'August', 'right'),
-  month('12-september', 'September', 'left'),
-  month('13-october', 'October', 'right'),
-  month('14-november', 'November', 'left'),
-  month('15-december', 'December', 'right'),
+  month('06-march', 'March'),
+  month('07-april', 'April'),
+  month('08-may', 'May'),
+  month('09-june', 'June'),
+  month('10-july', 'July'),
+  month('11-august', 'August'),
+  month('12-september', 'September'),
+  month('13-october', 'October'),
+  month('14-november', 'November'),
+  month('15-december', 'December'),
   {
     file: '16-brain-dump',
     section: 'daily-pages',
     alt: 'Brain dump page: a page of light grey dots with only the title at the top.',
     notes: [
       {
-        label: 'Brain dump',
-        text: 'For everything: tasks, worries, half ideas. Nothing needs an order.',
+        label: 'Empty your head first',
+        text: 'With ADHD, everything can feel urgent at once, so nothing looks like a priority. Asking for a list straight away is asking too soon. First, get it all out here.',
         at: [1.8, 5.4],
       },
       {
@@ -219,45 +226,41 @@ export const PAGES: PlannerPage[] = [
     file: '17-priorities',
     section: 'daily-pages',
     alt: 'Priorities page: five numbered tasks, each with four tick boxes, an estimated time, five focus circles and an actual time. A grey “One win today” box sits at the bottom.',
+    run: { count: 90, unit: 'days', text: 'One planner covers 90 days.', sheets: 90 },
     notes: [
       // From the left, so the arrows run across the empty brain dump page: you
       // pick from there and move it here.
       {
-        label: 'Priorities',
-        text: 'Pick what matters and move it to the right page. Space for up to five. You don’t have to fill them all.',
+        label: 'Then choose five',
+        text: 'Once it’s all on paper, it’s easier to choose. Up to five things move across, in order.',
         at: [7.3, 13],
         from: 'left',
       },
       {
-        label: 'Small steps',
-        text: 'Four tick boxes turn one big task into small ones.',
+        label: 'Make starting easy',
+        text: '“Work on portfolio” is hard to start. “Open the file” is not. So every priority breaks into four small steps.',
         at: [14.2, 20.3],
         from: 'left',
       },
       {
-        label: 'Est. time',
-        text: 'A guess you make before you begin.',
+        label: 'No date to fall behind',
+        text: 'A dated page shows every day you missed. Here you write the date, so a gap leaves no guilt.',
+        at: [98.2, 6.1],
+      },
+      {
+        label: 'Guess, then check',
+        text: 'Time blindness makes it hard to judge how long a task takes. Write a guess before and the real time after, and you learn the gap over time.',
         at: [97, 13.6],
       },
       {
-        label: 'Focus',
-        text: 'One circle for each focus session. It shows effort, even when the task isn’t finished.',
+        label: 'Unfinished still counts',
+        text: 'Other work comes in. Tasks run long. One circle for each focus session still shows what you did.',
         at: [96.8, 20.3],
       },
       {
-        label: 'Act. time',
-        text: 'You fill this in afterwards. Seeing the two together shows you how long things really take.',
-        at: [97, 24],
-      },
-      {
-        label: 'One win today',
-        text: 'People with ADHD often feel they have done nothing. One written win a day is proof that they did.',
+        label: 'Stop and feel the win',
+        text: 'People with ADHD can finish something big and feel nothing. One written win, that night or next morning, gives them a reason to keep going.',
         at: [98.2, 91],
-      },
-      {
-        label: 'What I dropped',
-        text: 'Boxes around each priority, a reward line and an energy rating. Together they made the page feel like a form.',
-        from: 'left',
       },
     ],
   },
@@ -267,8 +270,8 @@ export const PAGES: PlannerPage[] = [
     alt: 'Open page: light grey dots from edge to edge, with no title.',
     notes: [
       {
-        label: 'Half the book is empty on purpose',
-        text: 'Ideas don’t wait for the right page. The daily brain dump is for today. These pages are for everything else: notes, plans, sketches and ideas you want to keep.',
+        label: 'A brain dump for life, not tasks',
+        text: 'Some days an ADHD mind is too full to focus, and a task list won’t help. The daily brain dump has room for today. These pages have room for everything else, good or bad. Most people call it journaling.',
         at: [12, 32],
       },
     ],
@@ -277,7 +280,13 @@ export const PAGES: PlannerPage[] = [
     file: '19-dotted-right',
     section: 'open-pages',
     alt: 'Open page: light grey dots from edge to edge, with no title.',
+    run: { count: 60, unit: 'open pages', text: 'For anything you want to write or draw.', sheets: 60 },
     notes: [
+      {
+        label: '60 pages I chose not to plan',
+        text: 'A journal entry, a wireframe and a business plan each need a different shape. Any layout I printed would be wasted on someone. So I printed none.',
+        at: [90, 20],
+      },
       {
         label: 'A detail you can’t see',
         text: 'My first dots were a screen effect, and their spacing changed each time I exported the page. I redrew them as a real 5 mm grid so they print the same every time.',
@@ -292,7 +301,7 @@ export const PAGES: PlannerPage[] = [
     notes: [
       {
         label: 'Something for your hands that isn’t a phone',
-        text: 'Anxiety is common with ADHD, and the phone is an easy escape. I wanted a break that lives inside the planner.',
+        text: 'Anxiety is common with ADHD, and social media is an easy escape that’s hard to leave. These pages are a break between tasks, with no screen.',
         at: [5.6, 62],
         links: [{ label: 'CHADD on ADHD and anxiety', href: 'https://chadd.org/?p=71624' }],
       },
@@ -303,11 +312,10 @@ export const PAGES: PlannerPage[] = [
     section: 'colour',
     alt: 'Colouring page under the sea, with six fish, a jellyfish, coral, seaweed and shells. The line at the top reads “Pick one fish. Colour it slowly and drop your shoulders.”',
     notes: [
-      breathing,
       {
-        label: 'Colouring comes first',
-        text: 'Because the picture is already there.',
-        at: [89.5, 26],
+        label: 'Breathing',
+        text: 'A short line at the top guides your breathing.',
+        at: [98.2, 6.2],
       },
     ],
   },
@@ -327,7 +335,6 @@ export const PAGES: PlannerPage[] = [
     file: '23-colour-mandala',
     section: 'colour',
     alt: 'Colouring page of a round mandala made of rings of petals and dots. The line at the top reads “Start in the centre. Take one slow breath per ring.”',
-    notes: [breathing],
   },
   {
     file: '24-colour-balloons',
@@ -336,12 +343,13 @@ export const PAGES: PlannerPage[] = [
     notes: [
       {
         label: 'What the research says',
-        text: 'In studies with adults, art activities lowered anxiety more than the comparison groups did. One student study found that simply sitting and waiting helped just as much, so part of the benefit may be the break itself.',
+        text: 'In studies with adults, colouring, tracing and drawing all lowered anxiety. In one of them, sitting and waiting helped just as much. So part of the benefit may be the break itself.',
         at: [1.8, 50],
         links: [
           { label: 'Review of 14 trials on art and anxiety', href: 'https://hrcak.srce.hr/en/344140' },
+          { label: 'Study of colouring and drawing', href: 'https://doi.org/10.1177/0276237420923290' },
           {
-            label: 'Study comparing colouring and tracing',
+            label: 'Study of colouring, tracing and waiting',
             href: 'https://kb.osu.edu/items/be11f40d-775b-47ae-b113-33055efd14eb',
           },
         ],
@@ -364,25 +372,42 @@ export const PAGES: PlannerPage[] = [
     file: '26-trace-lines',
     section: 'trace',
     alt: 'Tracing page with a large dashed spiral and three dashed wavy and looping lines. The line at the top reads “Follow the line slowly. Make each breath out a long one.”',
-    notes: [leastThinking([1.8, 75.2])],
+    notes: [
+      {
+        label: 'The least thinking of all',
+        text: 'On some days even choosing a colour is too much. Here the line is already drawn, and you only follow it.',
+        at: [1.8, 75.2],
+      },
+    ],
   },
   {
     file: '27-trace-plant',
     section: 'trace',
     alt: 'Tracing page of a leafy plant in a pot, drawn in dashed lines. The line at the top reads “Trace one leaf, then take a slow breath. Wobbly is fine.”',
-    notes: [leastThinking([88.5, 43])],
+    notes: [
+      {
+        label: 'Somewhere else to put your mind',
+        text: 'When life feels like too much, “stop thinking about it” doesn’t work. One line to follow gives your attention somewhere else to be.',
+        at: [88.5, 43],
+      },
+    ],
   },
   {
     file: '28-trace-mountains',
     section: 'trace',
     alt: 'Tracing page of mountains, trees, a moon and rows of waves, drawn in dashed lines. The line at the top reads “Breathe in going up. Breathe out coming down.”',
-    notes: [leastThinking([1.8, 65.5])],
+    notes: [
+      {
+        label: 'The mountain sets the pace',
+        text: 'Breathe in on the way up and out on the way down. The shape of the line guides your breath.',
+        at: [36, 41.5],
+      },
+    ],
   },
   {
     file: '29-trace-cat',
     section: 'trace',
     alt: 'Tracing page of a cat sitting at a window at night, seen from behind, drawn in dashed lines. The line at the top reads “Trace slowly and relax your jaw. It need not be exact.”',
-    notes: [leastThinking([92.6, 40])],
   },
   {
     file: '30-trace-loops',
@@ -400,13 +425,18 @@ export const PAGES: PlannerPage[] = [
     file: '31-trace-butterfly',
     section: 'trace',
     alt: 'Tracing page of a large butterfly above three flowers, drawn in dashed lines. The line at the top reads “Trace one wing. Rest your hand. Then trace the other.”',
-    notes: [leastThinking([97, 27])],
   },
   {
     file: '32-draw-pattern',
     section: 'draw',
     alt: 'Drawing page with five patterns started on the left and left open to continue: arches, leaves, triangles, circles and squares. The line at the top reads “Keep each pattern going. Listen to the sound of your pen.”',
-    notes: [neverBlank([1.8, 23])],
+    notes: [
+      {
+        label: 'One break, three ways',
+        text: 'Colouring, tracing and drawing all do the same job: calm you down and take your mind off work. There are three because everyone is different.',
+        at: [1.8, 23],
+      },
+    ],
   },
   {
     file: '33-draw-circles',
@@ -424,7 +454,6 @@ export const PAGES: PlannerPage[] = [
     file: '35-draw-prompts',
     section: 'draw',
     alt: 'Drawing page with four empty boxes titled “Today as weather”, “A place that feels calm”, “Something you finished” and “Anything at all”. The line at the top reads “Pick one box. Take three slow breaths, then draw.”',
-    notes: [neverBlank([98.2, 33])],
   },
   {
     file: '36-draw-jars',
@@ -436,7 +465,6 @@ export const PAGES: PlannerPage[] = [
     file: '37-draw-dots',
     section: 'draw',
     alt: 'Drawing page of dots scattered at random across the page. The line at the top reads “Join any dots. Pause for a breath whenever you change direction.”',
-    notes: [neverBlank([97.2, 62.5])],
   },
 ];
 
@@ -447,7 +475,7 @@ export const BACK_COVER = {
   notes: [
     {
       label: 'What comes next',
-      text: 'This is a design I have not yet tested with people who have ADHD. The next step is to print it, give it to a few of them for two weeks, and see which pages they stop using.',
+      text: 'One person with ADHD has tried the daily pages for about a week. The full book is still untested. Next, I want to print it and see which pages people use and which they skip. There are also more activity pages to draw.',
       from: 'left',
     },
   ] as DesignNote[],

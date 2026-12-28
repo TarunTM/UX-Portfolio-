@@ -3,6 +3,7 @@ import {
   PAGES,
   SECTIONS,
   type DesignNote,
+  type PageRun,
   type PlannerPage,
   type SectionId,
 } from '../../data/plannerCaseStudy';
@@ -10,8 +11,8 @@ import {
 /*
  * Where the book is open, and how it gets from one place to the next.
  *
- * A "face" is one side of a leaf: the 37 pages and the empty sides between them
- * in order, then the back cover.
+ * A "face" is one side of a leaf: the 37 designed pages and the empty sides
+ * between them in order, then the back cover.
  * A "view" is what the reader sees at rest. In spread mode view 0 is the closed
  * front cover, the last view is the closed back cover, and every view between
  * shows two faces. In single mode (phones) each face is its own view,
@@ -30,10 +31,6 @@ export const pageOnFace = (face: number): PlannerPage | undefined => PAGES[face]
 const SINGLE_FACES = Array.from({ length: FACE_COUNT }, (_, face) => face).filter(
   (face) => !PAGES[face] || PAGES[face].file,
 );
-
-/** How many of the faces up to and including this one are planner pages. */
-const pageNumber = (face: number) => PAGES.slice(0, face + 1).filter((p) => p.file).length;
-const PAGE_COUNT = pageNumber(FACE_COUNT);
 
 export const lastView = (single: boolean) => (single ? SINGLE_FACES.length - 1 : FACE_COUNT / 2);
 
@@ -55,6 +52,22 @@ export const sectionOfView = (view: number, single: boolean) => {
 export const viewOfSection = (id: SectionId, single: boolean) => {
   const page = PAGES.findIndex((p) => p.section === id);
   return viewOfFace(page === -1 ? FACE_COUNT - 1 : page, single);
+};
+
+/** How long flipping through a run takes, until its last sheet has landed. */
+export const RUN_MS = 2200;
+
+/** The run of repeated pages between two neighbouring views, if there is one. */
+export const runBetween = (a: number, b: number, single: boolean): PageRun | undefined => {
+  if (Math.abs(a - b) !== 1) return undefined;
+  return pageOnFace(facesInView(Math.min(a, b), single).at(-1)!)?.run;
+};
+
+/** Sheets turned to reach a view, counting the repeated ones the book skips. */
+export const sheetsBefore = (view: number, single: boolean) => {
+  let sheets = view;
+  for (let v = 0; v < view; v++) sheets += runBetween(v, v + 1, single)?.sheets ?? 0;
+  return sheets;
 };
 
 /** A design note, with the page it points at and the side its arrow comes from. */
@@ -82,12 +95,18 @@ export const sectionFromHash = (hash: string): SectionId | undefined =>
 
 /** Where the reader is, in plain words. */
 export const describeView = (view: number, single: boolean) => {
-  if (view === 0) return `Front cover, page 1 of ${PAGE_COUNT}`;
-  if (view === lastView(single)) return 'Back cover';
-  const [a, b] = facesInView(view, single)
-    .filter((f) => pageOnFace(f)?.file)
-    .map(pageNumber);
-  return b ? `Pages ${a} and ${b} of ${PAGE_COUNT}` : `Page ${a} of ${PAGE_COUNT}`;
+  const { amount } = sectionOfView(view, single);
+  if (!amount) return view === 0 ? 'Front cover' : 'Back cover';
+  const { one, many, of, sidesEach = 1 } = amount;
+  // Where the open pages come among all those counted together.
+  const counted = PAGES.filter((p) => p.file && SECTIONS.find((s) => s.id === p.section)?.amount === amount);
+  const places = facesInView(view, single)
+    .map((f) => counted.indexOf(PAGES[f]))
+    .filter((i) => i >= 0);
+  const [a, b] = new Set(places.map((i) => Math.floor(i / sidesEach) + 1));
+  if (b) return `${many} ${a} and ${b} of ${of}`;
+  const part = sidesEach > 1 && places.length === 1 ? `, side ${(places[0] % sidesEach) + 1} of ${sidesEach}` : '';
+  return `${one} ${a} of ${of}${part}`;
 };
 
 export interface Turn {
@@ -95,6 +114,8 @@ export interface Turn {
   to: number;
   /** More turns are waiting, so this one runs a little faster. */
   quick: boolean;
+  /** Repeated pages to flip through on the way. */
+  run?: PageRun;
 }
 
 export interface BookState {
@@ -106,17 +127,20 @@ export interface BookState {
   destination: number;
   /** Go to the destination in one movement rather than page by page. */
   jump: boolean;
+  /** The run last flipped through, while its caption is up. */
+  caption: PageRun | null;
 }
 
 export type BookAction =
   | { type: 'step'; by: 1 | -1 }
   | { type: 'go'; section: SectionId }
   | { type: 'turned' }
+  | { type: 'captionDone' }
   | { type: 'layout'; single: boolean };
 
 export const openBook = (single: boolean, section: SectionId = 'cover'): BookState => {
   const view = viewOfSection(section, single);
-  return { single, view, turn: null, destination: view, jump: false };
+  return { single, view, turn: null, destination: view, jump: false, caption: null };
 };
 
 /** Starts the next turn if the book is still and not yet where it should be. */
@@ -125,7 +149,10 @@ const startNext = (s: BookState): BookState => {
   const left = s.destination - s.view;
   if (left === 0) return s.jump ? { ...s, jump: false } : s;
   const to = s.jump ? s.destination : s.view + Math.sign(left);
-  return { ...s, jump: false, turn: { from: s.view, to, quick: !s.jump && Math.abs(left) > 1 } };
+  const quick = !s.jump && Math.abs(left) > 1;
+  // Someone hurrying past gets a plain turn.
+  const run = quick ? undefined : runBetween(s.view, to, s.single);
+  return { ...s, jump: false, turn: { from: s.view, to, quick, run }, caption: run ?? null };
 };
 
 export const bookReducer = (s: BookState, action: BookAction): BookState => {
@@ -138,12 +165,14 @@ export const bookReducer = (s: BookState, action: BookAction): BookState => {
       return startNext({ ...s, destination: viewOfSection(action.section, s.single), jump: true });
     case 'turned':
       return s.turn ? startNext({ ...s, view: s.turn.to, turn: null }) : s;
+    case 'captionDone':
+      return s.caption ? { ...s, caption: null } : s;
     case 'layout': {
       if (action.single === s.single) return s;
       // Keep the same page in front of the reader, without an animation.
       const face = facesInView(s.destination, s.single)[0];
       const view = viewOfFace(face, action.single);
-      return { single: action.single, view, turn: null, destination: view, jump: false };
+      return { single: action.single, view, turn: null, destination: view, jump: false, caption: null };
     }
   }
 };

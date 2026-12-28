@@ -176,6 +176,10 @@ function placeNotes(frame: HTMLElement, root: HTMLElement, notes: PlacedNote[], 
     return;
   }
 
+  const below = [...frame.querySelectorAll('.pl-controls > *, .pl-links a')].map((el) =>
+    measure(el.getBoundingClientRect()),
+  );
+
   (['left', 'right'] as const).forEach((side) => {
     const room = side === 'left' ? book.left : origin.width - book.right;
     const width = Math.min(MAX_WIDTH, room - GAP - PAD);
@@ -197,10 +201,14 @@ function placeNotes(frame: HTMLElement, root: HTMLElement, notes: PlacedNote[], 
       // with the middle of the book.
       return { height: note.height, want: k ? undefined : sheets[0].top + (sheets[0].height - note.height) / 2 };
     });
+    // Notes stop above any button or link that is under their column.
+    const floor = below
+      .filter((r) => r.left < left + width + PAD / 2 && r.right > left - PAD / 2)
+      .reduce((lowest, r) => Math.min(lowest, r.top - PAD / 2), origin.height - PAD);
     // A full column on a small screen closes up a little.
-    const spare = origin.height - 2 * PAD - stack.reduce((sum, note) => sum + note.height, 0);
+    const spare = floor - PAD - stack.reduce((sum, note) => sum + note.height, 0);
     const gap = Math.min(NOTE_GAP, Math.max(8, spare / (stack.length - 1 || 1)));
-    const tops = stackNotes(stack, gap, PAD, origin.height - PAD);
+    const tops = stackNotes(stack, gap, PAD, floor);
     column.forEach(({ i }, k) => {
       items[i].style.top = `${tops[k]}px`;
     });

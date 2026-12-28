@@ -1,11 +1,13 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { BACK_COVER } from '../../data/plannerCaseStudy';
 import {
   FACE_COUNT,
+  RUN_MS,
   facesInView,
   lastView,
   leafCount,
   pageOnFace,
+  sheetsBefore,
   shownView,
   type BookState,
 } from './bookState';
@@ -29,6 +31,19 @@ const FADE_MS = 110;
 /** A jump across many pages lifts at most this many leaves, one after another. */
 const MAX_FANNED = 5;
 const FAN_GAP_MS = 80;
+
+/*
+ * A run of repeated pages (90 days, 60 open pages) flips a set of stand-in
+ * sheets in front of the leaf that really turns. There are fewer than in the
+ * real planner, to keep it smooth, and fewer again on phones.
+ */
+const RUN_SHEETS = { spread: 26, single: 16 };
+const RUN_TURN_MS = 520;
+const RUN_SPREAD_MS = RUN_MS - RUN_TURN_MS;
+/** When the reader has already asked for the page after. */
+const RUN_HURRY = 3;
+/** Sheets lift slowly at first, race through the middle, and settle at the end. */
+const runDelay = (share: number) => RUN_SPREAD_MS * (share + (0.6 * Math.sin(2 * Math.PI * share)) / (2 * Math.PI));
 
 const EASE_OUT = [0.3, 0.55, 0.35, 1] as const;
 const EASING = `cubic-bezier(${EASE_OUT.join(', ')})`;
@@ -71,10 +86,12 @@ const slideAt = (view: number, single: boolean) => {
  * to 1. The left grows and the right shrinks as you read.
  */
 const stackAt = (view: number, single: boolean) => {
-  const most = lastView(single) - 1;
-  const share = (n: number) => (n < 0 ? 0 : 0.14 + (0.86 * n) / most);
+  const last = lastView(single);
+  const most = sheetsBefore(last, single) - 1;
+  const turned = sheetsBefore(view, single);
+  const share = (n: number) => 0.14 + (0.86 * n) / most;
   // The first thing to land on the left is the hard cover, with no pages under it.
-  return { left: share(view - 2), right: share(most - view) };
+  return { left: view < 2 ? 0 : share(turned - 2), right: view === last ? 0 : share(most - turned) };
 };
 
 /** The book's shadow on the desk, under each side that has something lying on it. */
@@ -100,8 +117,12 @@ export const FlipBook: React.FC<FlipBookProps> = ({
   const { single, view, turn } = book;
   const rootRef = useRef<HTMLDivElement>(null);
   const leaves = leafCount(single);
-  const zOnRight = (leaf: number) => 2 * (leaves - leaf);
-  const zOnLeft = (leaf: number) => 2 * (leaf + 1);
+  // Steps of 50 leave room between two leaves for the sheets of a run.
+  const zOnRight = (leaf: number) => 50 * (leaves - leaf);
+  const zOnLeft = (leaf: number) => 50 * (leaf + 1);
+  const sheetCount = turn?.run && !reducedMotion ? RUN_SHEETS[single ? 'single' : 'spread'] : 0;
+  const runLeaf = turn ? Math.min(turn.from, turn.to) : 0;
+  const running = useRef<Animation[]>([]);
 
   // With reduced motion, the new pages fade in.
   useLayoutEffect(() => {
@@ -115,13 +136,13 @@ export const FlipBook: React.FC<FlipBookProps> = ({
     const root = rootRef.current;
     if (!turn || !root) return;
 
-    const running: Animation[] = [];
+    running.current = [];
     const run = (el: Element | null | undefined, frames: Keyframe[], options: KeyframeAnimationOptions) => {
       const animation = el?.animate(frames, { fill: 'both', ...options });
-      if (animation) running.push(animation);
+      if (animation) running.current.push(animation);
       return animation;
     };
-    const stop = () => running.forEach((a) => a.cancel());
+    const stop = () => running.current.forEach((a) => a.cancel());
 
     if (reducedMotion) {
       const fade = run(root.querySelector('.pb-pages'), [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS });
@@ -131,9 +152,23 @@ export const FlipBook: React.FC<FlipBookProps> = ({
 
     const { from, to, quick } = turn;
     const forward = to > from;
-    const duration = quick ? QUICK_TURN_MS : TURN_MS;
-    const order = turningLeaves(from, to);
-    const lastDelay = (order.length - 1) * FAN_GAP_MS;
+    const duration = sheetCount ? RUN_TURN_MS : quick ? QUICK_TURN_MS : TURN_MS;
+    // What turns, in order. The sheets of a run lie on top of the real leaf on
+    // the right, and under it on the left.
+    const order = turningLeaves(from, to).map((leaf) => ({
+      selector: `[data-leaf="${leaf}"]`,
+      z: [zOnRight(leaf), zOnLeft(leaf)],
+    }));
+    if (sheetCount) {
+      const sheets = Array.from({ length: sheetCount }, (_, i) => ({
+        selector: `[data-sheet="${i}"]`,
+        z: [zOnRight(runLeaf) + sheetCount - i, zOnLeft(runLeaf - 1) + 2 + i],
+      }));
+      if (forward) order.unshift(...sheets);
+      else order.push(...sheets.reverse());
+    }
+    const delayOf = (i: number) => (sheetCount ? runDelay(i / (order.length - 1)) : i * FAN_GAP_MS);
+    const lastDelay = delayOf(order.length - 1);
     const total = duration + lastDelay;
     /** Three moments of a turn, written as if the leaf goes from right to left. */
     const frames = (right: Keyframe, upright: Keyframe, left: Keyframe): Keyframe[] => [
@@ -142,13 +177,12 @@ export const FlipBook: React.FC<FlipBookProps> = ({
       { ...(forward ? left : right), offset: 1 },
     ];
 
-    order.forEach((leaf, i) => {
-      const el = root.querySelector(`[data-leaf="${leaf}"]`);
-      const timing = { duration, delay: i * FAN_GAP_MS };
+    order.forEach(({ selector, z }, i) => {
+      const el = root.querySelector(selector);
+      const timing = { duration, delay: delayOf(i) };
       const angles = [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }];
       run(el, forward ? angles : angles.reverse(), { ...timing, easing: EASING });
 
-      const z = [zOnRight(leaf), zOnLeft(leaf)];
       if (!forward) z.reverse();
       run(
         el,
@@ -243,9 +277,14 @@ export const FlipBook: React.FC<FlipBookProps> = ({
     );
     if (slide) slide.onfinish = onTurned;
     return stop;
-    // zOnRight and zOnLeft only depend on `single`.
+    // The rest is worked out from these.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, single, reducedMotion, onTurned]);
+
+  const hurry = !!sheetCount && book.destination !== turn?.to;
+  useEffect(() => {
+    if (hurry) running.current.forEach((a) => a.updatePlaybackRate(RUN_HURRY));
+  }, [hurry]);
 
   /* Which leaves to draw: the open ones, a few either side so their images are
      ready, and any that are turning. */
@@ -309,6 +348,17 @@ export const FlipBook: React.FC<FlipBookProps> = ({
             </div>
           );
         })}
+        {Array.from({ length: sheetCount }, (_, i) => {
+          const faces = facesInView(runLeaf, single);
+          // One at a time, the two repeated pages take turns.
+          const front = single ? faces[0] - (i % 2) : faces[1];
+          return (
+            <div key={`sheet-${i}`} data-sheet={i} className="pb-leaf pb-sheet" aria-hidden="true">
+              <SheetFace side="front" src={imageOnFace(front)} />
+              <SheetFace side="back" src={single ? undefined : imageOnFace(faces[0])} />
+            </div>
+          );
+        })}
         {turn && high < leaves && <div className="pb-cast pb-cast-right" style={{ zIndex: zOnRight(high) + 1 }} />}
         {turn && !single && low > 0 && (
           <div className="pb-cast pb-cast-left" style={{ zIndex: zOnLeft(low - 1) + 1 }} />
@@ -321,6 +371,14 @@ export const FlipBook: React.FC<FlipBookProps> = ({
 function edgeShift(side: 'left' | 'right', share: number) {
   return `translateX(calc(var(--stack) * ${((side === 'left' ? 1 : -1) * (1 - share)).toFixed(4)}))`;
 }
+
+/** One side of a stand-in sheet: only the picture, as it is gone in a moment. */
+const SheetFace: React.FC<{ side: 'front' | 'back'; src?: string }> = ({ side, src }) => (
+  <div className={`pb-face pb-${side}`} inert>
+    {src && <img src={src} alt="" width={420} height={595} draggable={false} decoding="sync" />}
+    <div className="pb-gutter" />
+  </div>
+);
 
 interface FaceProps {
   face: number;

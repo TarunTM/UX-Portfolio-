@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { CaseStudyTopBar } from '../../components/valorant/case-study/CaseStudyKit';
 import Annotations, { type NotesMode } from '../../components/planner/Annotations';
 import FlipBook from '../../components/planner/FlipBook';
+import RunCaption from '../../components/planner/RunCaption';
 import {
   FACE_COUNT,
   bookReducer,
@@ -110,6 +111,7 @@ export const PlannerCaseStudy: React.FC = () => {
 
   const step = useCallback((by: 1 | -1) => dispatch({ type: 'step', by }), []);
   const turned = useCallback(() => dispatch({ type: 'turned' }), []);
+  const captionDone = useCallback(() => dispatch({ type: 'captionDone' }), []);
 
   /** Opens the book at a section, waiting briefly if its pages are still loading. */
   const goTo = useCallback(
@@ -206,11 +208,14 @@ export const PlannerCaseStudy: React.FC = () => {
             {pageWidth > 0 && (
               <FlipBook {...{ book, pageWidth, reducedMotion }} onTurned={turned} onStep={step} />
             )}
+            {book.caption && <RunCaption run={book.caption} {...{ reducedMotion }} onDone={captionDone} />}
           </div>
 
           {/* Spoken once the book comes to rest. */}
           <p className="sr-only" role="status">
-            {book.turn ? '' : `${section.label}. ${describeView(view, single)}.`}
+            {book.turn
+              ? ''
+              : `${book.caption ? `${book.caption.count} ${book.caption.unit}. ${book.caption.text} ` : ''}${section.label}. ${describeView(view, single)}.`}
           </p>
           {pageWidth > 0 && (
             <Annotations
