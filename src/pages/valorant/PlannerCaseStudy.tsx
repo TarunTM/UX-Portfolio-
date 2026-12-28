@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CaseStudyTopBar } from '../../components/valorant/case-study/CaseStudyKit';
 import Annotations, { type NotesMode } from '../../components/planner/Annotations';
 import FlipBook from '../../components/planner/FlipBook';
@@ -21,6 +22,7 @@ import {
 import { RUN_IMAGES, imageOnFace, isFaceReady, warmFace, warmImage } from '../../components/planner/pageImages';
 import { TITLE, type SectionId } from '../../data/plannerCaseStudy';
 import { personas } from '../../data/portfolioData';
+import { valAudio } from '../../lib/valorantAudio';
 import '../../components/planner/planner.css';
 
 /*
@@ -188,15 +190,13 @@ export const PlannerCaseStudy: React.FC = () => {
   /* ── Design notes ── */
 
   // The notes belong to the pages at rest; they step aside while a page turns.
-  const notes = useMemo(() => {
-    const inView = notesInView(book.view, single);
-    return book.view === lastView(single) ? inView.map((n) => ({ ...n, links: [nextCaseStudy()] })) : inView;
-  }, [book.view, single]);
+  const notes = useMemo(() => notesInView(book.view, single), [book.view, single]);
   // Where one note shows at a time, each new view starts again at its first.
   const [picked, setPicked] = useState({ view: book.view, note: 0 });
   const current = picked.view === book.view && picked.note < notes.length ? picked.note : 0;
 
   const noun = single ? 'page' : 'pages';
+  const atEnd = !book.turn && book.view === lastView(single);
 
   return (
     <div className="planner" data-notes={mode}>
@@ -212,6 +212,8 @@ export const PlannerCaseStudy: React.FC = () => {
               <FlipBook {...{ book, pageWidth, reducedMotion }} onTurned={turned} onStep={step} />
             )}
             {book.caption && <RunCaption run={book.caption} {...{ reducedMotion }} onDone={captionDone} />}
+            {/* Without margins it goes on the black back cover, clear of the arrows. */}
+            {atEnd && mode === 'below' && pageWidth > 0 && <NextProject pageWidth={pageWidth} />}
           </div>
 
           {/* Spoken once the book comes to rest. */}
@@ -256,17 +258,33 @@ export const PlannerCaseStudy: React.FC = () => {
               onClick={() => step(1)}
             />
           </div>
+          {atEnd && mode === 'margin' && <NextProject />}
         </section>
       </main>
     </div>
   );
 };
 
-/** Closes the last note, so the end of the book leads somewhere. */
-const nextCaseStudy = () => {
+/** At the back cover, the way on to the next case study. */
+const NextProject: React.FC<{ pageWidth?: number }> = ({ pageWidth }) => {
   const { projects } = personas['product-designer'];
   const next = projects[(projects.findIndex((p) => p.id === 'adhd-planner') + 1) % projects.length];
-  return { label: `Next case study: ${next.title}`, href: next.action.kind === 'route' ? next.action.to : '/' };
+  return (
+    <Link
+      to={next.action.kind === 'route' ? next.action.to : '/'}
+      className="pl-next-project"
+      style={pageWidth ? ({ '--page': `${pageWidth}px` } as React.CSSProperties) : undefined}
+      onClick={() => {
+        valAudio.playSelect();
+        window.scrollTo(0, 0);
+      }}
+    >
+      <span>
+        Next case study <strong>{next.title}</strong>
+      </span>
+      <ArrowUpRight aria-hidden="true" />
+    </Link>
+  );
 };
 
 const ArrowButton: React.FC<{ side: 'prev' | 'next'; label: string; off: boolean; onClick: () => void }> = ({

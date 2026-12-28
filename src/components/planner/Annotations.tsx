@@ -1,5 +1,4 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { FACE_COUNT, type PlacedNote } from './bookState';
 import { arrowHead, laneLine, marginLine, stackNotes, type Direction, type Point } from './annotationLayout';
@@ -99,16 +98,13 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, current, 
   );
 };
 
-const NoteLink: React.FC<{ label: string; href: string }> = ({ label, href }) =>
-  href.startsWith('/') ? (
-    <Link to={href}>{label}</Link>
-  ) : (
-    <a href={href} target="_blank" rel="noreferrer">
-      {label}
-      <ArrowUpRight aria-hidden="true" />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  );
+const NoteLink: React.FC<{ label: string; href: string }> = ({ label, href }) => (
+  <a href={href} target="_blank" rel="noreferrer">
+    {label}
+    <ArrowUpRight aria-hidden="true" />
+    <span className="sr-only"> (opens in a new tab)</span>
+  </a>
+);
 
 function placeNotes(frame: HTMLElement, root: HTMLElement, notes: PlacedNote[], mode: NotesMode, page: number) {
   const origin = frame.getBoundingClientRect();

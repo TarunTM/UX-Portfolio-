@@ -281,6 +281,58 @@ html.planner-doc #root {
   cursor: default;
 }
 
+/* ── On to the next case study, at the back cover ── */
+
+.pl-next-project {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 256px;
+  padding: 14px 16px 15px 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  line-height: 1.3;
+  animation: pl-appear 0.3s ease-out both;
+}
+.pl-next-project strong {
+  display: block;
+  margin-top: 2px;
+  font: 700 19px/1.2 'Outfit', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.pl-next-project svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.15s ease;
+}
+.pl-next-project:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.pl-next-project:hover svg {
+  transform: translate(2px, -2px);
+}
+/* On the cover itself: white on black, inside its bottom right corner. */
+.pl-stage .pl-next-project {
+  --inset: 16px;
+  right: calc(50% - var(--page) / 2 + var(--inset));
+  bottom: calc(50% - var(--page) * 1.41667 / 2 + var(--inset));
+  max-width: calc(var(--page) - 2 * var(--inset));
+  background: var(--paper);
+  color: var(--ink);
+}
+.planner .pl-stage .pl-next-project:focus-visible {
+  outline-color: var(--paper);
+}
+
 /* ── Design notes ── */
 
 .pl-notes {

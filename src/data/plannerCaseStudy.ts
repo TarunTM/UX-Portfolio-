@@ -485,7 +485,7 @@ export const BACK_COVER = {
   notes: [
     {
       label: 'What comes next',
-      text: 'One person with ADHD has tried the daily pages for about a week. The full book is still untested. Next, I want to print it and see which pages people use and which they skip. There are also more activity pages to draw.',
+      text: 'Someone close to me with ADHD has tried the daily pages for about a week. The full book is still untested. Next, I want to print it and see which pages people use and which they skip. There are also more activity pages to draw.',
       from: 'left',
     },
   ] as DesignNote[],
