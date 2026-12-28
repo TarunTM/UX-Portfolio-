@@ -62,7 +62,7 @@ export const marginLine = (from: Point, edge: number, bend: number, to: Point, d
 
 /** From a note under the book: out to the desk beside the page, up, and in. */
 export const laneLine = (from: Point, lane: number, to: Point, dir: Direction) => {
-  const r = Math.min(12, Math.abs(from.x - lane), Math.abs(to.x - lane), Math.abs(from.y - to.y) / 2);
+  const r = Math.min(8, Math.abs(from.x - lane), Math.abs(to.x - lane), Math.abs(from.y - to.y) / 2);
   const inner = n(lane + dir * r);
   return (
     `M${n(from.x)} ${n(from.y)}H${inner}Q${n(lane)} ${n(from.y)} ${n(lane)} ${n(from.y - r)}` +

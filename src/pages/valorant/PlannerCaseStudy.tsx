@@ -191,9 +191,12 @@ export const PlannerCaseStudy: React.FC = () => {
 
   // The notes belong to the pages at rest; they step aside while a page turns.
   const notes = useMemo(() => notesInView(book.view, single), [book.view, single]);
-  // Where one note shows at a time, each new view starts again at its first.
-  const [picked, setPicked] = useState({ view: book.view, note: 0 });
-  const current = picked.view === book.view && picked.note < notes.length ? picked.note : 0;
+
+  // Someone reading the notes further down comes back up to see the page turn.
+  const turning = book.turn !== null;
+  useEffect(() => {
+    if (turning && window.scrollY > 0) window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+  }, [turning, reducedMotion]);
 
   const noun = single ? 'page' : 'pages';
   const atEnd = !book.turn && book.view === lastView(single);
@@ -225,7 +228,7 @@ export const PlannerCaseStudy: React.FC = () => {
           {pageWidth > 0 && (
             <Annotations
               key={mode}
-              {...{ notes, mode, current, pageWidth }}
+              {...{ notes, mode, pageWidth }}
               away={book.turn !== null}
               frameRef={mainRef}
             />
@@ -241,15 +244,6 @@ export const PlannerCaseStudy: React.FC = () => {
             <SectionWheel current={section.id} onGo={goTo} />
             <div className="pl-place">
               <p className="pl-position">{describeView(view, single)}</p>
-              {mode === 'below' && notes.length > 1 && (
-                <button
-                  type="button"
-                  className="pl-next-note"
-                  onClick={() => setPicked({ view: book.view, note: (current + 1) % notes.length })}
-                >
-                  Next note <span>({`${current + 1} of ${notes.length}`})</span>
-                </button>
-              )}
             </div>
             <ArrowButton
               side="next"

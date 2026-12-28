@@ -6,9 +6,10 @@ import { arrowHead, laneLine, marginLine, stackNotes, type Direction, type Point
 /*
  * The design notes around the book, each with an arrow to the spot it explains.
  *
- * With room beside the book ("margin") every note of the spread is on screen,
- * level with its spot where possible. Without it ("below") one note at a time
- * sits under the book and its arrow runs up beside the page.
+ * With room beside the book ("margin") the notes sit there, level with their
+ * spots where possible. Without it ("below") they are listed under the book: in
+ * two columns under an open spread, in one under a single page. Their arrows run
+ * up the outer sides of the book, each in a lane of its own.
  *
  * Positions depend on where the pages really are, so they are measured and
  * written straight to the elements before the browser paints.
@@ -23,16 +24,18 @@ const PAD = 20;
 const MAX_WIDTH = 300;
 const NOTE_GAP = 22;
 const MAX_BEND = 150;
-/** The shortest level stretch before an arrow's tip, under the book. */
-const MIN_TIP = 24;
+/** Arrow lanes beside the book: the nearest, the space between two, the furthest out. */
+const FIRST_LANE = 9;
+const LANE_GAP = 9;
+const LAST_LANE = 6;
+/** Half the space between the two columns under the book. */
+const HALF_GUTTER = 18;
 /** The stacked page edges stick out this share of a page. */
 const STACK = 0.04;
 
 interface AnnotationsProps {
   notes: PlacedNote[];
   mode: NotesMode;
-  /** The note on show in "below" mode. */
-  current: number;
   /** A page is turning, so the notes step aside. */
   away: boolean;
   pageWidth: number;
@@ -40,15 +43,14 @@ interface AnnotationsProps {
   frameRef: React.RefObject<HTMLElement | null>;
 }
 
-export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, current, away, pageWidth, frameRef }) => {
+export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, away, pageWidth, frameRef }) => {
   const rootRef = useRef<HTMLDivElement>(null);
-  const shown = mode === 'margin' ? notes : notes.slice(current, current + 1);
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
     const root = rootRef.current;
     if (!frame || !root || away) return;
-    const place = () => placeNotes(frame, root, shown, mode, pageWidth);
+    const place = () => placeNotes(frame, root, notes, mode, pageWidth);
     place();
     const observer = new ResizeObserver(place);
     observer.observe(frame);
@@ -60,7 +62,7 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, current, 
     };
   });
 
-  const marks = shown.map(
+  const marks = notes.map(
     (note, i) =>
       note.at && (
         <g key={`${note.face} ${note.label}`} data-mark={i}>
@@ -82,8 +84,8 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, current, 
           {marks}
         </g>
       </svg>
-      <ul aria-label="Design notes" aria-live={mode === 'below' ? 'polite' : undefined}>
-        {shown.map((note) => (
+      <ul aria-label="Design notes">
+        {notes.map((note) => (
           <li key={`${note.face} ${note.label}`} className="pl-note" data-side={note.side}>
             <h2>
               <span>{note.label}</span>
@@ -148,26 +150,60 @@ function placeNotes(frame: HTMLElement, root: HTMLElement, notes: PlacedNote[], 
   };
   const draw = (i: number, line: string, tip: Point, dir: Direction) =>
     root.querySelectorAll(`[data-mark="${i}"]`).forEach((mark) => {
-      mark.children[0].setAttribute('d', line);
-      mark.children[1].setAttribute('d', arrowHead(tip, dir));
+      mark.querySelector('.pl-line')!.setAttribute('d', line);
+      mark.querySelector('.pl-head')!.setAttribute('d', arrowHead(tip, dir));
     });
 
   if (mode === 'below') {
-    notes.forEach((note, i) => {
-      const dir = note.side === 'left' ? 1 : -1;
-      const target = targetOf(note);
-      // Close to the page, but far enough out to leave the tip some line.
-      const near = target ? target.x - dir * MIN_TIP : book.left;
-      const lane =
-        note.side === 'left'
-          ? Math.max(8, Math.min(book.left - 6, near))
-          : Math.min(origin.width - 8, Math.max(book.right + 10, near));
-      // Level with the page, leaving the arrow its lane.
-      items[i].style.marginLeft = `${note.side === 'left' ? lane + 20 : Math.max(PAD, book.left)}px`;
-      if (!target) return;
-      const label = labelOf(i);
-      const start = { x: note.side === 'left' ? label.left - 7 : label.right + 8, y: label.middle };
-      draw(i, laneLine(start, lane, target, dir), target, dir);
+    const list = root.querySelector('ul')!;
+    const single = !!frame.querySelector('.pb-single');
+    const stage = measure(frame.querySelector('.pl-stage')!.getBoundingClientRect());
+    const spine = (stage.left + stage.right) / 2;
+    // A closed book with one note keeps it in the middle, under the cover.
+    const alone = sheets.length === 1 && notes.length === 1;
+    const columns = {
+      left: { left: spine - page, right: alone ? spine + page : spine - HALF_GUTTER },
+      right: { left: alone ? spine - page : spine + HALF_GUTTER, right: spine + page },
+    };
+    const order = { left: [] as number[], right: [] as number[] };
+    notes.forEach((note, i) => order[note.side].push(i));
+
+    if (single) {
+      list.style.height = '';
+      items.forEach((item) => {
+        item.style.cssText = `margin-left:${sheets[0].left}px;margin-right:${origin.width - sheets[0].right}px`;
+      });
+    } else {
+      const top = measure(list.getBoundingClientRect()).top;
+      const bottoms = (['left', 'right'] as const).map((side) => {
+        const { left, right } = columns[side];
+        order[side].sort((a, b) => (notes[a].at?.[1] ?? 100) - (notes[b].at?.[1] ?? 100));
+        return order[side].reduce((y, i) => {
+          items[i].style.cssText = `position:absolute;left:${left}px;width:${right - left}px;top:${top + y}px`;
+          return y + items[i].offsetHeight;
+        }, 0);
+      });
+      list.style.height = `${Math.max(...bottoms)}px`;
+    }
+
+    (['left', 'right'] as const).forEach((side) => {
+      const dir = side === 'left' ? 1 : -1;
+      const pointing = order[side].filter((i) => notes[i].at);
+      // Lanes clear both the book and the notes. The first note takes the one
+      // furthest out, so the arrows never cross where they reach the page.
+      const inner =
+        side === 'left'
+          ? Math.min(book.left, single ? Infinity : columns.left.left) - FIRST_LANE
+          : Math.max(book.right, single ? 0 : columns.right.right) + FIRST_LANE;
+      const room = side === 'left' ? inner - LAST_LANE : origin.width - LAST_LANE - inner;
+      const gap = Math.min(LANE_GAP, Math.max(0, room) / (pointing.length - 1 || 1));
+      pointing.forEach((i, k) => {
+        const lane = inner - dir * gap * (pointing.length - 1 - k);
+        const target = targetOf(notes[i])!;
+        const label = labelOf(i);
+        const start = { x: side === 'left' ? label.left - 7 : label.right + 8, y: label.middle };
+        draw(i, laneLine(start, lane, target, dir), target, dir);
+      });
     });
     return;
   }
