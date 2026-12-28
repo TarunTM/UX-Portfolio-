@@ -110,7 +110,7 @@ export const ValorantLanding: React.FC = () => {
       signalAppReady();
     };
     const cap = window.setTimeout(ready, 5000);
-    Promise.all([loadImage(HELIPAD), loadImage(characterArt(personas['product-designer']))]).then(ready);
+    Promise.all([loadImage(HELIPAD), loadImage(characterArt(personas['product-designer']), { avif: true })]).then(ready);
     return () => window.clearTimeout(cap);
   }, []);
   const [activeAbility, setActiveAbility] = useState<AbilityKey>('ABOUT');

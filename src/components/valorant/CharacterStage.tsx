@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { personas, type PersonaData } from '../../data/portfolioData';
 import { useIntroRevealed } from '../../lib/swordIntro';
-import { ART_SIZES, HELIPAD, characterArt, loadImage } from '../../lib/stageImages';
+import { ART_SIZES, HELIPAD, avifSet, characterArt, loadImage } from '../../lib/stageImages';
 
 interface CharacterStageProps {
   activePersona: PersonaData;
@@ -27,16 +27,19 @@ const StageCharacter: React.FC<{ persona: PersonaData; className: string; sizes:
       transition={{ duration: reduceMotion ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
       className="absolute inset-0 flex items-end justify-center"
     >
-      <img
-        {...characterArt(persona)}
-        sizes={sizes}
-        width={character.width}
-        height={character.height}
-        alt=""
-        decoding="async"
-        draggable={false}
-        className={className}
-      />
+      <picture className="contents">
+        <source type="image/avif" srcSet={avifSet(characterArt(persona))} sizes={sizes} />
+        <img
+          {...characterArt(persona)}
+          sizes={sizes}
+          width={character.width}
+          height={character.height}
+          alt=""
+          decoding="async"
+          draggable={false}
+          className={className}
+        />
+      </picture>
     </motion.div>
   );
 };
@@ -55,7 +58,7 @@ export const CharacterStage: React.FC<CharacterStageProps> = ({ activePersona })
     const preload = () => {
       if (cancelled) return;
       Object.values(personas).forEach((p) => {
-        if (p.id !== firstPersonaId.current) void loadImage(characterArt(p));
+        if (p.id !== firstPersonaId.current) void loadImage(characterArt(p), { avif: true });
         const thumb = new Image();
         thumb.src = p.thumbnail;
       });

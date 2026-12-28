@@ -1,13 +1,15 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
-import ValorantLanding from './pages/ValorantLanding';
 import CaseStudy from './pages/CaseStudy';
 import AntigravityBadge from './components/AntigravityBadge';
-import { signalAppReady } from './lib/swordIntro';
+import { PageReady } from './components/PageReady';
 import { valorantCaseStudyLoaders } from './lib/caseStudyLoaders';
 
-// The classic portfolio is no longer the home page; load it only when visited.
+// Each page loads only when visited. index.html starts fetching the one the
+// address points to alongside this code (see pagePreloads in vite.config.ts).
+const loadHome = () => import('./pages/ValorantLanding');
+const ValorantLanding = lazy(loadHome);
 const Landing = lazy(() => import('./pages/Landing'));
 
 const RouteBadge: React.FC = () => {
@@ -21,21 +23,31 @@ const RouteBadge: React.FC = () => {
 };
 
 function App() {
-  // Lets the sword-pull intro know the page has rendered and can be revealed.
-  // The agent select sends this itself, once its images have loaded.
+  // Someone who came in on a case study can go back to the agent select without a wait.
   useEffect(() => {
-    if (window.location.pathname !== '/') signalAppReady();
+    if (window.location.pathname === '/') return;
+    const load = () => window.setTimeout(() => void loadHome().catch(() => {}), 1500);
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
   }, []);
 
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<ValorantLanding />} />
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={<div className="min-h-screen bg-[#0B131C]" aria-busy="true" />}>
+              <ValorantLanding />
+            </Suspense>
+          }
+        />
         <Route
           path="/classic"
           element={
             <Suspense fallback={null}>
               <Landing />
+              <PageReady />
             </Suspense>
           }
         />

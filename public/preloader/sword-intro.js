@@ -43,6 +43,7 @@
   function start(replaying) {
     // ── Tunables ────────────────────────────────────────────────────────────
     const MIN_PULLS = 2; // swords pulled before the site may appear (~2s)
+    const SLOW_WAIT = 1500; // after this long, one sword is enough (ms since the page was opened)
     const MAX_WAIT = 20000; // never hold the site back longer than this (ms)
     const T = {
       firstArrive: 240,
@@ -102,6 +103,9 @@
 
     // ── Is the site ready? ─────────────────────────────────────────────────
     let tRun = t0; // reset when the show actually starts (tab visible)
+    // When the visitor began waiting: as the page was opened, not when this
+    // script arrived, so a slow connection doesn't add its delay to the show.
+    let tOpened = replaying ? t0 : 0;
     let appReady = !!window.__appReady;
     let appReadyAt = appReady ? t0 : 0;
     let winLoaded = doc.readyState === 'complete';
@@ -503,12 +507,12 @@
     const exitNow = () => siteReady() && (skipRequested || (counting && !playing()));
     // Someone tapping is playing: let them keep pulling swords.
     const playing = () => now() - lastMash < PLAY_GRACE;
-    // Done after MIN_PULLS swords (or one, once the intro has already run its
-    // ~2s on a slow connection), unless the visitor is still tapping away.
+    // Done after MIN_PULLS swords (or one, for a visitor on a slow connection who
+    // has already waited SLOW_WAIT), unless they are still tapping away.
     const timeUp = () => now() - tRun >= PLAY_LIMIT;
     const canFinish = () =>
       siteReady() &&
-      (skipRequested || timeUp() || (!playing() && (pulls >= minPulls || (pulls >= 1 && now() - tRun > 2000))));
+      (skipRequested || timeUp() || (!playing() && (pulls >= minPulls || (pulls >= 1 && now() - tOpened > SLOW_WAIT))));
 
     function pickFirst() {
       const cx = (region.x0 + region.x1) / 2;
@@ -643,6 +647,7 @@
           };
           doc.addEventListener('visibilitychange', onVisible);
         });
+        tOpened = now();
       }
 
       const start = now();

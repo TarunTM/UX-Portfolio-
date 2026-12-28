@@ -46,9 +46,12 @@ class ValorantAudioEngine {
       events.forEach((e) => window.removeEventListener(e, unlock, true));
     };
     events.forEach((e) => window.addEventListener(e, unlock, true));
-    // The six files are small (about 70 KB in all); fetch them once the page is idle.
+    // The six files are small (about 70 KB in all); fetch them once the page
+    // has loaded and is idle.
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
-    idle(() => void this.loadSamples());
+    const load = () => idle(() => void this.loadSamples());
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
   }
 
   /** Fetches and decodes every sample once. Decoding uses an offline context,

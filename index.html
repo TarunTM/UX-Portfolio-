@@ -11,7 +11,7 @@
       if (location.pathname === '/') {
         [
           ['/stage/helipad.webp', '/stage/helipad-sm.webp 960w, /stage/helipad.webp 1672w', '100vw'],
-          ['/agents/product-designer.webp', '/agents/product-designer-sm.webp 494w, /agents/product-designer.webp 876w', '(min-width: 1024px) 83vh, (min-width: 640px) 90vw, 124vw'],
+          ['/agents/product-designer.avif', '/agents/product-designer-sm.avif 494w, /agents/product-designer.avif 876w', '(min-width: 1024px) 83vh, (min-width: 640px) 90vw, 124vw', 'image/avif'],
         ].forEach(function (img) {
           var l = document.createElement('link');
           l.rel = 'preload';
@@ -19,6 +19,7 @@
           l.href = img[0];
           l.setAttribute('imagesrcset', img[1]);
           l.setAttribute('imagesizes', img[2]);
+          if (img[3]) l.type = img[3];
           l.setAttribute('fetchpriority', 'high');
           document.head.appendChild(l);
         });
@@ -209,7 +210,11 @@
          Hyperlegible Next (ADHD Planner case study) + existing fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Caveat:wght@400;600;700&family=Barlow:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Teko:wght@500;600;700&family=Outfit:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet" />
+    <!-- Fetched early but applied when it arrives, so a slow font server never
+         holds back the first paint. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Caveat:wght@400;600;700&family=Barlow:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Teko:wght@500;600;700&family=Outfit:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Caveat:wght@400;600;700&family=Barlow:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Teko:wght@500;600;700&family=Outfit:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Caveat:wght@400;600;700&family=Barlow:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@300;400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Teko:wght@500;600;700&family=Outfit:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" /></noscript>
     <script>
       (function() {
         var saved = localStorage.getItem('theme');
@@ -230,6 +235,9 @@
     </script>
   </head>
   <body>
+    <!-- Down here it runs once the stylesheets are in, so asking for the page's
+         code never slows down the first paint. -->
+    <!-- page-preloads (filled in by vite.config.ts at build time) -->
     <!-- Global background noise texture: a pre-rendered tile of the old SVG
          feTurbulence filter (public/noise.webp), so no full-screen filter has
          to be drawn on the CPU. -->

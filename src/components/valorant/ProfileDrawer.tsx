@@ -10,6 +10,7 @@ import {
   type PersonaId,
 } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
+import { avifSet, characterArt } from '../../lib/stageImages';
 import { companyDuration, formatMonth, formatSpan, monthsBetween } from '../../lib/experience';
 import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
@@ -49,6 +50,7 @@ const ProfileHero: React.FC<{ persona: PersonaData }> = ({ persona }) => {
   const reduceMotion = useReducedMotion();
   const [first, ...rest] = persona.roleLabel.split(' ');
 
+  const art = characterArt(persona);
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.section
@@ -88,19 +90,22 @@ const ProfileHero: React.FC<{ persona: PersonaData }> = ({ persona }) => {
           />
 
           <div className="absolute inset-0 max-w-6xl mx-auto px-4 sm:px-8 flex justify-center lg:justify-end">
-            <motion.img
-              src={persona.character.src}
-              srcSet={`${persona.character.srcSmall} ${persona.character.smallWidth}w, ${persona.character.src} ${persona.character.width}w`}
-              sizes="(min-width: 1024px) 520px, 360px"
-              width={persona.character.width}
-              height={persona.character.height}
-              alt=""
-              draggable={false}
-              initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mt-6 sm:mt-8 h-[165%] lg:h-[150%] w-auto max-w-none lg:mr-[2%] drop-shadow-[0_18px_30px_rgba(0,0,0,0.5)]"
-            />
+            <picture className="contents">
+              <source type="image/avif" srcSet={avifSet(art)} sizes="(min-width: 1024px) 520px, 360px" />
+              <motion.img
+                src={art.src}
+                srcSet={art.srcSet}
+                sizes="(min-width: 1024px) 520px, 360px"
+                width={persona.character.width}
+                height={persona.character.height}
+                alt=""
+                draggable={false}
+                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="relative mt-6 sm:mt-8 h-[165%] lg:h-[150%] w-auto max-w-none lg:mr-[2%] drop-shadow-[0_18px_30px_rgba(0,0,0,0.5)]"
+              />
+            </picture>
           </div>
 
           {/* Melts the stage into the page. */}
