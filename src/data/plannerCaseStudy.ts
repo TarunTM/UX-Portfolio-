@@ -4,10 +4,10 @@
  * need touching for a copy change.
  *
  *   TITLE     the name in the top bar
- *   SECTIONS  the row of links under the book
- *   PAGES     the 37 designed pages in reading order: image, alt text and design
- *             notes, plus the two empty sides at the front of the book. Pages the
- *             real planner repeats are shown once, with a `run` for the rest.
+ *   SECTIONS  the names on the wheel under the book
+ *   PAGES     the pages the book opens at, in reading order: image, alt text and
+ *             design notes, plus the two empty sides at the front. More of the
+ *             same (months, days, dotted pages) flip past in a `run`.
  */
 
 export const TITLE = 'ADHD Planner';
@@ -44,8 +44,6 @@ export interface PlannerSection {
   id: SectionId;
   label: string;
   amount?: Amount;
-  /** Left out of the row of links under the book. */
-  unlisted?: boolean;
 }
 
 export const SECTIONS: PlannerSection[] = [
@@ -57,7 +55,7 @@ export const SECTIONS: PlannerSection[] = [
   { id: 'colour', label: 'Colour', amount: ACTIVITIES },
   { id: 'trace', label: 'Trace', amount: ACTIVITIES },
   { id: 'draw', label: 'Draw', amount: ACTIVITIES },
-  { id: 'back-cover', label: 'Back cover', unlisted: true },
+  { id: 'back-cover', label: 'End' },
 ];
 
 /* ── Design notes ───────────────────────────────────────────────────────── */
@@ -81,8 +79,8 @@ export interface DesignNote {
 /* ── Pages ──────────────────────────────────────────────────────────────── */
 
 /**
- * Pages the planner repeats many times. Turning past them flips a thick run of
- * sheets, while a caption counts up to the total.
+ * More pages like the open ones. Turning past them flips a run of sheets, while
+ * a caption counts up to the total.
  */
 export interface PageRun {
   count: number;
@@ -91,6 +89,8 @@ export interface PageRun {
   text: string;
   /** Sheets of paper in the printed planner, for how thick each side looks. */
   sheets: number;
+  /** The pages that flip past, if they differ from the open ones: an even number of files. */
+  pages?: string[];
 }
 
 export interface PlannerPage {
@@ -105,7 +105,7 @@ export interface PlannerPage {
   run?: PageRun;
 }
 
-const month = (file: string, name: string, notes?: DesignNote[]): PlannerPage => ({
+const month = (file: string, name: string, notes: DesignNote[]): PlannerPage => ({
   file,
   section: 'calendar',
   alt: `${name} 2027 calendar: one large square for each date, weeks starting on Monday, with a grey Deadlines box and four writing lines at the bottom.`,
@@ -188,23 +188,33 @@ export const PAGES: PlannerPage[] = [
       at: [1.8, 91],
     },
   ]),
-  month('05-february', 'February', [
-    {
-      label: '“Next month” can be next week',
-      text: 'On 28 January, a deadline on 3 February sounds a month away. It is six days. So each month fills one page and two sit side by side, to show how close they really are.',
-      at: [41, 20],
+  {
+    ...month('05-february', 'February', [
+      {
+        label: '“Next month” can be next week',
+        text: 'On 28 January, a deadline on 3 February sounds a month away. It is six days. So each month fills one page and two sit side by side, to show how close they really are.',
+        at: [41, 20],
+      },
+    ]),
+    run: {
+      count: 12,
+      unit: 'months',
+      text: 'The whole year, month by month.',
+      sheets: 5,
+      pages: [
+        '06-march',
+        '07-april',
+        '08-may',
+        '09-june',
+        '10-july',
+        '11-august',
+        '12-september',
+        '13-october',
+        '14-november',
+        '15-december',
+      ],
     },
-  ]),
-  month('06-march', 'March'),
-  month('07-april', 'April'),
-  month('08-may', 'May'),
-  month('09-june', 'June'),
-  month('10-july', 'July'),
-  month('11-august', 'August'),
-  month('12-september', 'September'),
-  month('13-october', 'October'),
-  month('14-november', 'November'),
-  month('15-december', 'December'),
+  },
   {
     file: '16-brain-dump',
     section: 'daily-pages',

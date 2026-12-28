@@ -11,8 +11,8 @@ import {
 /*
  * Where the book is open, and how it gets from one place to the next.
  *
- * A "face" is one side of a leaf: the 37 designed pages and the empty sides
- * between them in order, then the back cover.
+ * A "face" is one side of a leaf: the pages and the empty sides between
+ * them in order, then the back cover.
  * A "view" is what the reader sees at rest. In spread mode view 0 is the closed
  * front cover, the last view is the closed back cover, and every view between
  * shows two faces. In single mode (phones) each face is its own view,
@@ -55,7 +55,7 @@ export const viewOfSection = (id: SectionId, single: boolean) => {
 };
 
 /** How long flipping through a run takes, until its last sheet has landed. */
-export const RUN_MS = 2200;
+export const runMs = (run: PageRun) => (run.pages ? 1700 : 2200);
 
 /** The run of repeated pages between two neighbouring views, if there is one. */
 export const runBetween = (a: number, b: number, single: boolean): PageRun | undefined => {

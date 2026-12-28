@@ -4,6 +4,7 @@ import { CaseStudyTopBar } from '../../components/valorant/case-study/CaseStudyK
 import Annotations, { type NotesMode } from '../../components/planner/Annotations';
 import FlipBook from '../../components/planner/FlipBook';
 import RunCaption from '../../components/planner/RunCaption';
+import SectionWheel from '../../components/planner/SectionWheel';
 import {
   FACE_COUNT,
   bookReducer,
@@ -17,8 +18,8 @@ import {
   shownView,
   viewOfSection,
 } from '../../components/planner/bookState';
-import { isFaceReady, warmFace } from '../../components/planner/pageImages';
-import { SECTIONS, TITLE, type SectionId } from '../../data/plannerCaseStudy';
+import { RUN_IMAGES, imageOnFace, isFaceReady, warmFace, warmImage } from '../../components/planner/pageImages';
+import { TITLE, type SectionId } from '../../data/plannerCaseStudy';
 import { personas } from '../../data/portfolioData';
 import '../../components/planner/planner.css';
 
@@ -73,15 +74,17 @@ const usePageWidth = (single: boolean) => {
 const useLoadRemainingPages = (startFace: number) => {
   useEffect(() => {
     let stopped = false;
-    const queue = Array.from({ length: FACE_COUNT }, (_, f) => f).sort(
+    const faces = Array.from({ length: FACE_COUNT }, (_, f) => f).sort(
       (a, b) => Math.abs(a - startFace) - Math.abs(b - startFace),
     );
+    const first = faces.splice(0, 6);
+    const queue = [...RUN_IMAGES, ...faces.map(imageOnFace)];
     const loadNext = async () => {
-      while (!stopped && queue.length) await warmFace(queue.shift()!, 'low');
+      while (!stopped && queue.length) await warmImage(queue.shift(), 'low');
     };
     // The book itself asks for the open pages and their neighbours. Hold the
     // others back until those are in.
-    void Promise.all(queue.splice(0, 6).map((f, i) => warmFace(f, i < 2 ? 'high' : 'low'))).then(() => {
+    void Promise.all(first.map((f, i) => warmFace(f, i < 2 ? 'high' : 'low'))).then(() => {
       const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
       idle(() => {
         void loadNext();
@@ -233,7 +236,8 @@ export const PlannerCaseStudy: React.FC = () => {
               off={book.destination === 0}
               onClick={() => step(-1)}
             />
-            <div>
+            <SectionWheel current={section.id} onGo={goTo} />
+            <div className="pl-place">
               <p className="pl-position">{describeView(view, single)}</p>
               {mode === 'below' && notes.length > 1 && (
                 <button
@@ -253,24 +257,6 @@ export const PlannerCaseStudy: React.FC = () => {
             />
           </div>
         </section>
-
-        <nav className="pl-links" aria-label="Sections of the book">
-          {SECTIONS.filter((s) => !s.unlisted).map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              data-label={s.label}
-              aria-current={s.id === section.id ? 'true' : undefined}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                goTo(s.id);
-              }}
-            >
-              {s.label}
-            </a>
-          ))}
-        </nav>
       </main>
     </div>
   );

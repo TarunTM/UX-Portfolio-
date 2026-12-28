@@ -2,7 +2,7 @@
 
 html.planner-doc,
 html.planner-doc body {
-  background-color: #A8A29E;
+  background-color: #CBD3DB;
 }
 /* clip, not hidden, so the sticky top bar still sticks (see html.val-doc). */
 html.planner-doc body,
@@ -13,7 +13,7 @@ html.planner-doc #root {
 .planner {
   --ink: #1C1917;
   --paper: #FFFFFF;
-  --desk: #A8A29E;
+  --desk: #CBD3DB;
   --bar: 57px;
   --arrow: 52px;
   background: var(--desk);
@@ -52,7 +52,7 @@ html.planner-doc #root {
   min-height: calc(100svh - var(--bar));
 }
 .pl-stage {
-  --room: calc(100svh - var(--bar) - 212px);
+  --room: calc(100svh - var(--bar) - 254px);
   min-width: 0;
   height: clamp(300px, var(--room), calc((100vw - 56px) * 1.363));
   margin-inline: 28px;
@@ -63,25 +63,49 @@ html.planner-doc #root {
   place-items: center;
   touch-action: pan-y;
 }
+/* The wheel over the arrows, in fixed places: nothing here moves or changes size
+   with the words between them. */
 .pl-controls {
   position: sticky;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 80px;
-  padding: 8px 20px max(8px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template: 62px 60px / var(--arrow) minmax(0, 1fr) var(--arrow);
+  padding: 4px 20px max(4px, env(safe-area-inset-bottom));
   background: var(--desk);
   /* Note text scrolls away under this bar. */
-  box-shadow: 0 -1px 0 rgba(28, 25, 23, 0.2);
+  box-shadow: 0 -1px 0 rgba(28, 25, 23, 0.16);
   text-align: center;
+}
+.pl-wheel {
+  grid-area: 1 / 1 / 3 / 4;
+  margin-inline: -20px;
+}
+.pl-place {
+  grid-area: 2 / 2;
+  z-index: 1;
+  /* Up beside the ends of the arc, over the wheel. */
+  margin-top: 10px;
+  pointer-events: none;
+}
+.pl-place button {
+  pointer-events: auto;
+}
+.pl-controls .pl-arrow {
+  grid-row: 2;
+  align-self: end;
+  z-index: 1;
+}
+.pl-arrow-prev {
+  grid-column: 1;
+}
+.pl-arrow-next {
+  grid-column: 3;
 }
 .pl-position {
   font-variant-numeric: tabular-nums;
 }
 .pl-next-note {
-  min-height: 40px;
+  min-height: 32px;
   padding: 0 12px;
   font-weight: 700;
   text-decoration: underline;
@@ -95,12 +119,23 @@ html.planner-doc #root {
 }
 @media (min-width: 700px) {
   .pl-stage {
+    /* Leaves room for a three-line note above the wheel. */
+    --room: calc(100svh - var(--bar) - 290px);
     height: clamp(300px, var(--room), calc((100vw - 96px) * 0.6815));
     margin-inline: 48px;
   }
   .pl-controls {
+    grid-template-columns: var(--arrow) minmax(0, 480px) var(--arrow);
     justify-content: center;
-    gap: 28px;
+    column-gap: 8px;
+  }
+  .pl-wheel {
+    grid-column: 2;
+    margin-inline: 0;
+  }
+  .pl-controls .pl-arrow {
+    grid-row: 1 / 3;
+    align-self: center;
   }
   /* On a tall screen the book and its note stay together in the middle. */
   .planner main {
@@ -114,37 +149,110 @@ html.planner-doc #root {
   }
 }
 
-.pl-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 0 12px 10px;
+/* ── The wheel of sections ── */
+
+.pl-wheel {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
 }
-.pl-links a {
-  display: inline-grid;
-  align-content: center;
-  justify-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  font-size: 17px;
-  text-underline-offset: 6px;
-  border-radius: 6px;
+.pl-wheel[data-dragging] {
+  cursor: grabbing;
 }
-/* Holds the width of the bold label, so marking a link never moves the row. */
-.pl-links a::after {
-  content: attr(data-label) / '';
+.pl-dial {
+  position: absolute;
+  inset: 0;
+  /* clip, not hidden: tabbing to a name past the edge must not scroll the dial. */
+  overflow: clip;
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+/* A point at the centre of the wheel, far below; the rim is 560px above it. */
+.pl-ring {
+  position: absolute;
+  left: 50%;
+  top: 570px;
+  width: 0;
   height: 0;
-  overflow: hidden;
-  visibility: hidden;
+  transition: transform 0.7s cubic-bezier(0.3, 0.55, 0.35, 1);
+}
+.pl-wheel[data-dragging] .pl-ring {
+  transition: none;
+}
+.pl-ring svg {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  fill: none;
+  stroke: rgba(28, 25, 23, 0.55);
+  stroke-width: 1.5;
+}
+.pl-ring .pl-tick-major {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.pl-ring a {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 44px;
+  margin: -22px 0 0 -54px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.pl-ring a span {
+  transition: filter 0.45s ease, opacity 0.45s ease, scale 0.45s ease;
+}
+.pl-ring a[aria-current] {
   font-weight: 700;
 }
-.pl-links a:hover {
-  text-decoration: underline;
+.pl-ring a[data-away='0'] span {
+  scale: 1.18;
 }
-.pl-links a[aria-current] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
+.pl-ring a[data-away='1'] span {
+  filter: blur(0.8px);
+  opacity: 0.9;
+}
+.pl-ring a[data-away='2'] span {
+  filter: blur(1.7px);
+  opacity: 0.8;
+}
+.pl-ring a[data-away='3'] span {
+  filter: blur(3.5px);
+  opacity: 0.5;
+}
+/* Clear to read whenever someone is choosing. */
+.pl-wheel:is([data-dragging], :has(:focus-visible)) a span {
+  filter: none;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .pl-wheel:hover a span {
+    filter: none;
+    opacity: 1;
+  }
+  .pl-ring a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
+@media (prefers-contrast: more), (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .pl-ring a[data-away] span {
+    filter: none;
+    opacity: 1;
+  }
+}
+.pl-pointer {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16px;
+  height: 11px;
+  translate: -50% 0;
+  fill: var(--ink);
 }
 
 .pl-arrow {
@@ -270,11 +378,9 @@ html.planner-doc #root {
 }
 .planner[data-notes='margin'] .pl-controls {
   position: static;
-  min-height: 0;
+  grid-template-rows: 62px 44px;
   box-shadow: none;
-  width: fit-content;
-  margin-inline: auto;
-  padding: 14px 0 2px;
+  padding: 12px 0 4px;
 }
 .planner[data-notes='margin'] .pl-note {
   position: absolute;
@@ -434,12 +540,12 @@ html.planner-doc #root {
 .pb-edge-right > div {
   border-right: 2px solid var(--ink);
   border-radius: 0 4px 4px 0;
-  background: repeating-linear-gradient(to right, #D6D3D1 0 1px, #FAFAF9 1px 3px);
+  background: repeating-linear-gradient(to right, #C9CED4 0 1px, #FAFBFC 1px 3px);
 }
 .pb-edge-left > div {
   border-left: 2px solid var(--ink);
   border-radius: 4px 0 0 4px;
-  background: repeating-linear-gradient(to left, #D6D3D1 0 1px, #FAFAF9 1px 3px);
+  background: repeating-linear-gradient(to left, #C9CED4 0 1px, #FAFBFC 1px 3px);
 }
 .pb-single :is(.pb-edge-left, .pb-desk-shadow-left) {
   display: none;
@@ -452,8 +558,9 @@ html.planner-doc #root {
   height: 100%;
   border-radius: 4px;
   box-shadow:
-    0 2px 5px rgba(28, 25, 23, 0.28),
-    0 22px 44px -10px rgba(28, 25, 23, 0.5);
+    0 0 0 1px rgba(24, 34, 46, 0.14),
+    0 2px 5px rgba(24, 34, 46, 0.26),
+    0 22px 44px -10px rgba(24, 34, 46, 0.5);
 }
 .pb-desk-shadow-left { left: 0; }
 .pb-desk-shadow-right { right: 0; }
@@ -466,6 +573,10 @@ html.planner-doc #root {
   inset: 0;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.16);
+}
+/* Lies just over the leaf's own page, for as long as the run lasts. */
+.pb-front + .pb-front {
+  transform: translateZ(0.1px);
 }
 .pl-run {
   position: absolute;

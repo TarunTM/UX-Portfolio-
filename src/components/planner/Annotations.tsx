@@ -176,7 +176,7 @@ function placeNotes(frame: HTMLElement, root: HTMLElement, notes: PlacedNote[], 
     return;
   }
 
-  const below = [...frame.querySelectorAll('.pl-controls > *, .pl-links a')].map((el) =>
+  const below = [...frame.querySelectorAll('.pl-controls > *')].map((el) =>
     measure(el.getBoundingClientRect()),
   );
 
