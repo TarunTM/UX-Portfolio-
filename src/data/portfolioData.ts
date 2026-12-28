@@ -265,6 +265,15 @@ export const personas: Record<PersonaId, PersonaData> = {
         thumbnailVideo: rizenVideo,
       },
       {
+        id: 'adhd-planner',
+        title: 'ADHD Planner',
+        category: 'Self-initiated project',
+        subtitle: 'A paper planner for minds that hold everything at once',
+        description: 'Starts with the mess and helps you find your way out of it.',
+        action: { kind: 'route', to: '/work/adhd-planner', label: 'Read case study' },
+        thumbnail: adhdPlannerThumb,
+      },
+      {
         id: 'sanctum',
         title: 'Sanctum House of Wellness',
         subtitle: 'Brand website for lead generation',
@@ -282,15 +291,6 @@ export const personas: Record<PersonaId, PersonaData> = {
           'Instagram Reels shared queues, a Flipkart checkout order-review card, and a Nothing OS-style dot-matrix calculator.',
         action: { kind: 'route', to: '/work/side-quests', label: 'Read case study' },
         thumbnail: sideQuestsThumb,
-      },
-      {
-        id: 'adhd-planner',
-        title: 'ADHD Planner',
-        category: 'Self-initiated project',
-        subtitle: 'A paper planner for minds that hold everything at once',
-        description: 'Starts with the mess and helps you find your way out of it.',
-        action: { kind: 'route', to: '/work/adhd-planner', label: 'Read case study' },
-        thumbnail: adhdPlannerThumb,
       },
     ],
     skillGroups: {
