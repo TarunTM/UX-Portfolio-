@@ -50,6 +50,8 @@ export interface FeaturedProject {
   title: string;
   /** What kind of work it is; shown small above the title in the full profile. */
   category?: string;
+  /** Puts a "New" tag on its thumbnail. */
+  isNew?: boolean;
   /** The line under the title: what it is, or the result worth reading first. */
   subtitle: string;
   description: string;
@@ -267,6 +269,7 @@ export const personas: Record<PersonaId, PersonaData> = {
       {
         id: 'adhd-planner',
         title: 'ADHD Planner',
+        isNew: true,
         category: 'Self-initiated project',
         subtitle: 'A paper planner for minds that hold everything at once',
         description: 'Starts with the mess and helps you find your way out of it.',

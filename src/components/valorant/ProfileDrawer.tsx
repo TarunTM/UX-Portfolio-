@@ -15,6 +15,7 @@ import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 import { SkillGroups } from './SkillGroups';
 import { Credentials } from './Credentials';
+import NewTag from './NewTag';
 import ProjectThumb from './ProjectThumb';
 
 interface ProfileDrawerProps {
@@ -273,6 +274,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                   >
                     <div className="relative h-44 overflow-hidden bg-[#080E14] border-b border-white/15">
                       <ProjectThumb project={proj} />
+                      {proj.isNew && <NewTag large />}
                     </div>
 
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">

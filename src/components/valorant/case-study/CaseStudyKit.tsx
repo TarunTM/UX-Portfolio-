@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Mail, Maximize2 } from 'lucide-react';
 import { hireMailto, portfolioConfig, type FeaturedProject } from '../../../data/portfolioData';
 import { valAudio } from '../../../lib/valorantAudio';
+import NewTag from '../NewTag';
 import ProjectThumb from '../ProjectThumb';
 import LazyVideo from '../../LazyVideo';
 
@@ -782,6 +783,7 @@ export const CaseStudyEnd: React.FC<CaseStudyFooterProps> = ({ next, roleLabel }
       >
         <span className="relative w-[132px] sm:w-[188px] aspect-video shrink-0 overflow-hidden border border-white/15 bg-[#0B131C]">
           <ProjectThumb project={next} />
+          {next.isNew && <NewTag />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-val-label text-sm text-slate-400">Next case study</span>

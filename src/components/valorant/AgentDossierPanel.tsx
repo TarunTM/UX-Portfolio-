@@ -23,6 +23,7 @@ import { ProjectActionLabel, ProjectActionShell } from './ProjectActionShell';
 import { LinkedInIcon } from './BrandIcons';
 import { SkillGroups } from './SkillGroups';
 import { Credentials } from './Credentials';
+import NewTag from './NewTag';
 import ProjectThumb from './ProjectThumb';
 
 interface AgentDossierPanelProps {
@@ -227,8 +228,9 @@ export const AgentDossierPanel: React.FC<AgentDossierPanelProps> = ({
                   >
                     {/* The whole 16:9 frame, uncropped. The description lives in
                         the full profile; here it's title, one line and the action. */}
-                    <div className="w-[136px] sm:w-[152px] xl:w-[168px] aspect-video shrink-0 overflow-hidden border border-white/15 bg-[#0A1118]">
+                    <div className="relative w-[136px] sm:w-[152px] xl:w-[168px] aspect-video shrink-0 overflow-hidden border border-white/15 bg-[#0A1118]">
                       <ProjectThumb project={proj} still={mediaPaused} />
+                      {proj.isNew && <NewTag />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-val-display text-[19px] xl:text-[20px] font-bold tracking-[0.03em] text-white group-hover:text-[#ECE8B1] uppercase leading-[1.05] text-balance">
