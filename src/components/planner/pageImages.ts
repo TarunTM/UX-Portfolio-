@@ -12,9 +12,6 @@ export const imageOf = (file: string) => files[`../../assets/planner/${file}.web
 export const imageOnFace = (face: number): string | undefined =>
   PAGES[face]?.file ? imageOf(PAGES[face].file) : undefined;
 
-/** The pages that only show while a run flips past. */
-export const RUN_IMAGES = PAGES.flatMap((page) => page.run?.pages ?? []).map(imageOf);
-
 const requested = new Map<string, Promise<void>>();
 const ready = new Set<string>();
 

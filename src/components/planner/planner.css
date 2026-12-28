@@ -296,17 +296,19 @@ html.planner-doc #root {
 .pl-next-project:hover svg {
   transform: translate(2px, -2px);
 }
-/* On the cover itself: white on black, inside its bottom right corner. */
-.pl-stage .pl-next-project {
-  --inset: 16px;
-  right: calc(50% - var(--page) / 2 + var(--inset));
-  bottom: calc(50% - var(--page) * 1.41667 / 2 + var(--inset));
-  max-width: calc(var(--page) - 2 * var(--inset));
-  background: var(--paper);
-  color: var(--ink);
+/* Without margins it follows the last note, for whoever scrolls to the end. */
+.pl-note .pl-next-project {
+  position: static;
+  display: flex;
+  justify-content: space-between;
+  width: auto;
+  max-width: 340px;
+  margin: 20px 0 12px;
+  text-decoration: none;
 }
-.planner .pl-stage .pl-next-project:focus-visible {
-  outline-color: var(--paper);
+.pl-note .pl-next-project svg {
+  width: 24px;
+  height: 24px;
 }
 
 /* ── Design notes ── */
@@ -645,20 +647,18 @@ html.planner-doc #root {
   text-align: right;
 }
 
-/* The outer edge of a page: click to turn it. */
+/* Over the outer edges of the open pages: click to turn one. */
 .pb-hit {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 14%;
+  z-index: 1;
+  width: calc(var(--page) * 0.14);
   cursor: pointer;
 }
 .pb-hit-right { right: 0; }
 .pb-hit-left { left: 0; }
-.pb-hit-all {
-  left: 0;
-  width: 100%;
-}
+.pb-hit-cover { width: var(--page); }
 
 @media (prefers-reduced-motion: reduce) {
   .planner * {

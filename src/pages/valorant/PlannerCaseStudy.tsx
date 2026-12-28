@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { CaseStudyTopBar } from '../../components/valorant/case-study/CaseStudyKit';
+import { CaseStudyTopBar } from '../../components/valorant/case-study/CaseStudyTopBar';
 import Annotations, { type NotesMode } from '../../components/planner/Annotations';
 import FlipBook from '../../components/planner/FlipBook';
 import RunCaption from '../../components/planner/RunCaption';
 import SectionWheel from '../../components/planner/SectionWheel';
 import {
-  FACE_COUNT,
   bookReducer,
   describeView,
   facesInView,
@@ -19,9 +18,10 @@ import {
   shownView,
   viewOfSection,
 } from '../../components/planner/bookState';
-import { RUN_IMAGES, imageOnFace, isFaceReady, warmFace, warmImage } from '../../components/planner/pageImages';
-import { TITLE, type SectionId } from '../../data/plannerCaseStudy';
+import { imageOf, isFaceReady, warmFace, warmImage } from '../../components/planner/pageImages';
+import { PAGES, TITLE, type SectionId } from '../../data/plannerCaseStudy';
 import { personas } from '../../data/portfolioData';
+import { prefetchCaseStudy } from '../../lib/caseStudyLoaders';
 import { valAudio } from '../../lib/valorantAudio';
 import '../../components/planner/planner.css';
 
@@ -72,21 +72,33 @@ const usePageWidth = (single: boolean) => {
   return [ref, Math.max(0, Math.floor(Math.min(across, box.height / PAGE_RATIO)))] as const;
 };
 
-/** Loads the rest of the pages, nearest first, once the first view is in. */
-const useLoadRemainingPages = (startFace: number) => {
+/** Every picture in the book, with the face it is needed on. */
+const PICTURES = PAGES.flatMap((page, face) =>
+  [page.file, ...(page.run?.pages ?? [])].flatMap((file) => (file ? [{ face, src: imageOf(file) }] : [])),
+);
+
+/** Loads the rest of the pages once the first view is in, always the nearest to the reader next. */
+const useLoadRemainingPages = (face: number) => {
+  const [startFace] = useState(face);
+  const here = useRef(face);
+  useEffect(() => {
+    here.current = face;
+  }, [face]);
+
   useEffect(() => {
     let stopped = false;
-    const faces = Array.from({ length: FACE_COUNT }, (_, f) => f).sort(
-      (a, b) => Math.abs(a - startFace) - Math.abs(b - startFace),
-    );
-    const first = faces.splice(0, 6);
-    const queue = [...RUN_IMAGES, ...faces.map(imageOnFace)];
+    const queue = [...PICTURES];
     const loadNext = async () => {
-      while (!stopped && queue.length) await warmImage(queue.shift(), 'low');
+      while (!stopped && queue.length) {
+        // Pages ahead come before pages already passed.
+        const distance = (p: { face: number }) => (p.face < here.current ? 2 : 1) * Math.abs(p.face - here.current);
+        const next = queue.reduce((best, p, i) => (distance(p) < distance(queue[best]) ? i : best), 0);
+        await warmImage(queue.splice(next, 1)[0].src, 'low');
+      }
     };
     // The book itself asks for the open pages and their neighbours. Hold the
     // others back until those are in.
-    void Promise.all(first.map((f, i) => warmFace(f, i < 2 ? 'high' : 'low'))).then(() => {
+    void Promise.all([0, 1, 2, 3].map((n) => warmFace(startFace + n, n < 2 ? 'high' : 'low'))).then(() => {
       const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
       idle(() => {
         void loadNext();
@@ -105,16 +117,20 @@ export const PlannerCaseStudy: React.FC = () => {
   );
   const reducedMotion = useMatches(REDUCED_MOTION);
   const mode: NotesMode = useMatches(MARGINS) ? 'margin' : 'below';
-  const [startFace] = useState(() => facesInView(book.view, book.single)[0]);
   const [stageRef, pageWidth] = usePageWidth(book.single);
   const mainRef = useRef<HTMLElement>(null);
-  useLoadRemainingPages(startFace);
 
   const { single } = book;
   const view = shownView(book);
+  useLoadRemainingPages(facesInView(view, single)[0]);
   const section = sectionOfView(view, single);
 
-  const step = useCallback((by: 1 | -1) => dispatch({ type: 'step', by }), []);
+  // Counts requests, so a section still loading gives way to whatever is asked for next.
+  const request = useRef(0);
+  const step = useCallback((by: 1 | -1, held = false) => {
+    request.current++;
+    dispatch({ type: 'step', by, held });
+  }, []);
   const turned = useCallback(() => dispatch({ type: 'turned' }), []);
   const captionDone = useCallback(() => dispatch({ type: 'captionDone' }), []);
 
@@ -122,7 +138,10 @@ export const PlannerCaseStudy: React.FC = () => {
   const goTo = useCallback(
     (id: SectionId) => {
       const faces = facesInView(viewOfSection(id, single), single);
-      const go = () => dispatch({ type: 'go', section: id });
+      const mine = ++request.current;
+      const go = () => {
+        if (mine === request.current) dispatch({ type: 'go', section: id });
+      };
       if (faces.every(isFaceReady)) return go();
       const timeout = new Promise((done) => window.setTimeout(done, 400));
       void Promise.race([Promise.all(faces.map((f) => warmFace(f))), timeout]).then(go);
@@ -169,7 +188,7 @@ export const PlannerCaseStudy: React.FC = () => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
       e.preventDefault();
-      step(e.key === 'ArrowRight' ? 1 : -1);
+      step(e.key === 'ArrowRight' ? 1 : -1, e.repeat);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -215,8 +234,6 @@ export const PlannerCaseStudy: React.FC = () => {
               <FlipBook {...{ book, pageWidth, reducedMotion }} onTurned={turned} onStep={step} />
             )}
             {book.caption && <RunCaption run={book.caption} {...{ reducedMotion }} onDone={captionDone} />}
-            {/* Without margins it goes on the black back cover, clear of the arrows. */}
-            {atEnd && mode === 'below' && pageWidth > 0 && <NextProject pageWidth={pageWidth} />}
           </div>
 
           {/* Spoken once the book comes to rest. */}
@@ -231,7 +248,9 @@ export const PlannerCaseStudy: React.FC = () => {
               {...{ notes, mode, pageWidth }}
               away={book.turn !== null}
               frameRef={mainRef}
-            />
+            >
+              {atEnd && mode === 'below' && <NextProject />}
+            </Annotations>
           )}
 
           <div className="pl-controls">
@@ -260,14 +279,15 @@ export const PlannerCaseStudy: React.FC = () => {
 };
 
 /** At the back cover, the way on to the next case study. */
-const NextProject: React.FC<{ pageWidth?: number }> = ({ pageWidth }) => {
+const NextProject: React.FC = () => {
   const { projects } = personas['product-designer'];
   const next = projects[(projects.findIndex((p) => p.id === 'adhd-planner') + 1) % projects.length];
+  const to = next.action.kind === 'route' ? next.action.to : '/';
+  useEffect(() => prefetchCaseStudy(to), [to]);
   return (
     <Link
-      to={next.action.kind === 'route' ? next.action.to : '/'}
+      to={to}
       className="pl-next-project"
-      style={pageWidth ? ({ '--page': `${pageWidth}px` } as React.CSSProperties) : undefined}
       onClick={() => {
         valAudio.playSelect();
         window.scrollTo(0, 0);

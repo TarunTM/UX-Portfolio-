@@ -112,8 +112,6 @@ export const describeView = (view: number, single: boolean) => {
 export interface Turn {
   from: number;
   to: number;
-  /** More turns are waiting, so this one runs a little faster. */
-  quick: boolean;
   /** Repeated pages to flip through on the way. */
   run?: PageRun;
 }
@@ -132,7 +130,8 @@ export interface BookState {
 }
 
 export type BookAction =
-  | { type: 'step'; by: 1 | -1 }
+  /** `held`: a key kept down repeats itself, faster than pages can turn. */
+  | { type: 'step'; by: 1 | -1; held?: boolean }
   | { type: 'go'; section: SectionId }
   | { type: 'turned' }
   | { type: 'captionDone' }
@@ -143,21 +142,31 @@ export const openBook = (single: boolean, section: SectionId = 'cover'): BookSta
   return { single, view, turn: null, destination: view, jump: false, caption: null };
 };
 
+/** Turns still to come after the one now running. */
+export const turnsWaiting = (s: BookState) => {
+  if (!s.turn) return 0;
+  const left = Math.abs(s.destination - s.turn.to);
+  return s.jump ? Math.min(1, left) : left;
+};
+
 /** Starts the next turn if the book is still and not yet where it should be. */
 const startNext = (s: BookState): BookState => {
   if (s.turn) return s;
   const left = s.destination - s.view;
   if (left === 0) return s.jump ? { ...s, jump: false } : s;
   const to = s.jump ? s.destination : s.view + Math.sign(left);
-  const quick = !s.jump && Math.abs(left) > 1;
   // Someone hurrying past gets a plain turn.
-  const run = quick ? undefined : runBetween(s.view, to, s.single);
-  return { ...s, jump: false, turn: { from: s.view, to, quick, run }, caption: run ?? null };
+  const hurried = !s.jump && Math.abs(left) > 1;
+  const run = hurried ? undefined : runBetween(s.view, to, s.single);
+  // A copy, so going back through the same run starts its caption afresh.
+  return { ...s, jump: false, turn: { from: s.view, to, run }, caption: run ? { ...run } : null };
 };
 
 export const bookReducer = (s: BookState, action: BookAction): BookState => {
   switch (action.type) {
     case 'step': {
+      // One turn waiting is enough, or the book runs on after the key is let go.
+      if (action.held && turnsWaiting(s) > 0) return s;
       const destination = Math.min(lastView(s.single), Math.max(0, s.destination + action.by));
       return destination === s.destination ? s : startNext({ ...s, destination });
     }

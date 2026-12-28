@@ -9,6 +9,7 @@ import {
   runMs,
   sheetsBefore,
   shownView,
+  turnsWaiting,
   type BookState,
 } from './bookState';
 import { imageOf, imageOnFace } from './pageImages';
@@ -25,8 +26,8 @@ import { imageOf, imageOnFace } from './pageImages';
  */
 
 const TURN_MS = 700;
-/** When more turns are waiting. */
-const QUICK_TURN_MS = 420;
+/** How much faster a turn runs when others are waiting for it. */
+const paceFor = (waiting: number) => (waiting === 0 ? 1 : waiting < 3 ? 1.7 : 2.4);
 const FADE_MS = 110;
 /** A jump across many pages lifts at most this many leaves, one after another. */
 const MAX_FANNED = 5;
@@ -168,9 +169,9 @@ export const FlipBook: React.FC<FlipBookProps> = ({
       return stop;
     }
 
-    const { from, to, quick } = turn;
+    const { from, to } = turn;
     const forward = to > from;
-    const duration = sheetCount ? RUN_TURN_MS : quick ? QUICK_TURN_MS : TURN_MS;
+    const duration = sheetCount ? RUN_TURN_MS : TURN_MS;
     // What turns, in order. The sheets of a run lie on top of the real leaf on
     // the right, and under it on the left.
     const order = turningLeaves(from, to).map((leaf) => ({
@@ -299,10 +300,12 @@ export const FlipBook: React.FC<FlipBookProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, single, reducedMotion, onTurned]);
 
-  const hurry = !!sheetCount && book.destination !== turn?.to;
+  // Asking for more speeds up the turn already in the air, not only the next.
+  const waiting = turnsWaiting(book);
+  const pace = waiting && sheetCount ? RUN_HURRY : paceFor(waiting);
   useEffect(() => {
-    if (hurry) running.current.forEach((a) => a.updatePlaybackRate(RUN_HURRY));
-  }, [hurry]);
+    if (turn && !reducedMotion) running.current.forEach((a) => a.updatePlaybackRate(pace));
+  }, [turn, pace, reducedMotion]);
 
   /* Which leaves to draw: the open ones, a few either side so their images are
      ready, and any that are turning. */
@@ -316,6 +319,10 @@ export const FlipBook: React.FC<FlipBookProps> = ({
   const high = turn ? Math.max(turn.from, turn.to) : view;
   const open = turn ? [] : facesInView(view, single);
   const stack = stackAt(view, single);
+  const shown = shownView(book);
+  const end = lastView(single);
+  /* Pages on their way to the reader, and those after them, load first. */
+  const soon = new Set([shown, Math.min(end, shown + 1)].flatMap((v) => facesInView(v, single)));
 
   return (
     <div
@@ -355,7 +362,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                 visibility: hidden ? 'hidden' : undefined,
               }}
             >
-              <Face face={front} side="front" open={open.includes(front)} {...{ single, onStep }} />
+              <Face face={front} side="front" open={open.includes(front)} soon={soon.has(front)} />
               {/* The last page of a run is printed on the leaf that really turns. */}
               {run?.pages && leaf === runLeaf && <SheetFace side="front" src={imageOf(run.pages.at(-1)!)} />}
               {single ? (
@@ -363,7 +370,7 @@ export const FlipBook: React.FC<FlipBookProps> = ({
                   <div className="pb-shade" />
                 </div>
               ) : (
-                <Face face={front + 1} side="back" open={open.includes(front + 1)} {...{ single, onStep }} />
+                <Face face={front + 1} side="back" open={open.includes(front + 1)} soon={soon.has(front + 1)} />
               )}
             </div>
           );
@@ -379,6 +386,16 @@ export const FlipBook: React.FC<FlipBookProps> = ({
           <div className="pb-cast pb-cast-left" style={{ zIndex: zOnLeft(low - 1) + 1 }} />
         )}
       </div>
+
+      {/* The outer edge turns the page; a closed cover opens from anywhere. They
+          lie over the book, not on the pages, so clicks count while one turns.
+          Pointer only: the arrow buttons and arrow keys do the same job. */}
+      {shown < end && (
+        <div className={`pb-hit pb-hit-right ${shown === 0 ? 'pb-hit-cover' : ''}`} onClick={() => onStep(1)} />
+      )}
+      {shown > 0 && (
+        <div className={`pb-hit pb-hit-left ${shown === end ? 'pb-hit-cover' : ''}`} onClick={() => onStep(-1)} />
+      )}
     </div>
   );
 };
@@ -398,19 +415,17 @@ const SheetFace: React.FC<{ side: 'front' | 'back'; src?: string }> = ({ side, s
 interface FaceProps {
   face: number;
   side: 'front' | 'back';
-  /** In front of the reader now, so it is read out and takes clicks. */
+  /** In front of the reader now, so it is read out. */
   open: boolean;
-  single: boolean;
-  onStep: (by: 1 | -1) => void;
+  /** Wanted next, so its picture loads first. */
+  soon: boolean;
 }
 
-/** One printed side: the page image, the shade near the spine and the edges that turn it. */
-const Face: React.FC<FaceProps> = ({ face, side, open, single, onStep }) => {
+/** One printed side: the page image and the shade near the spine. */
+const Face: React.FC<FaceProps> = ({ face, side, open, soon }) => {
   const page = pageOnFace(face);
   const src = imageOnFace(face);
-  const isFrontCover = face === 0;
-  const isBackCover = face === FACE_COUNT - 1;
-  const isCover = isFrontCover || isBackCover;
+  const isCover = face === 0 || face === FACE_COUNT - 1;
 
   return (
     <div
@@ -427,24 +442,13 @@ const Face: React.FC<FaceProps> = ({ face, side, open, single, onStep }) => {
           height={595}
           draggable={false}
           decoding="async"
-          fetchPriority={open ? 'high' : 'low'}
+          fetchPriority={soon ? 'high' : 'low'}
         />
       ) : (
         <span role="img" aria-label={(page ?? BACK_COVER).alt} />
       )}
       {page?.hardCover && <div className="pb-endpaper" />}
       <div className="pb-gutter" />
-
-      {/* The outer edge turns the page; a closed cover opens from anywhere.
-          Pointer only: the arrow buttons and arrow keys do the same job. */}
-      {isCover ? (
-        <div className="pb-hit pb-hit-all" onClick={() => onStep(isFrontCover ? 1 : -1)} />
-      ) : (
-        <>
-          {(single || side === 'front') && <div className="pb-hit pb-hit-right" onClick={() => onStep(1)} />}
-          {(single || side === 'back') && <div className="pb-hit pb-hit-left" onClick={() => onStep(-1)} />}
-        </>
-      )}
 
       <div className="pb-shade" />
     </div>

@@ -41,9 +41,11 @@ interface AnnotationsProps {
   pageWidth: number;
   /** The element the notes are positioned in. It also contains the book. */
   frameRef: React.RefObject<HTMLElement | null>;
+  /** Goes under the last note. */
+  children?: React.ReactNode;
 }
 
-export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, away, pageWidth, frameRef }) => {
+export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, away, pageWidth, frameRef, children }) => {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -85,7 +87,7 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, away, pag
         </g>
       </svg>
       <ul aria-label="Design notes">
-        {notes.map((note) => (
+        {notes.map((note, i) => (
           <li key={`${note.face} ${note.label}`} className="pl-note" data-side={note.side}>
             <h2>
               <span>{note.label}</span>
@@ -93,6 +95,7 @@ export const Annotations: React.FC<AnnotationsProps> = ({ notes, mode, away, pag
             {note.text && <p>{note.text}</p>}
             {note.credit && <p className="pl-credit">{note.credit}</p>}
             {note.links?.map((link) => <NoteLink key={link.href} {...link} />)}
+            {i === notes.length - 1 && children}
           </li>
         ))}
       </ul>
