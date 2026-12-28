@@ -2,7 +2,7 @@ import React from 'react';
 import wixStudioIcon from '../../assets/wix-studio.webp';
 import antigravityIcon from '../../assets/antigravity-icon__full-color.webp';
 import figjamIcon from '../../assets/figjam-icon-filled-256 1.webp';
-import type { SkillGroupsData, ToolId } from '../../data/portfolioData';
+import type { SkillGroup, ToolId } from '../../data/portfolioData';
 import { GitHubIcon } from './BrandIcons';
 
 // Design tool marks match the classic portfolio's tool grid; Claude and the
@@ -38,12 +38,6 @@ const MiroLogo = () => (
 const NotionLogo = () => (
   <svg viewBox="0 0 24 24" className="w-full h-full" fill="#FFFFFF" aria-hidden="true">
     <path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z" />
-  </svg>
-);
-
-const AsanaLogo = () => (
-  <svg viewBox="0 0 24 24" className="w-full h-full" fill="#F06A6A" aria-hidden="true">
-    <path d="M18.78 12.653c-2.882 0-5.22 2.336-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.34 5.22-5.22-2.336-5.22-5.22-5.22zm-13.56 0c-2.88 0-5.22 2.337-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.338 5.22-5.22-2.336-5.22-5.22-5.22zm12-6.525c0 2.883-2.337 5.22-5.22 5.22-2.882 0-5.22-2.337-5.22-5.22 0-2.88 2.338-5.22 5.22-5.22 2.883 0 5.22 2.34 5.22 5.22z" />
   </svg>
 );
 
@@ -90,7 +84,6 @@ const LOGOS: Record<ToolId, React.FC> = {
   claude: ClaudeLogo,
   miro: MiroLogo,
   notion: NotionLogo,
-  asana: AsanaLogo,
   html5: Html5Logo,
   css3: Css3Logo,
   javascript: JavaScriptLogo,
@@ -100,16 +93,14 @@ const LOGOS: Record<ToolId, React.FC> = {
 };
 
 interface SkillGroupsProps {
-  groups: SkillGroupsData;
+  groups: SkillGroup[];
   /** `page` is the roomier full-profile layout. */
   size?: 'panel' | 'page';
 }
 
-/** Groups of tools with their logos, then (if given) a labelled list of skills. */
+/** The groups in order: tools with their logos, plain skills as a list. */
 export const SkillGroups: React.FC<SkillGroupsProps> = ({ groups, size = 'panel' }) => {
   const page = size === 'page';
-  const { logoGroups, list } = groups;
-  const showHeadings = logoGroups.length + (list ? 1 : 0) > 1;
   // In the full profile these sit under the section's own h3.
   const Heading = page ? 'h4' : 'h3';
   const groupTitle = `font-val-display font-semibold uppercase tracking-[0.08em] leading-none mb-2.5 ${
@@ -119,51 +110,47 @@ export const SkillGroups: React.FC<SkillGroupsProps> = ({ groups, size = 'panel'
 
   return (
     <div className={page ? 'space-y-8' : 'space-y-4'}>
-      {logoGroups.map((group) => (
+      {groups.map((group) => (
         <section key={group.title}>
-          {/* A lone group needs no heading: the tab already names it. */}
-          {showHeadings && <Heading className={groupTitle}>{group.title}</Heading>}
-          <ul className="grid gap-2 grid-cols-2 sm:grid-cols-3">
-            {group.tools.map(({ id, name }) => {
-              const Logo = LOGOS[id];
-              return (
+          <Heading className={groupTitle}>{group.title}</Heading>
+          {group.tools ? (
+            <ul className="grid gap-2 grid-cols-2 sm:grid-cols-3">
+              {group.tools.map(({ id, name }) => {
+                const Logo = LOGOS[id];
+                return (
+                  <li
+                    key={id}
+                    className={`flex items-center gap-2.5 border border-white/15 bg-white/[0.05] px-2.5 ${
+                      page ? 'h-14' : 'h-11'
+                    }`}
+                  >
+                    <span className={`shrink-0 flex items-center justify-center ${page ? 'w-7 h-7' : 'w-6 h-6'}`}>
+                      <Logo />
+                    </span>
+                    <span className={`font-val-label text-white leading-tight ${page ? 'text-[15px]' : 'text-sm'}`}>
+                      {name}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="grid grid-cols-2 gap-x-4">
+              {group.items.map((skill) => (
                 <li
-                  key={id}
-                  className={`flex items-center gap-2.5 border border-white/15 bg-white/[0.05] px-2.5 ${
-                    page ? 'h-14' : 'h-11'
+                  key={skill}
+                  className={`flex items-center gap-2 border-b border-white/10 text-slate-100 ${
+                    page ? 'py-2.5 text-[15px]' : 'py-1.5 text-sm'
                   }`}
                 >
-                  <span className={`shrink-0 flex items-center justify-center ${page ? 'w-7 h-7' : 'w-6 h-6'}`}>
-                    <Logo />
-                  </span>
-                  <span className={`font-val-label text-white leading-tight ${page ? 'text-[15px]' : 'text-sm'}`}>
-                    {name}
-                  </span>
+                  <span className="w-1.5 h-1.5 rotate-45 bg-[#ECE8B1]/70 shrink-0" aria-hidden="true" />
+                  {skill}
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
-
-      {list && (
-        <section>
-          <Heading className={groupTitle}>{list.title}</Heading>
-          <ul className="grid grid-cols-2 gap-x-4">
-            {list.items.map((skill) => (
-              <li
-                key={skill}
-                className={`flex items-center gap-2 border-b border-white/10 text-slate-100 ${
-                  page ? 'py-2.5 text-[15px]' : 'py-1.5 text-sm'
-                }`}
-              >
-                <span className="w-1.5 h-1.5 rotate-45 bg-[#ECE8B1]/70 shrink-0" aria-hidden="true" />
-                {skill}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 };

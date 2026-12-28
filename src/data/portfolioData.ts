@@ -71,7 +71,6 @@ export type ToolId =
   | 'claude'
   | 'miro'
   | 'notion'
-  | 'asana'
   | 'html5'
   | 'css3'
   | 'javascript'
@@ -79,11 +78,15 @@ export type ToolId =
   | 'tailwind'
   | 'github';
 
-/** Skills: titled groups of tools shown with their logos, then optionally a titled list. */
-export interface SkillGroupsData {
-  logoGroups: { title: string; tools: { id: ToolId; name: string }[] }[];
-  list?: { title: string; items: string[] };
-}
+/**
+ * Skills, in the order shown: groups of tools with their logos, or plain lists.
+ * Each agent shows its own strengths and a little of the other's, so whichever one
+ * a visitor opens, they meet the same person.
+ */
+export type SkillGroup = { title: string } & (
+  | { tools: { id: ToolId; name: string }[]; items?: never }
+  | { items: string[]; tools?: never }
+);
 
 /** One role at a company. Months are 'YYYY-MM'; no `end` means it's current. */
 export interface ExperienceRole {
@@ -149,7 +152,7 @@ export interface PersonaData {
   /** `label` sits on the ability tab; `title` heads that section in the full profile. */
   abilityLabels: Record<AbilityKey, { label: string; title: string }>;
   projects: FeaturedProject[];
-  skillGroups: SkillGroupsData;
+  skillGroups: SkillGroup[];
   drawerSubhead: string;
 }
 
@@ -296,40 +299,48 @@ export const personas: Record<PersonaId, PersonaData> = {
         thumbnail: sideQuestsThumb,
       },
     ],
-    skillGroups: {
-      logoGroups: [
-        {
-          title: 'Tools',
-          tools: [
-        { id: 'figma', name: 'Figma' },
-        { id: 'figjam', name: 'FigJam' },
-        { id: 'framer', name: 'Framer' },
-        { id: 'wix-studio', name: 'Wix Studio' },
-        { id: 'antigravity', name: 'Antigravity' },
-        { id: 'claude', name: 'Claude' },
-        { id: 'miro', name: 'Miro' },
-        { id: 'notion', name: 'Notion' },
-        { id: 'asana', name: 'Asana' },
-          ],
-        },
-      ],
-      list: {
-        title: 'UX and product',
-        items: [
-        'User research',
-        'User flows',
-        'Information architecture',
-        'Interaction design',
-        'Wireframing',
-        'Prototyping',
-        'Design thinking',
-        'Responsive design',
-        'Design systems',
-        'Visual design',
-        'Usability testing',
+    skillGroups: [
+      {
+        title: 'Tools',
+        tools: [
+          { id: 'figma', name: 'Figma' },
+          { id: 'figjam', name: 'FigJam' },
+          { id: 'framer', name: 'Framer' },
+          { id: 'wix-studio', name: 'Wix Studio' },
+          { id: 'antigravity', name: 'Antigravity' },
+          { id: 'claude', name: 'Claude' },
+          { id: 'miro', name: 'Miro' },
+          { id: 'notion', name: 'Notion' },
+          { id: 'github', name: 'GitHub' },
         ],
       },
-    },
+      // Second, not last, so it shows without scrolling the panel.
+      {
+        title: 'I can also build',
+        tools: [
+          { id: 'react', name: 'React.js' },
+          { id: 'tailwind', name: 'Tailwind CSS' },
+          { id: 'html5', name: 'HTML, CSS' },
+          { id: 'javascript', name: 'JavaScript' },
+        ],
+      },
+      {
+        title: 'UX and product',
+        items: [
+          'User research',
+          'User flows',
+          'Information architecture',
+          'Interaction design',
+          'Wireframing',
+          'Prototyping',
+          'Design thinking',
+          'Responsive design',
+          'Design systems',
+          'Visual design',
+          'Usability testing',
+        ],
+      },
+    ],
     drawerSubhead:
       'Research-led products, design systems and client work, measured by what they changed for the business.',
   },
@@ -364,7 +375,7 @@ export const personas: Record<PersonaId, PersonaData> = {
         category: 'React 19, TypeScript, Framer Motion',
         subtitle: 'Two sides of me. One portfolio.',
         description:
-          'A two-agent select screen with Web Audio sound effects (no audio files), a parallax stage, ability hotkeys, and its own mobile layout.',
+          'A two-agent select screen with sound effects played through the Web Audio API, ability hotkeys, a guided tour, and its own mobile layout.',
         action: { kind: 'here', label: 'You’re on it' },
         thumbnail: deAgentSelectImg,
       },
@@ -409,28 +420,31 @@ export const personas: Record<PersonaId, PersonaData> = {
         thumbnail: deMediaPipelineImg,
       },
     ],
-    skillGroups: {
-      logoGroups: [
-        {
-          title: 'Languages and frameworks',
-          tools: [
-            { id: 'html5', name: 'HTML5' },
-            { id: 'css3', name: 'CSS' },
-            { id: 'javascript', name: 'JavaScript' },
-            { id: 'react', name: 'React.js' },
-            { id: 'tailwind', name: 'Tailwind CSS' },
-          ],
-        },
-        {
-          title: 'Tools',
-          tools: [
-            { id: 'github', name: 'GitHub' },
-            { id: 'antigravity', name: 'Antigravity' },
-            { id: 'claude', name: 'Claude' },
-          ],
-        },
-      ],
-    },
+    skillGroups: [
+      {
+        title: 'Languages and frameworks',
+        tools: [
+          { id: 'html5', name: 'HTML5' },
+          { id: 'css3', name: 'CSS' },
+          { id: 'javascript', name: 'JavaScript' },
+          { id: 'react', name: 'React.js' },
+          { id: 'tailwind', name: 'Tailwind CSS' },
+        ],
+      },
+      {
+        title: 'Tools',
+        tools: [
+          { id: 'figma', name: 'Figma' },
+          { id: 'github', name: 'GitHub' },
+          { id: 'antigravity', name: 'Antigravity' },
+          { id: 'claude', name: 'Claude' },
+        ],
+      },
+      {
+        title: 'Design skills I bring',
+        items: ['Prototyping', 'Interaction design', 'Design systems', 'Responsive design'],
+      },
+    ],
     drawerSubhead: 'Things I designed and then coded myself. Two of them you can play right here.',
   },
 };
