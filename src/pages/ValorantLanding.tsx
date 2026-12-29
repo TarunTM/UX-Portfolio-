@@ -301,7 +301,7 @@ export const ValorantLanding: React.FC = () => {
 
             {/* Pinned to the corner, so a full chat never pushes the row off a short screen. */}
             <div className="absolute left-6 bottom-6 xl:left-8 xl:bottom-8 w-[350px] xl:w-[380px]">
-              <TeamChatBox roleLabel={activePersonaData.shortLabel} onAddTestimonial={openTestimonial} />
+              <TeamChatBox onAddTestimonial={openTestimonial} />
             </div>
 
             <div className="flex items-end justify-end">
@@ -341,9 +341,10 @@ export const ValorantLanding: React.FC = () => {
             </div>
           </div>
 
-          <div className="px-4 pt-5 pb-4 flex-1 space-y-5">
+          {/* Room at the end for the floating tour button, so it never covers the chat. */}
+          <div className="px-4 pt-5 pb-[72px] flex-1 space-y-5">
             {dossier}
-            <TeamChatBox roleLabel={activePersonaData.shortLabel} onAddTestimonial={openTestimonial} />
+            <TeamChatBox onAddTestimonial={openTestimonial} />
           </div>
 
           {!tourOpen && (

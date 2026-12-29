@@ -213,9 +213,9 @@ export const portfolioConfig = {
 };
 
 /** A pre-filled email to Tarun about hiring for the selected role. */
-export const hireMailto = (roleLabel: string, message?: string) => {
+export const hireMailto = (roleLabel: string) => {
   const subject = `Hiring: ${roleLabel}`;
-  const body = message ?? 'Hi Tarun,\n\n';
+  const body = 'Hi Tarun,\n\n';
   return `mailto:${portfolioConfig.profile.email}?subject=${encodeURIComponent(
     subject
   )}&body=${encodeURIComponent(body)}`;
