@@ -4,11 +4,11 @@ import type { AbilityKey, PersonaId } from '../../data/portfolioData';
 import { valAudio } from '../../lib/valorantAudio';
 
 /**
- * A three-step guide for first-time visitors: the two agent cards, the tabs,
- * then Hire me. The agent step points at the cards and leaves the switch to
- * the visitor. When Next brings in the tabs step, a demo cursor taps through
- * every tab once and lands back on About; the visitor can tap tabs too, which
- * stops the demo.
+ * A four-step guide for first-time visitors: the two agent cards, the tabs,
+ * the testimonial chat, then Hire me. The agent step points at the cards and
+ * leaves the switch to the visitor. When Next brings in the tabs step, a demo
+ * cursor taps through every tab once and lands back on About; the visitor can
+ * tap tabs too, which stops the demo.
  * When it closes, the page goes back to the agent and tab the visitor was on,
  * unless they picked one themselves during the tour.
  *
@@ -50,6 +50,8 @@ interface GuidedTourProps {
    *  Designer's About, and only presses its way there if they aren't on it. */
   startAbility: AbilityKey;
   startPersona: PersonaId;
+  /** The testimonial form is open over the guide. */
+  formOpen: boolean;
   onSelectAbility: (key: AbilityKey) => void;
   onSelectPersona: (id: PersonaId) => void;
   onClose: () => void;
@@ -111,6 +113,7 @@ function placeCard(hole: Rect | null, card: { w: number; h: number }, preferSide
 export const GuidedTour: React.FC<GuidedTourProps> = ({
   startAbility,
   startPersona,
+  formOpen,
   onSelectAbility,
   onSelectPersona,
   onClose,
@@ -137,6 +140,14 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
         text: 'My story, work, skills, experience and contact details are all in these tabs. Tap any tab to open it.',
         // Whichever agent is picked; the demo then taps through its tabs.
         apply: () => onSelectAbility('ABOUT'),
+      },
+      {
+        title: 'Leave a note',
+        spotlight: ['chat'],
+        scrollTo: 'chat',
+        text: 'See what people say about my work. If you like it too, write a note here. It really helps me.',
+        // The form opens over the guide, which is still here when it closes.
+        apply: () => {},
       },
       {
         title: 'Hire me',
@@ -332,8 +343,9 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     return () => document.removeEventListener('click', onClick, true);
   }, [isLast, close]);
 
-  // Esc leaves the guide.
+  // Esc leaves the guide, unless the testimonial form is open over it: then Esc is the form's.
   useEffect(() => {
+    if (formOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -342,7 +354,7 @@ export const GuidedTour: React.FC<GuidedTourProps> = ({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [close]);
+  }, [close, formOpen]);
 
   const spotKey = step.spotlight.join(',');
 

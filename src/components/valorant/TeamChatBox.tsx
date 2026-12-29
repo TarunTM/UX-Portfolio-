@@ -46,7 +46,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
   // 321px (337px from xl) of cards, gap and corner inset; the input row takes 48px of the 60%.
   // Very short windows still get 96px, about three lines.
   return (
-    <div className="relative z-20 w-full pointer-events-auto">
+    <div className="relative z-20 w-full pointer-events-auto" data-tour="chat">
       <div className="bg-[#0F1923]/80 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
         {testimonials && testimonials.length > 0 && (
           <ul

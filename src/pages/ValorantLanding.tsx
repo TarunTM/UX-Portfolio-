@@ -173,7 +173,7 @@ export const ValorantLanding: React.FC = () => {
 
   const handleSelectAbility = useCallback((key: AbilityKey) => setActiveAbility(key), []);
 
-  // The guided tour: the tabs, the Design Engineer side, then Hire me. It
+  // The guided tour: the agents, the tabs, the chat, then Hire me. It
   // starts on the Product Designer, returns the visitor to where they were
   // when it closes, plays once on a first visit (after the intro), and Take a
   // tour (or ?) replays it anytime.
@@ -384,6 +384,7 @@ export const ValorantLanding: React.FC = () => {
         <GuidedTour
           startAbility={activeAbility}
           startPersona={selectedPersona}
+          formOpen={testimonialOpen}
           onSelectAbility={handleSelectAbility}
           onSelectPersona={handleSelectPersona}
           onClose={closeTour}
