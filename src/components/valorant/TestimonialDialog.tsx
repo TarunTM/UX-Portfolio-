@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { portfolioConfig } from '../../data/portfolioData';
 import { MESSAGE_MAX, submitTestimonial, type NewTestimonial } from '../../lib/testimonials';
 import { valAudio } from '../../lib/valorantAudio';
 
@@ -45,12 +44,12 @@ const Field: React.FC<{
   </div>
 );
 
-/** The site's red button, as on the full profile. */
-const RedButton: React.FC<React.ComponentPropsWithRef<'button'>> = (props) => (
+/** The site's button shape in its cream yellow; red stays with Hire me. */
+const YellowButton: React.FC<React.ComponentPropsWithRef<'button'>> = (props) => (
   <button
     {...props}
     onMouseEnter={() => valAudio.playHover()}
-    className="val-lock-glint relative overflow-hidden w-full h-12 bg-[#FF4655] hover:bg-[#ff5866] disabled:opacity-70 transition-colors font-val-display text-xl font-bold tracking-[0.08em] uppercase text-white cursor-pointer disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ECE8B1]"
+    className="val-lock-glint relative overflow-hidden w-full h-12 bg-[#ECE8B1] hover:bg-[#F7F4CE] disabled:opacity-70 transition-colors font-val-display text-xl font-bold tracking-[0.08em] uppercase text-[#0F1923] cursor-pointer disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ECE8B1]"
   />
 );
 
@@ -129,48 +128,38 @@ export const TestimonialDialog: React.FC<{ onClose: () => void }> = ({ onClose }
         e.preventDefault();
         close();
       }}
-      className="m-auto w-[calc(100%-24px)] max-w-[520px] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain val-scrollbar p-0 val-hud-panel-strong text-white shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop:bg-[#060B10]/60"
+      className="m-auto w-[calc(100%-24px)] max-w-[520px] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain val-scrollbar p-0 border border-white/20 bg-[#0F1923]/92 backdrop-blur-md text-white shadow-[0_30px_80px_rgba(0,0,0,0.6)] backdrop:bg-[#060B10]/60"
     >
-      {/* The same map strip as the Pick an agent banner. */}
-      <div className="relative h-[74px] overflow-hidden border-b border-white/20">
-        <img
-          src={portfolioConfig.profile.bannerImage}
-          alt=""
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-cover opacity-70"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0F1923]/95 via-[#0F1923]/75 to-[#0F1923]/35" />
-        <div className="relative h-full pl-4 sm:pl-5 pr-3.5 flex items-center justify-between gap-3">
-          <h2
-            id="testimonial-title"
-            className="font-val-display text-[26px] font-bold uppercase tracking-[0.04em] leading-none"
-          >
-            {sent ? 'Testimonial sent' : 'Add a testimonial'}
-          </h2>
-          <button
-            type="button"
-            onClick={close}
-            onMouseEnter={() => valAudio.playHover()}
-            aria-label="Close"
-            className="inline-flex items-center justify-center gap-2 h-11 min-w-11 sm:px-3 border border-white/25 bg-[#0F1923]/75 hover:border-[#ECE8B1] transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
-            <kbd className="hidden sm:inline font-val-label text-sm text-slate-200 not-italic">Esc</kbd>
-          </button>
-        </div>
+      <div className="px-4 sm:px-6 pt-4 sm:pt-5 flex items-center justify-between gap-3">
+        <h2
+          id="testimonial-title"
+          className="font-val-display text-[30px] sm:text-[36px] font-bold uppercase tracking-[0.02em] leading-none text-[#ECE8B1]"
+        >
+          {sent ? 'Testimonial sent' : 'Add a testimonial'}
+        </h2>
+        <button
+          type="button"
+          onClick={close}
+          onMouseEnter={() => valAudio.playHover()}
+          aria-label="Close"
+          className="inline-flex items-center justify-center gap-2 h-11 min-w-11 sm:px-3 border border-white/25 bg-white/5 hover:border-[#ECE8B1] transition-colors cursor-pointer shrink-0"
+        >
+          <X className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
+          <kbd className="hidden sm:inline font-val-label text-sm text-slate-200 not-italic">Esc</kbd>
+        </button>
       </div>
 
       {sent ? (
-        <div className="px-4 sm:px-5 py-5 space-y-5">
+        <div className="px-4 sm:px-6 pt-4 pb-5 sm:pb-6 space-y-5">
           <p className="font-val-body text-base leading-relaxed text-slate-100">
-            Thank you. Your note will show in the chat once Tarun approves it.
+            Thank you. Tarun will review it, then pin it to the chat.
           </p>
-          <RedButton ref={doneRef} type="button" onClick={close}>
+          <YellowButton ref={doneRef} type="button" onClick={close}>
             Back to chat
-          </RedButton>
+          </YellowButton>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="px-4 sm:px-5 py-5 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="px-4 sm:px-6 pt-4 pb-5 sm:pb-6 space-y-4">
           <Field id="testimonial-name" label="Your name" error={errors.name}>
             <input
               {...bind('name')}
@@ -248,9 +237,9 @@ export const TestimonialDialog: React.FC<{ onClose: () => void }> = ({ onClose }
             </p>
           )}
 
-          <RedButton type="submit" disabled={status === 'sending'}>
-            {status === 'sending' ? 'Sending…' : 'Send for review'}
-          </RedButton>
+          <YellowButton type="submit" disabled={status === 'sending'}>
+            {status === 'sending' ? 'Sending…' : 'Pin to chat'}
+          </YellowButton>
         </form>
       )}
     </dialog>
