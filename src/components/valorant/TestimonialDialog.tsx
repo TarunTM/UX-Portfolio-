@@ -18,7 +18,7 @@ const validate = (form: NewTestimonial): Errors => {
 };
 
 const FIELD =
-  'block w-full bg-white/[0.05] border px-3 text-base font-val-body text-white placeholder:text-slate-300/80 transition-colors focus:outline-none focus:bg-white/[0.09] focus:border-[#ECE8B1]';
+  'block w-full bg-white/[0.05] border px-3 text-base font-val-body text-white placeholder:text-slate-300/80 transition-colors focus:outline-none focus:bg-white/[0.09] focus:border-white';
 
 const Field: React.FC<{
   id: string;
@@ -49,7 +49,7 @@ const YellowButton: React.FC<React.ComponentPropsWithRef<'button'>> = (props) =>
   <button
     {...props}
     onMouseEnter={() => valAudio.playHover()}
-    className="val-lock-glint relative overflow-hidden w-full h-12 bg-[#ECE8B1] hover:bg-[#F7F4CE] disabled:opacity-70 transition-colors font-val-display text-xl font-bold tracking-[0.08em] uppercase text-[#0F1923] cursor-pointer disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ECE8B1]"
+    className="val-lock-glint relative overflow-hidden w-full h-12 bg-[#ECE8B1] hover:bg-[#F7F4CE] disabled:opacity-70 transition-colors font-val-display text-xl font-bold tracking-[0.08em] uppercase text-[#0F1923] cursor-pointer disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
   />
 );
 
@@ -137,7 +137,7 @@ export const TestimonialDialog: React.FC<{ onSent: () => void; onClose: () => vo
       <div className="px-4 sm:px-6 pt-4 sm:pt-5 flex items-center justify-between gap-3">
         <h2
           id="testimonial-title"
-          className="font-val-display text-[30px] sm:text-[36px] font-bold uppercase tracking-[0.02em] leading-none text-[#ECE8B1]"
+          className="font-val-display text-[30px] sm:text-[36px] font-bold uppercase tracking-[0.02em] leading-none text-white"
         >
           {sent ? 'Testimonial sent' : 'Add a testimonial'}
         </h2>
@@ -146,9 +146,9 @@ export const TestimonialDialog: React.FC<{ onSent: () => void; onClose: () => vo
           onClick={close}
           onMouseEnter={() => valAudio.playHover()}
           aria-label="Close"
-          className="inline-flex items-center justify-center gap-2 h-11 min-w-11 sm:px-3 border border-white/25 bg-white/5 hover:border-[#ECE8B1] transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 h-11 min-w-11 sm:px-3 border border-white/25 bg-white/5 hover:border-white/60 transition-colors cursor-pointer shrink-0"
         >
-          <X className="w-4 h-4 text-[#ECE8B1]" aria-hidden="true" />
+          <X className="w-4 h-4 text-white" aria-hidden="true" />
           <kbd className="hidden sm:inline font-val-label text-sm text-slate-200 not-italic">Esc</kbd>
         </button>
       </div>
