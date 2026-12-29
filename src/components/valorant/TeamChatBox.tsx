@@ -15,7 +15,8 @@ const jobOf = ({ role, company }: Testimonial) => [role, company].filter(Boolean
 /**
  * The game's chat, made honest: the messages are testimonials, tagged with the
  * author's job where the game says (Team), and the line you would type on opens
- * the form to add one. Names are blue once Tarun has reviewed them, red before.
+ * the form to add one. Authors are blue once Tarun has reviewed them, red before,
+ * in the game chat's own two colors (tuned a little, to read the same on navy).
  */
 export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTestimonial }) => {
   // null until loaded, so the empty message never flashes before the real ones.
@@ -53,12 +54,8 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
           >
             {testimonials.map((t) => (
               <li key={t.id} className="max-w-[65ch] break-words">
-                {jobOf(t) && (
-                  <span className={`font-semibold ${t.approved ? 'text-sky-200/80' : 'text-[#FF8791]/80'}`}>
-                    ({jobOf(t)}){' '}
-                  </span>
-                )}
-                <span className={`font-semibold ${t.approved ? 'text-sky-300' : 'text-[#FF4655]'}`}>
+                <span className={`font-semibold ${t.approved ? 'text-[#98CCE2]' : 'text-[#D47876]'}`}>
+                  {jobOf(t) && `(${jobOf(t)}) `}
                   {t.name}
                   {!t.approved && <span className="sr-only"> (not reviewed yet)</span>}:
                 </span>{' '}
@@ -82,7 +79,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
           onMouseEnter={() => valAudio.playHover()}
           className="group flex items-center w-full h-12 px-3.5 text-left bg-black/40 hover:bg-black/60 border border-transparent hover:border-[#ECE8B1] focus-visible:border-[#ECE8B1] focus-visible:outline-none transition-colors cursor-pointer"
         >
-          <span className="font-val-body text-[15px] font-semibold text-sky-300 shrink-0">All:</span>
+          <span className="font-val-body text-[15px] font-semibold text-[#98CCE2] shrink-0">All:</span>
           <span className="val-chat-caret ml-2 mr-0.5 w-px h-4 bg-[#ECE8B1] shrink-0" aria-hidden="true" />
           <span className="flex-1 min-w-0 font-val-body text-[15px] text-slate-200 group-hover:text-white transition-colors">
             Add a testimonial
