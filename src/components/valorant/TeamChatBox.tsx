@@ -41,9 +41,8 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
   }, [testimonials]);
 
   // Fills its container: the corner slot on desktop, the ability box's width below lg.
-  // The log grows to about ten lines, then scrolls. On desktop it also stops 12px short of
-  // the agent's hand, the lowest thing above it: the art scales with the window's height, so
-  // the hand ends at 64% of it (63% from xl), and the rest is the input row and corner inset.
+  // On desktop the log grows until it is 24px below the agent cards, then scrolls. The cards
+  // end 273px down (281px from xl); the rest is that gap, the input row and the corner inset.
   return (
     <div className="relative z-20 w-full pointer-events-auto">
       <div className="bg-[#0F1923]/80 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
@@ -53,7 +52,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
             tabIndex={0}
             aria-label="Testimonials"
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
-            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] lg:max-h-[min(260px,calc(36vh-84px))] xl:max-h-[min(260px,calc(37vh-92px))] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
+            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] lg:max-h-[calc(100vh-369px)] xl:max-h-[calc(100vh-385px)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
           >
             {testimonials.map((t) => (
               <li key={t.id} className="break-words">
