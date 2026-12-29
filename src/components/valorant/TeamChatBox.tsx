@@ -53,7 +53,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
             className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
           >
             {testimonials.map((t) => (
-              <li key={t.id} className="max-w-[65ch] break-words">
+              <li key={t.id} className="break-words">
                 <span className={`font-semibold ${t.approved ? 'text-[#98CCE2]' : 'text-[#D47876]'}`}>
                   {jobOf(t) && `(${jobOf(t)}) `}
                   {t.name}
