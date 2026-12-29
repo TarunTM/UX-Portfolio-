@@ -47,12 +47,12 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
             tabIndex={0}
             aria-label="Testimonials"
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
-            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] font-semibold leading-snug text-sky-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
+            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
           >
             {testimonials.map((t) => (
               <li key={t.id} className="max-w-[65ch] break-words">
-                {jobOf(t) && `(${jobOf(t)}) `}
-                {t.name}: {t.message}
+                {jobOf(t) && <span className="font-semibold text-sky-200/80">({jobOf(t)}) </span>}
+                <span className="font-semibold text-sky-300">{t.name}:</span> {t.message}
               </li>
             ))}
           </ul>
@@ -72,7 +72,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
           onMouseEnter={() => valAudio.playHover()}
           className="group flex items-center w-full h-12 px-3.5 text-left bg-black/40 hover:bg-black/60 border border-transparent hover:border-[#ECE8B1] focus-visible:border-[#ECE8B1] focus-visible:outline-none transition-colors cursor-pointer"
         >
-          <span className="font-val-label text-sm font-semibold text-[#ECE8B1] shrink-0">All:</span>
+          <span className="font-val-body text-[15px] font-semibold text-sky-300 shrink-0">All:</span>
           <span className="val-chat-caret ml-2 mr-0.5 w-px h-4 bg-[#ECE8B1] shrink-0" aria-hidden="true" />
           <span className="flex-1 min-w-0 font-val-body text-[15px] text-slate-200 group-hover:text-white transition-colors">
             Add a testimonial
