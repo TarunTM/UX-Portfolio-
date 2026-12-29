@@ -128,6 +128,8 @@ export const ValorantLanding: React.FC = () => {
   const [testimonialOpen, setTestimonialOpen] = useState(false);
   const openTestimonial = useCallback(() => setTestimonialOpen(true), []);
   const closeTestimonial = useCallback(() => setTestimonialOpen(false), []);
+  const [testimonialCount, setTestimonialCount] = useState(0);
+  const countTestimonial = useCallback(() => setTestimonialCount((n) => n + 1), []);
   const [isMuted, setIsMuted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
@@ -303,7 +305,7 @@ export const ValorantLanding: React.FC = () => {
                 As wide as the info panel opposite (415px, then 445px), or as wide as it can
                 be and still clear Hire me by 24px. */}
             <div className="absolute left-6 bottom-6 xl:left-8 xl:bottom-8 w-[clamp(350px,calc(50vw-181px),415px)] xl:w-[min(445px,calc(50vw-204px))]">
-              <TeamChatBox onAddTestimonial={openTestimonial} />
+              <TeamChatBox refreshKey={testimonialCount} onAddTestimonial={openTestimonial} />
             </div>
 
             <div className="flex items-end justify-end">
@@ -346,7 +348,7 @@ export const ValorantLanding: React.FC = () => {
           {/* Room at the end for the floating tour button, so it never covers the chat. */}
           <div className="px-4 pt-5 pb-[72px] flex-1 space-y-5">
             {dossier}
-            <TeamChatBox onAddTestimonial={openTestimonial} />
+            <TeamChatBox refreshKey={testimonialCount} onAddTestimonial={openTestimonial} />
           </div>
 
           {!tourOpen && (
@@ -377,7 +379,7 @@ export const ValorantLanding: React.FC = () => {
         onPlay={setActiveGame}
       />
       <GameModal game={activeGame} onClose={() => setActiveGame(null)} />
-      {testimonialOpen && <TestimonialDialog onClose={closeTestimonial} />}
+      {testimonialOpen && <TestimonialDialog onSent={countTestimonial} onClose={closeTestimonial} />}
       {tourOpen && (
         <GuidedTour
           startAbility={activeAbility}

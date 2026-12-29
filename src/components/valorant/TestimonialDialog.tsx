@@ -58,7 +58,10 @@ const YellowButton: React.FC<React.ComponentPropsWithRef<'button'>> = (props) =>
  * browser keeps focus inside it. A click outside doesn't close it, so a
  * half-written note isn't lost.
  */
-export const TestimonialDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const TestimonialDialog: React.FC<{ onSent: () => void; onClose: () => void }> = ({
+  onSent,
+  onClose,
+}) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const doneRef = useRef<HTMLButtonElement | null>(null);
   const [form, setForm] = useState(EMPTY);
@@ -115,6 +118,7 @@ export const TestimonialDialog: React.FC<{ onClose: () => void }> = ({ onClose }
       // Only bots fill the hidden field; they are told it worked.
       if (!trap) await submitTestimonial(form);
       setStatus('sent');
+      onSent();
     } catch {
       setStatus('error');
     }
@@ -152,7 +156,7 @@ export const TestimonialDialog: React.FC<{ onClose: () => void }> = ({ onClose }
       {sent ? (
         <div className="px-4 sm:px-6 pt-4 pb-5 sm:pb-6 space-y-5">
           <p className="font-val-body text-base leading-relaxed text-slate-100">
-            Thank you. Tarun will review it, then pin it to the chat.
+            Thank you. Your note is in the chat now. Your name turns from red to blue once Tarun reviews it.
           </p>
           <YellowButton ref={doneRef} type="button" onClick={close}>
             Back to chat

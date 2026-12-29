@@ -4,6 +4,8 @@ import { fetchTestimonials, type Testimonial } from '../../lib/testimonials';
 import { valAudio } from '../../lib/valorantAudio';
 
 interface TeamChatBoxProps {
+  /** Goes up by one after each new testimonial, to load it into the chat. */
+  refreshKey: number;
   onAddTestimonial: () => void;
 }
 
@@ -11,11 +13,11 @@ interface TeamChatBoxProps {
 const jobOf = ({ role, company }: Testimonial) => [role, company].filter(Boolean).join(', ');
 
 /**
- * The game's chat, made honest: the messages are testimonials Tarun has
- * approved, tagged with the author's job where the game says (Team), and the
- * line you would type on opens the form to add one.
+ * The game's chat, made honest: the messages are testimonials, tagged with the
+ * author's job where the game says (Team), and the line you would type on opens
+ * the form to add one. Names are blue once Tarun has reviewed them, red before.
  */
-export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) => {
+export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTestimonial }) => {
   // null until loaded, so the empty message never flashes before the real ones.
   const [testimonials, setTestimonials] = useState<Testimonial[] | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -29,7 +31,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
         // The form still opens without them.
       });
     return () => request.abort();
-  }, []);
+  }, [refreshKey]);
 
   // Like any chat, it opens on the latest message.
   useLayoutEffect(() => {
@@ -52,7 +54,11 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
             {testimonials.map((t) => (
               <li key={t.id} className="max-w-[65ch] break-words">
                 {jobOf(t) && <span className="font-semibold text-sky-200/80">({jobOf(t)}) </span>}
-                <span className="font-semibold text-sky-300">{t.name}:</span> {t.message}
+                <span className={`font-semibold ${t.approved ? 'text-sky-300' : 'text-[#FF4655]'}`}>
+                  {t.name}
+                  {!t.approved && <span className="sr-only"> (not reviewed yet)</span>}:
+                </span>{' '}
+                {t.message}
               </li>
             ))}
           </ul>

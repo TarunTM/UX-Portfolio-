@@ -1,6 +1,7 @@
 /**
- * Testimonials live in the Supabase "Portfolio" project. New ones are saved
- * hidden; ticking `approved` in the Table Editor shows them in the site chat.
+ * Testimonials live in the Supabase "Portfolio" project. New ones show in the
+ * site chat at once, with a red name; ticking `approved` in the Table Editor
+ * turns it blue, and deleting the row removes it.
  *
  * The key below is the publishable one, made to be seen in the browser. The
  * database itself stops visitors from approving anything or reading emails.
@@ -18,6 +19,8 @@ export interface Testimonial {
   company: string | null;
   role: string | null;
   message: string;
+  approved: boolean;
+  created_at: string;
 }
 
 export interface NewTestimonial {
@@ -28,12 +31,16 @@ export interface NewTestimonial {
   message: string;
 }
 
-/** The latest approved testimonials, oldest first, as a chat reads. */
+/**
+ * Up to 30 testimonials, oldest first, as a chat reads. Reviewed ones are
+ * picked first, so a flood of new ones can't push them out.
+ */
 export async function fetchTestimonials(signal?: AbortSignal): Promise<Testimonial[]> {
-  const query = 'select=id,name,company,role,message&approved=is.true&order=created_at.desc&limit=30';
+  const query = 'select=id,name,company,role,message,approved,created_at&order=approved.desc,created_at.desc&limit=30';
   const res = await fetch(`${ENDPOINT}?${query}`, { headers: { apikey: API_KEY }, signal });
   if (!res.ok) throw new Error(`Testimonials failed to load (${res.status})`);
-  return ((await res.json()) as Testimonial[]).reverse();
+  const latest = (await res.json()) as Testimonial[];
+  return latest.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
 }
 
 export async function submitTestimonial(entry: NewTestimonial): Promise<void> {
