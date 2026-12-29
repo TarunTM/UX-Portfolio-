@@ -85,8 +85,8 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
         >
           <span className="font-val-body text-[15px] font-semibold text-[#98CCE2] shrink-0">All:</span>
           <span className="val-chat-caret ml-2 mr-0.5 w-px h-4 bg-[#ECE8B1] shrink-0" aria-hidden="true" />
-          <span className="flex-1 min-w-0 font-val-body text-[15px] text-slate-200 group-hover:text-white transition-colors">
-            Write a note
+          <span className="flex-1 min-w-0 font-val-body text-[15px] italic text-slate-200 group-hover:text-white transition-colors">
+            Write a note in chat
           </span>
           <PenLine
             className="w-4 h-4 text-slate-300 group-hover:text-[#ECE8B1] transition-colors shrink-0"
