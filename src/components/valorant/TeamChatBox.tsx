@@ -47,12 +47,12 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
             tabIndex={0}
             aria-label="Testimonials"
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
-            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
+            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] font-semibold leading-snug text-sky-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
           >
             {testimonials.map((t) => (
               <li key={t.id} className="max-w-[65ch] break-words">
-                {jobOf(t) && <span className="font-semibold text-sky-200/80">({jobOf(t)}) </span>}
-                <span className="font-semibold text-sky-300">{t.name}:</span> {t.message}
+                {jobOf(t) && `(${jobOf(t)}) `}
+                {t.name}: {t.message}
               </li>
             ))}
           </ul>
