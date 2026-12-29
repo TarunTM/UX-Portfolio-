@@ -1083,13 +1083,8 @@
   mask-image: linear-gradient(180deg, transparent 0, #000 28px);
 }
 
-/* The chat line's typing caret: it shows and blinks when you reach for it. */
-.val-chat-caret {
-  opacity: 0;
-}
-
+/* The chat line's typing caret, so the line reads as a field. It blinks when you reach for it. */
 :is(button:hover, button:focus-visible) > .val-chat-caret {
-  opacity: 1;
   animation: val-chat-caret 1s steps(1) infinite;
 }
 
