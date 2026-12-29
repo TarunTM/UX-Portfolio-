@@ -7,8 +7,21 @@ interface TeamChatBoxProps {
   onAddTestimonial: () => void;
 }
 
+type ChatNote = Omit<Testimonial, 'id'>;
+
 /** "Lead PM, Acme", or whichever half was given. */
-const jobOf = ({ role, company }: Testimonial) => [role, company].filter(Boolean).join(', ');
+const jobOf = ({ role, company }: ChatNote) => [role, company].filter(Boolean).join(', ');
+
+/** One testimonial as it reads in the chat. The form previews with it too. */
+export const ChatMessage: React.FC<{ note: ChatNote }> = ({ note }) => (
+  <>
+    <p className="text-[13px] text-sky-200/80">
+      {jobOf(note) && <>({jobOf(note)}) </>}
+      <span className="text-sm font-semibold text-sky-300">{note.name}:</span>
+    </p>
+    <p className="mt-0.5 text-[15px] text-white">{note.message}</p>
+  </>
+);
 
 /**
  * The game's chat, made honest: the messages are testimonials Tarun has
@@ -51,11 +64,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
           >
             {testimonials.map((t) => (
               <li key={t.id} className="break-words">
-                <p className="text-[13px] text-sky-200/80">
-                  {jobOf(t) && <>({jobOf(t)}) </>}
-                  <span className="text-sm font-semibold text-sky-300">{t.name}:</span>
-                </p>
-                <p className="mt-0.5 text-[15px] text-white">{t.message}</p>
+                <ChatMessage note={t} />
               </li>
             ))}
           </ul>

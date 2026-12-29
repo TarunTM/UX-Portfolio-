@@ -48,8 +48,8 @@ const HoloColorMap: React.FC = () => (
   </svg>
 );
 
-/** The hexagon badge that sits on the line under the portrait, with the role's icon. */
-const RoleBadge: React.FC<{ personaId: PersonaId }> = ({ personaId }) => {
+/** The hexagon badge that sits on the line under a player card's portrait. */
+export const HexBadge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div
       className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-[58px] h-[24px] flex items-center justify-center"
@@ -59,10 +59,16 @@ const RoleBadge: React.FC<{ personaId: PersonaId }> = ({ personaId }) => {
         <path d="M10 1.5H48L56 12L48 22.5H10L2 12Z" fill="#0F1923" stroke="#ECE8B1" strokeWidth="1.5" />
         <path d="M14 5H44L49 12L44 19H14L9 12Z" fill="none" stroke="#ECE8B1" strokeOpacity="0.35" strokeWidth="1" />
       </svg>
-      <RoleIcon personaId={personaId} className="relative w-3.5 h-3.5 text-[#ECE8B1]" />
+      <span className="relative text-[#ECE8B1]">{children}</span>
     </div>
   );
 };
+
+const RoleBadge: React.FC<{ personaId: PersonaId }> = ({ personaId }) => (
+  <HexBadge>
+    <RoleIcon personaId={personaId} className="w-3.5 h-3.5" />
+  </HexBadge>
+);
 
 /**
  * The big red Hire me button in its thin frame, where the game puts LOCK IN.

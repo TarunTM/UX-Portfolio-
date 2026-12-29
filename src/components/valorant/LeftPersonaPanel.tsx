@@ -69,6 +69,33 @@ export const AgentBanner: React.FC<{ className?: string }> = ({ className = '' }
   );
 };
 
+/** Picked frame, as in the game: a thin gold border that cuts across the
+ *  top-left corner, with the cut-off corner filled the same gold. */
+export const PickedFrame: React.FC = () => (
+  <svg
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    className="absolute inset-0 w-full h-full pointer-events-none"
+    aria-hidden="true"
+  >
+    <polygon points="0,0 19,0 0,19" fill="#F5C451" />
+    <path
+      d="M23 1 H99 V99 H1 V23 Z"
+      fill="none"
+      stroke="#F5C451"
+      strokeWidth="2"
+      vectorEffect="non-scaling-stroke"
+    />
+    <path
+      d="M25 3.5 H96.5 V96.5 H3.5 V25 Z"
+      fill="none"
+      stroke="rgba(11,19,28,0.45)"
+      strokeWidth="1"
+      vectorEffect="non-scaling-stroke"
+    />
+  </svg>
+);
+
 /** The two agent portrait cards. The picked one gets the game's gold frame. */
 export const AgentCards: React.FC<LeftPersonaPanelProps & { className?: string }> = ({
   selectedPersona,
@@ -150,32 +177,7 @@ export const AgentCards: React.FC<LeftPersonaPanelProps & { className?: string }
               />
             </div>
 
-            {/* Picked frame, as in the game: a thin gold border that cuts across the
-                top-left corner, with the cut-off corner filled the same gold. */}
-            {isSelected && (
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                aria-hidden="true"
-              >
-                <polygon points="0,0 19,0 0,19" fill="#F5C451" />
-                <path
-                  d="M23 1 H99 V99 H1 V23 Z"
-                  fill="none"
-                  stroke="#F5C451"
-                  strokeWidth="2"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <path
-                  d="M25 3.5 H96.5 V96.5 H3.5 V25 Z"
-                  fill="none"
-                  stroke="rgba(11,19,28,0.45)"
-                  strokeWidth="1"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-            )}
+            {isSelected && <PickedFrame />}
           </button>
         );
       })}
