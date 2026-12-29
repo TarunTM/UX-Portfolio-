@@ -54,10 +54,10 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
           >
             {testimonials.map((t) => (
               <li key={t.id} className="break-words">
-                <span className={`font-semibold ${t.approved ? 'text-[#98CCE2]' : 'text-[#D47876]'}`}>
+                <span className={`font-semibold ${t.status === 'true' ? 'text-[#98CCE2]' : 'text-[#D47876]'}`}>
                   {jobOf(t) && `(${jobOf(t)}) `}
                   {t.name}
-                  {!t.approved && <span className="sr-only"> (not reviewed yet)</span>}:
+                  {t.status === 'review' && <span className="sr-only"> (not reviewed yet)</span>}:
                 </span>{' '}
                 {t.message}
               </li>
