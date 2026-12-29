@@ -37,9 +37,9 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
     if (log) log.scrollTop = log.scrollHeight;
   }, [testimonials]);
 
-  // Below lg it lines up with the ability box's content, inset by that box's padding.
+  // Fills its container: the corner slot on desktop, the ability box's width below lg.
   return (
-    <div className="relative z-20 mx-4 sm:mx-5 lg:mx-0 lg:w-full lg:max-w-[380px] pointer-events-auto">
+    <div className="relative z-20 w-full pointer-events-auto">
       <div className="bg-[#0F1923]/80 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
         {testimonials && testimonials.length > 0 && (
           <ul
@@ -50,7 +50,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ onAddTestimonial }) =>
             className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
           >
             {testimonials.map((t) => (
-              <li key={t.id} className="break-words">
+              <li key={t.id} className="max-w-[65ch] break-words">
                 {jobOf(t) && <span className="font-semibold text-sky-200/80">({jobOf(t)}) </span>}
                 <span className="font-semibold text-sky-300">{t.name}:</span> {t.message}
               </li>

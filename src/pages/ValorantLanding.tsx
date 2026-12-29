@@ -299,8 +299,10 @@ export const ValorantLanding: React.FC = () => {
               {dossier}
             </div>
 
-            {/* Pinned to the corner, so a full chat never pushes the row off a short screen. */}
-            <div className="absolute left-6 bottom-6 xl:left-8 xl:bottom-8 w-[350px] xl:w-[380px]">
+            {/* Pinned to the corner, so a full chat never pushes the row off a short screen.
+                As wide as the info panel opposite (415px, then 445px), or as wide as it can
+                be and still clear Hire me by 24px. */}
+            <div className="absolute left-6 bottom-6 xl:left-8 xl:bottom-8 w-[clamp(350px,calc(50vw-181px),415px)] xl:w-[min(445px,calc(50vw-204px))]">
               <TeamChatBox onAddTestimonial={openTestimonial} />
             </div>
 
