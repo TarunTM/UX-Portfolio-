@@ -41,9 +41,10 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
   }, [testimonials]);
 
   // Fills its container: the corner slot on desktop, the ability box's width below lg.
-  // On desktop the chat grows to 70% of the room under the agent cards, then scrolls: enough
+  // On desktop the chat grows to 60% of the room under the agent cards, then scrolls: enough
   // for several notes, and the big agent's laptop stays in view. That room is the window minus
-  // 321px (337px from xl) of cards, gap and corner inset; the input row takes 48px of the 70%.
+  // 321px (337px from xl) of cards, gap and corner inset; the input row takes 48px of the 60%.
+  // Very short windows still get 96px, about three lines.
   return (
     <div className="relative z-20 w-full pointer-events-auto">
       <div className="bg-[#0F1923]/80 backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
@@ -53,7 +54,7 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
             tabIndex={0}
             aria-label="Testimonials"
             onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
-            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] lg:max-h-[calc(70vh-273px)] xl:max-h-[calc(70vh-284px)] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
+            className={`val-chat-log ${scrolled ? 'val-chat-log-fade' : ''} max-h-[min(188px,25vh)] lg:max-h-[max(96px,calc(60vh-241px))] xl:max-h-[max(96px,calc(60vh-250px))] overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2 font-val-body text-[15px] leading-snug text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ECE8B1]`}
           >
             {testimonials.map((t) => (
               <li key={t.id} className="break-words">
