@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
           `Their email: ${row.email}`,
           '',
           'It is live in your chat now, with a red name.',
-          'To approve it, set "approved" to true. To remove it, delete the row:',
+          'Set its "status" to true to approve it (blue name), or false to hide it:',
           TABLE_URL,
         ].join('\n'),
       }),

@@ -1,7 +1,8 @@
 /**
  * Testimonials live in the Supabase "Portfolio" project. New ones show in the
- * site chat at once, with a red name; ticking `approved` in the Table Editor
- * turns it blue, and deleting the row removes it.
+ * site chat at once. Their `status` in the Table Editor decides the rest:
+ * review shows a red name, true a blue one, and false hides the note (the
+ * database never sends those). `approved` follows status by itself.
  *
  * The key below is the publishable one, made to be seen in the browser. The
  * database itself stops visitors from approving anything or reading emails.
