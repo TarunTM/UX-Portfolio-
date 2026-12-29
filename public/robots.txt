@@ -40,6 +40,6 @@ Allow: /
 
 # Direct links to machine-readable & LLM-optimized dossiers
 # Standard llms.txt protocol: https://llmstxt.org/
-llms-txt: https://tarunmadan.design/llms.txt
-llms-full-txt: https://tarunmadan.design/llms-full.txt
-Sitemap: https://tarunmadan.design/sitemap.xml
+llms-txt: https://tarunmadan.vercel.app/llms.txt
+llms-full-txt: https://tarunmadan.vercel.app/llms-full.txt
+Sitemap: https://tarunmadan.vercel.app/sitemap.xml
