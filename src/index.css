@@ -1064,7 +1064,7 @@
 
 /* The chat log's scrollbar: a plain white bar, as in the game. */
 .val-chat-log::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 
 .val-chat-log::-webkit-scrollbar-track {
@@ -1073,6 +1073,7 @@
 
 .val-chat-log::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.85);
+  min-height: 36px;
   border-radius: 0;
 }
 
