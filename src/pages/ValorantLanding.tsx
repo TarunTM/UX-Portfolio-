@@ -14,6 +14,7 @@ import { AgentBanner, AgentCards, LeftPersonaPanel } from '../components/valoran
 import { AgentDossierPanel } from '../components/valorant/AgentDossierPanel';
 import { LockInControls } from '../components/valorant/LockInControls';
 import { TeamChatBox } from '../components/valorant/TeamChatBox';
+import { TestimonialDialog } from '../components/valorant/TestimonialDialog';
 import { ProfileDrawer } from '../components/valorant/ProfileDrawer';
 import { GameModal } from '../components/valorant/GameModal';
 import { GuidedTour } from '../components/valorant/GuidedTour';
@@ -124,6 +125,9 @@ export const ValorantLanding: React.FC = () => {
   }
   const [profileOpen, setProfileOpen] = useState(false);
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
+  const [testimonialOpen, setTestimonialOpen] = useState(false);
+  const openTestimonial = useCallback(() => setTestimonialOpen(true), []);
+  const closeTestimonial = useCallback(() => setTestimonialOpen(false), []);
   const [isMuted, setIsMuted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
@@ -175,6 +179,7 @@ export const ValorantLanding: React.FC = () => {
   const startTour = useCallback(() => {
     setProfileOpen(false);
     setActiveGame(null);
+    setTestimonialOpen(false);
     setTourOpen(true);
   }, []);
   const closeTour = useCallback(() => setTourOpen(false), []);
@@ -218,6 +223,7 @@ export const ValorantLanding: React.FC = () => {
         return;
       }
 
+      if (testimonialOpen) return; // the form closes itself on Esc
       if (activeGame) {
         if (e.key === 'Escape') setActiveGame(null);
         return; // everything else belongs to the game
@@ -266,7 +272,7 @@ export const ValorantLanding: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeGame, profileOpen, handleOpenProfile, tourOpen, startTour]);
+  }, [activeGame, testimonialOpen, profileOpen, handleOpenProfile, tourOpen, startTour]);
 
   const dossier = (
     <AgentDossierPanel
@@ -293,8 +299,12 @@ export const ValorantLanding: React.FC = () => {
               {dossier}
             </div>
 
-            <div className="flex items-end justify-between">
-              <TeamChatBox roleLabel={activePersonaData.shortLabel} />
+            {/* Pinned to the corner, so a full chat never pushes the row off a short screen. */}
+            <div className="absolute left-6 bottom-6 xl:left-8 xl:bottom-8 w-[350px] xl:w-[380px]">
+              <TeamChatBox roleLabel={activePersonaData.shortLabel} onAddTestimonial={openTestimonial} />
+            </div>
+
+            <div className="flex items-end justify-end">
               <div className="flex flex-col items-end gap-3">
                 <TourButton onClick={startTour} />
                 <div className="space-y-1.5 select-none" aria-hidden="true">
@@ -333,7 +343,7 @@ export const ValorantLanding: React.FC = () => {
 
           <div className="px-4 pt-5 pb-4 flex-1 space-y-5">
             {dossier}
-            <TeamChatBox roleLabel={activePersonaData.shortLabel} />
+            <TeamChatBox roleLabel={activePersonaData.shortLabel} onAddTestimonial={openTestimonial} />
           </div>
 
           {!tourOpen && (
@@ -364,6 +374,7 @@ export const ValorantLanding: React.FC = () => {
         onPlay={setActiveGame}
       />
       <GameModal game={activeGame} onClose={() => setActiveGame(null)} />
+      {testimonialOpen && <TestimonialDialog onClose={closeTestimonial} />}
       {tourOpen && (
         <GuidedTour
           startAbility={activeAbility}
