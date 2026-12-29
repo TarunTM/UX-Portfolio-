@@ -53,7 +53,11 @@ export const TeamChatBox: React.FC<TeamChatBoxProps> = ({ refreshKey, onAddTesti
           >
             {testimonials.map((t) => (
               <li key={t.id} className="max-w-[65ch] break-words">
-                {jobOf(t) && <span className="font-semibold text-sky-200/80">({jobOf(t)}) </span>}
+                {jobOf(t) && (
+                  <span className={`font-semibold ${t.approved ? 'text-sky-200/80' : 'text-[#FF8791]/80'}`}>
+                    ({jobOf(t)}){' '}
+                  </span>
+                )}
                 <span className={`font-semibold ${t.approved ? 'text-sky-300' : 'text-[#FF4655]'}`}>
                   {t.name}
                   {!t.approved && <span className="sr-only"> (not reviewed yet)</span>}:
