@@ -48,7 +48,7 @@ export interface PlannerSection {
 
 export const SECTIONS: PlannerSection[] = [
   { id: 'cover', label: 'Cover' },
-  { id: 'start', label: 'Start', amount: { one: 'Opening page', many: 'Opening pages', of: 2 } },
+  { id: 'start', label: 'Start', amount: { one: 'Opening page', many: 'Opening pages', of: 6 } },
   { id: 'calendar', label: 'Calendar', amount: { one: 'Month', many: 'Months', of: 12 } },
   { id: 'daily-pages', label: 'Daily pages', amount: DAYS },
   { id: 'open-pages', label: 'Open pages', amount: OPEN_PAGES },
@@ -182,10 +182,30 @@ export const PAGES: PlannerPage[] = [
       },
     ],
   },
+  {
+    file: 'example-month',
+    section: 'start',
+    alt: 'Example page: July 2027 filled in by hand. Three goals, a few plans on their dates, “2 weeks to go!” written two weeks before launch day, and the month review answered at the bottom.',
+  },
+  {
+    file: 'example-guide',
+    section: 'start',
+    alt: 'Guide page titled “One way to use it”. It explains each part of the planner in a line or two, under Every month, Every day and Any time. It opens with “There’s no exact way to use a planner” and ends with “Missed days: There’s nothing to catch up on. Use the next empty page.”',
+  },
+  {
+    file: 'example-brain-dump',
+    section: 'start',
+    alt: 'Example page: a brain dump filled in by hand with 18 thoughts, from work tasks to “that song is stuck in my head”. Three are circled and numbered.',
+  },
+  {
+    file: 'example-priorities',
+    section: 'start',
+    alt: 'Example page: the three circled thoughts copied into Priorities, each split into three small steps with times and focus circles filled in. One task is unfinished and two are left empty. One win today reads “I sent the screens, even though they weren’t perfect. And I was home for dinner.”',
+  },
   month('04-january', 'January', [
     {
       label: 'Designing for time blindness',
-      text: 'Many people with ADHD can’t easily feel how much time is left. So I made time something you can see. The whole year comes first, before a single daily page.',
+      text: 'Many people with ADHD can’t easily feel how much time is left. So I made time something you can see. The whole year comes before your first daily page.',
       at: [1.8, 5.4],
     },
   ]),
