@@ -207,11 +207,25 @@ export const PAGES: PlannerPage[] = [
     file: 'example-brain-dump',
     section: 'start',
     alt: 'Example page: a brain dump filled in by hand with 18 thoughts, from work tasks to “that song is stuck in my head”. Three are circled and numbered.',
+    notes: [
+      {
+        label: 'An example brain dump',
+        text: 'I filled in this page to show how you can use it. Write down everything in your head, work or not. Then circle what matters today.',
+        at: [1.8, 5.4],
+      },
+    ],
   },
   {
     file: 'example-priorities',
     section: 'start',
     alt: 'Example page: the three circled thoughts copied into Priorities, each split into three small steps with times and focus circles filled in. One task is unfinished and two are left empty. One win today reads “I sent the screens, even though they weren’t perfect. And I was home for dinner.”',
+    notes: [
+      {
+        label: 'An example day',
+        text: 'The three circled thoughts move here, each split into small steps. One isn’t finished and two spaces are empty, and it’s still a good day. Yours can look different.',
+        at: [98.2, 11.9],
+      },
+    ],
   },
   month('04-january', 'January', [
     {
