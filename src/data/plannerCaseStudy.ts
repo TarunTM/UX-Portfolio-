@@ -178,7 +178,6 @@ export const PAGES: PlannerPage[] = [
         label: 'Motivation before method',
         text: 'A planner that opens with tasks adds pressure before you even begin. So I put encouragement first, and let the puzzle show change as rebuilding, not failing.',
         at: [94.5, 50.3],
-        credit: 'Quote and puzzle idea inspired by Blue Lock.',
       },
     ],
   },
@@ -191,6 +190,18 @@ export const PAGES: PlannerPage[] = [
     file: 'example-guide',
     section: 'start',
     alt: 'Guide page titled “One way to use it”. It explains each part of the planner in a line or two, under Every month, Every day and Any time. It opens with “There’s no exact way to use a planner” and ends with “Missed days: There’s nothing to catch up on. Use the next empty page.”',
+    notes: [
+      {
+        label: 'Know why it’s there',
+        text: 'Every part of this planner has a reason. This page explains them, because it’s easier to keep doing something when you know how it helps an ADHD mind.',
+        at: [61, 5.4],
+      },
+      {
+        label: 'Use it your way',
+        text: 'If a part doesn’t help you, skip it. Some people will write one win every day. Others will only sit down once a month and review it. Both are right.',
+        at: [84.5, 13.2],
+      },
+    ],
   },
   {
     file: 'example-brain-dump',
@@ -208,6 +219,11 @@ export const PAGES: PlannerPage[] = [
       text: 'Many people with ADHD can’t easily feel how much time is left. So I made time something you can see. The whole year comes before your first daily page.',
       at: [1.8, 5.4],
     },
+    {
+      label: 'Goals, not deadlines',
+      text: 'I first had a box for deadlines. But a deadline can go on its own date. So I gave the space to goals, and you can look back at any month to see what you completed.',
+      at: [1.8, 14.7],
+    },
   ]),
   {
     ...month('05-february', 'February', [
@@ -215,6 +231,11 @@ export const PAGES: PlannerPage[] = [
         label: '“Next month” can be next week',
         text: 'On 28 January, a deadline on 3 February sounds a month away. It is six days. So each month fills one page and two sit side by side, to show how close they really are.',
         at: [38, 19],
+      },
+      {
+        label: 'Proof that you’re on track',
+        text: 'Months can pass and feel like you did nothing. Writing down what you did shows you’re moving. “Next month, I’ll try” is left open: a new habit, something to improve, anything.',
+        at: [98.2, 85.6],
       },
     ]),
     run: {
