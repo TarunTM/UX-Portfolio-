@@ -108,7 +108,7 @@ export interface PlannerPage {
 const month = (file: string, name: string, notes: DesignNote[]): PlannerPage => ({
   file,
   section: 'calendar',
-  alt: `${name} 2027 calendar: one large square for each date, weeks starting on Monday, with a grey Deadlines box and four writing lines at the bottom.`,
+  alt: `${name} 2027 calendar: a short line above each date instead of boxes, weekends in grey, weeks starting on Monday. The days outside the month become dotted space for Goals, and a grey box at the bottom has “This month, I did” and “Next month, I’ll try”.`,
   notes,
 });
 
@@ -116,12 +116,18 @@ export const PAGES: PlannerPage[] = [
   {
     file: '01-cover',
     section: 'cover',
-    alt: 'Black cover. White dots are scattered at the top and settle into a neat grid lower down, above the title ADHD Planner and the line “Start any day. Skip any day.”',
+    alt: 'Black cover. White dots are scattered at the top and settle into a neat grid lower down, above a small 2027 and the line “Start any day. Skip any day.” There is no title.',
     notes: [
       {
         label: 'Scattered, then settled',
         text: 'The dots begin scattered, like a busy mind, and slowly fall into a grid. The same dots return inside the book, on the pages where you empty your head.',
         at: [6.6, 41],
+        from: 'left',
+      },
+      {
+        label: 'No “ADHD” on the cover',
+        text: 'It used to say ADHD Planner in big letters. Taking that out in a public place can feel embarrassing. So I removed it, and now only you know what it’s for.',
+        at: [6.6, 93],
         from: 'left',
       },
       {
@@ -132,7 +138,7 @@ export const PAGES: PlannerPage[] = [
       {
         label: 'Start any day. Skip any day.',
         text: 'With ADHD, one missed day can feel like failure. The blank page brings guilt, and guilt makes it harder to come back. So the daily pages have no printed dates. Skip a week, open the next page, and nothing shows you were gone.',
-        at: [95.4, 86.8],
+        at: [93, 93],
         from: 'right',
       },
     ],
@@ -161,7 +167,7 @@ export const PAGES: PlannerPage[] = [
   {
     file: '03-quote',
     section: 'start',
-    alt: 'Quote page: “Change can only begin when you tear down everything you were before.” Black puzzle pieces break away above it, and outlined pieces fit together below it.',
+    alt: 'Quote page: “Change is rebuilding yourself, one piece at a time.” Black puzzle pieces break away above it, and outlined pieces fit together below it.',
     notes: [
       {
         label: 'Old pieces fall, new ones fit',
@@ -171,7 +177,7 @@ export const PAGES: PlannerPage[] = [
       {
         label: 'Motivation before method',
         text: 'A planner that opens with tasks adds pressure before you even begin. So I put encouragement first, and let the puzzle show change as rebuilding, not failing.',
-        at: [92, 53.8],
+        at: [94.5, 50.3],
         credit: 'Quote and puzzle idea inspired by Blue Lock.',
       },
     ],
@@ -182,18 +188,13 @@ export const PAGES: PlannerPage[] = [
       text: 'Many people with ADHD can’t easily feel how much time is left. So I made time something you can see. The whole year comes first, before a single daily page.',
       at: [1.8, 5.4],
     },
-    {
-      label: 'What can’t be missed',
-      text: 'In a full calendar, a deadline looks like any other note. This box pulls out the few that matter. I tried moving it to fit the empty squares, but you’d have to search for it. So it never moves.',
-      at: [1.8, 91],
-    },
   ]),
   {
     ...month('05-february', 'February', [
       {
         label: '“Next month” can be next week',
         text: 'On 28 January, a deadline on 3 February sounds a month away. It is six days. So each month fills one page and two sit side by side, to show how close they really are.',
-        at: [41, 20],
+        at: [38, 19],
       },
     ]),
     run: {
@@ -235,7 +236,7 @@ export const PAGES: PlannerPage[] = [
   {
     file: '17-priorities',
     section: 'daily-pages',
-    alt: 'Priorities page: five numbered tasks, each with four tick boxes, an estimated time, five focus circles and an actual time. A grey “One win today” box sits at the bottom.',
+    alt: 'Priorities page: five numbered tasks, each with three small steps to tick off. Under each one is a row with an estimated time, five focus circles and an actual time. A grey “One win today” box sits at the bottom.',
     run: { count: 90, unit: 'days', text: 'One planner covers 90 days.', sheets: 90 },
     notes: [
       // From the left, so the arrows run across the empty brain dump page: you
@@ -243,13 +244,13 @@ export const PAGES: PlannerPage[] = [
       {
         label: 'Then choose five',
         text: 'Once it’s all on paper, it’s easier to choose. Up to five things move across, in order.',
-        at: [7.3, 13],
+        at: [7.3, 11.5],
         from: 'left',
       },
       {
         label: 'Make starting easy',
-        text: '“Work on portfolio” is hard to start. “Open the file” is not. So every priority breaks into four small steps.',
-        at: [14.2, 20.3],
+        text: '“Work on portfolio” is hard to start. “Open the file” is not. So every priority breaks into three small steps.',
+        at: [13.6, 16.8],
         from: 'left',
       },
       {
@@ -260,17 +261,17 @@ export const PAGES: PlannerPage[] = [
       {
         label: 'Guess, then check',
         text: 'Time blindness makes it hard to judge how long a task takes. Write a guess before and the real time after, and you learn the gap over time.',
-        at: [97, 13.6],
+        at: [98.2, 22.4],
       },
       {
         label: 'Unfinished still counts',
         text: 'Other work comes in. Tasks run long. One circle for each focus session still shows what you did.',
-        at: [96.8, 20.3],
+        at: [68.3, 24.6],
       },
       {
         label: 'Stop and feel the win',
         text: 'People with ADHD can finish something big and feel nothing. One written win, that night or next morning, gives them a reason to keep going.',
-        at: [98.2, 91],
+        at: [98.2, 92.4],
       },
     ],
   },
@@ -307,12 +308,12 @@ export const PAGES: PlannerPage[] = [
   {
     file: '20-colour-garden',
     section: 'colour',
-    alt: 'Colouring page of tall garden flowers and leaves. The line at the top reads “Start with one petal. Breathe out as you fill it in.”',
+    alt: 'Colouring page of three tall flowers, one large and two smaller, with a few big leaves. The line at the top reads “Start with one petal. Breathe out as you fill it in.”',
     notes: [
       {
         label: 'Something for your hands that isn’t a phone',
         text: 'Anxiety is common with ADHD, and social media is an easy escape that’s hard to leave. These pages are a break between tasks, with no screen.',
-        at: [5.6, 62],
+        at: [3.4, 53.2],
         links: [{ label: 'CHADD on ADHD and anxiety', href: 'https://chadd.org/?p=71624' }],
       },
     ],
@@ -320,7 +321,7 @@ export const PAGES: PlannerPage[] = [
   {
     file: '21-colour-sea',
     section: 'colour',
-    alt: 'Colouring page under the sea, with six fish, a jellyfish, coral, seaweed and shells. The line at the top reads “Pick one fish. Colour it slowly and drop your shoulders.”',
+    alt: 'Colouring page under the sea, with one large striped fish, one small one, seaweed and bubbles. The line at the top reads “Pick one fish. Colour it slowly and drop your shoulders.”',
     notes: [
       {
         label: 'Breathing',
@@ -332,12 +333,12 @@ export const PAGES: PlannerPage[] = [
   {
     file: '22-colour-tiles',
     section: 'colour',
-    alt: 'Colouring page of six small tiles, each with its own pattern: scales, flowers, sun rays, hills, a lattice and vines. The line at the top reads “Phone in your hand? Colour one tile, breathing out slowly.”',
+    alt: 'Colouring page of 35 small square tiles, each with a simple pattern of circles, arcs, petals or diagonals. The line at the top reads “Phone in your hand? Colour one tile, breathing out slowly.”',
     notes: [
       {
         label: 'Small parts',
         text: 'Each page is made of small parts, like one tile, one fish or one leaf, so five minutes still feels finished.',
-        at: [1.8, 26],
+        at: [1.8, 29],
       },
     ],
   },
@@ -349,12 +350,12 @@ export const PAGES: PlannerPage[] = [
   {
     file: '24-colour-balloons',
     section: 'colour',
-    alt: 'Colouring page of three hot-air balloons over hills and trees. The line at the top reads “Colour one band at a time. Let each breath out be slow.”',
+    alt: 'Colouring page of one large hot-air balloon and one small one, with clouds and hills. The line at the top reads “Colour one band at a time. Let each breath out be slow.”',
     notes: [
       {
         label: 'What the research says',
         text: 'In studies with adults, colouring, tracing and drawing all lowered anxiety. In one of them, sitting and waiting helped just as much. So part of the benefit may be the break itself.',
-        at: [1.8, 50],
+        at: [2.6, 35.5],
         links: [
           { label: 'Review of 14 trials on art and anxiety', href: 'https://hrcak.srce.hr/en/344140' },
           { label: 'Study of colouring and drawing', href: 'https://doi.org/10.1177/0276237420923290' },
@@ -369,7 +370,7 @@ export const PAGES: PlannerPage[] = [
   {
     file: '25-colour-leaves',
     section: 'colour',
-    alt: 'Colouring page of twelve different leaves in rows of three. The line at the top reads “Pick one leaf. Loosen your grip and colour slowly.”',
+    alt: 'Colouring page of one tall branch with long leaves on both sides. The line at the top reads “Pick one leaf. Loosen your grip and colour slowly.”',
     notes: [
       {
         label: 'Calming, never treatment',
@@ -381,100 +382,100 @@ export const PAGES: PlannerPage[] = [
   {
     file: '26-trace-lines',
     section: 'trace',
-    alt: 'Tracing page with a large dashed spiral and three dashed wavy and looping lines. The line at the top reads “Follow the line slowly. Make each breath out a long one.”',
+    alt: 'Tracing page of eight dotted lines. The first has tall, busy waves, each one below is calmer, and the last is flat. The line at the top reads “Follow the line slowly. Make each breath out a long one.”',
     notes: [
       {
         label: 'The least thinking of all',
         text: 'On some days even choosing a colour is too much. Here the line is already drawn, and you only follow it.',
-        at: [1.8, 75.2],
+        at: [2.4, 72.9],
       },
     ],
   },
   {
     file: '27-trace-plant',
     section: 'trace',
-    alt: 'Tracing page of a leafy plant in a pot, drawn in dashed lines. The line at the top reads “Trace one leaf, then take a slow breath. Wobbly is fine.”',
+    alt: 'Tracing page of a plant with five large leaves in a pot, drawn in dotted lines. The line at the top reads “Trace one leaf, then take a slow breath. Wobbly is fine.”',
     notes: [
       {
         label: 'Somewhere else to put your mind',
         text: 'When life feels like too much, “stop thinking about it” doesn’t work. One line to follow gives your attention somewhere else to be.',
-        at: [88.5, 43],
+        at: [94.8, 52.5],
       },
     ],
   },
   {
     file: '28-trace-mountains',
     section: 'trace',
-    alt: 'Tracing page of mountains, trees, a moon and rows of waves, drawn in dashed lines. The line at the top reads “Breathe in going up. Breathe out coming down.”',
+    alt: 'Tracing page of two mountains, a moon and three rows of waves, drawn in dotted lines. The line at the top reads “Breathe in going up. Breathe out coming down.”',
     notes: [
       {
         label: 'The mountain sets the pace',
         text: 'Breathe in on the way up and out on the way down. The shape of the line guides your breath.',
-        at: [36, 41.5],
+        at: [14.6, 55],
       },
     ],
   },
   {
     file: '29-trace-cat',
     section: 'trace',
-    alt: 'Tracing page of a cat sitting at a window at night, seen from behind, drawn in dashed lines. The line at the top reads “Trace slowly and relax your jaw. It need not be exact.”',
+    alt: 'Tracing page of a large cat sitting under a crescent moon, seen from behind, drawn in dotted lines. The line at the top reads “Trace slowly and relax your jaw. It need not be exact.”',
   },
   {
     file: '30-trace-loops',
     section: 'trace',
-    alt: 'Tracing page with a twelve-loop star and a figure of eight, each one line that never ends. The line at the top reads “Go round slowly. Breathe in for one loop, out for the next.”',
+    alt: 'Tracing page of eight overlapping loops in a ring, drawn as one dotted line that never ends. The line at the top reads “Go round slowly. Breathe in for one loop, out for the next.”',
     notes: [
       {
-        label: 'Lines that never end',
+        label: 'A line that never ends',
         text: 'There is nothing to finish and nothing to get wrong.',
-        at: [4.2, 84.6],
+        at: [2.1, 54],
       },
     ],
   },
   {
     file: '31-trace-butterfly',
     section: 'trace',
-    alt: 'Tracing page of a large butterfly above three flowers, drawn in dashed lines. The line at the top reads “Trace one wing. Rest your hand. Then trace the other.”',
+    alt: 'Tracing page of a large butterfly, drawn in dotted lines. The line at the top reads “Trace one wing. Rest your hand. Then trace the other.”',
   },
   {
     file: '32-draw-pattern',
     section: 'draw',
-    alt: 'Drawing page with five patterns started on the left and left open to continue: arches, leaves, triangles, circles and squares. The line at the top reads “Keep each pattern going. Listen to the sound of your pen.”',
+    alt: 'Drawing page with five patterns started on the left and left open to continue: arches, leaves, triangles, circles and a wave. The next shape in each is dotted. The line at the top reads “Keep each pattern going. Listen to the sound of your pen.”',
     notes: [
       {
         label: 'One break, three ways',
         text: 'Colouring, tracing and drawing all do the same job: calm you down and take your mind off work. There are three because everyone is different.',
-        at: [1.8, 23],
+        at: [1.8, 19.5],
       },
     ],
   },
   {
     file: '33-draw-circles',
     section: 'draw',
-    alt: 'Drawing page of twelve circles. The first is already an orange slice and the rest are empty. The line at the top reads “Turn each circle into something. Take a slow breath between them.”',
-    notes: [{ label: 'Circles waiting to become something', at: [98.2, 42.5] }],
+    alt: 'Drawing page of twelve circles. The first is already an orange slice and the rest are empty. The line at the top reads “Turn each circle into something. Breathe out slowly.”',
+    notes: [{ label: 'Circles waiting to become something', at: [98.2, 42.8] }],
   },
   {
     file: '34-draw-half',
     section: 'draw',
-    alt: 'Drawing page with half a butterfly, half a vase, half a leaf and half a house, each beside a dashed fold line. The line at the top reads “Draw the missing half. Look for a moment before each line.”',
-    notes: [{ label: 'Half a butterfly', at: [4, 27.5] }],
+    alt: 'Drawing page with half a butterfly and half a vase, one above the other, beside a dotted fold line. The line at the top reads “Draw the missing half. Look for a moment before each line.”',
+    notes: [{ label: 'Half a butterfly', at: [11.2, 20.5] }],
   },
   {
     file: '35-draw-prompts',
     section: 'draw',
-    alt: 'Drawing page with four empty boxes titled “Today as weather”, “A place that feels calm”, “Something you finished” and “Anything at all”. The line at the top reads “Pick one box. Take three slow breaths, then draw.”',
+    alt: 'Drawing page with four empty spaces titled “Today as weather”, “A place that feels calm”, “Something you finished” and “Anything at all”. The line at the top reads “Pick one space. Take three slow breaths, then draw.”',
   },
   {
-    file: '36-draw-jars',
+    file: '36-draw-jar',
     section: 'draw',
-    alt: 'Drawing page of nine jars and bottles on three shelves. The first holds five marbles and the rest are empty. The line at the top reads “Think of something you like. Now put it in a jar.”',
-    notes: [{ label: 'A shelf of empty jars', at: [4.6, 60] }],
+    alt: 'Drawing page of one large, empty jar. The line at the top reads “Think of something you like. Now put it in the jar.”',
+    notes: [{ label: 'An empty jar', at: [6.8, 60] }],
   },
   {
     file: '37-draw-dots',
     section: 'draw',
-    alt: 'Drawing page of dots scattered at random across the page. The line at the top reads “Join any dots. Pause for a breath whenever you change direction.”',
+    alt: 'Drawing page of dots, scattered at the top and settling into a grid lower down, like the cover. The line at the top reads “Join any dots. Take a breath when you change direction.”',
   },
 ];
 
